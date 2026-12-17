@@ -1,0 +1,105 @@
+.character-scene {
+  background: #101523;
+  color: #d7e0ee;
+  font: 15px/1.5 system-ui, sans-serif;
+  width: 100%;
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  place-items: center;
+}
+.character-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+.character-stage canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: linear-gradient(#111727, #263451 79.9%, #617998 80%, #182135 calc(80% + 3px), #101523);
+}
+.character-controls, .character-controls span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.character-controls {
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 16px 12px 32px;
+}
+.character-controls kbd {
+  background: #1f293f;
+  border: 1px solid #465574;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  color: #fff;
+  font: 600 14px/28px monospace;
+  padding: 0 9px;
+}
+
+
+.equipment {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  border: 0;
+  margin: 0;
+  padding: 8px;
+  min-width: 0;
+}
+.equipment label { display: grid; gap: 4px; text-align: left; color: #b8c9e5; font-size: 13px; }
+.equipment select {
+  background: #1f293f;
+  border: 1px solid #465574;
+  border-radius: 6px;
+  padding: 6px;
+  color: white;
+  font-size: 14px;
+}
+.equipment select:disabled { color: #96a6bb; }
+.character-stage canvas { cursor: crosshair; }
+@media (max-width: 540px) {
+  .character-controls { padding: 6px 4px 12px; font-size: 12px; gap: 6px 12px; }
+  .equipment { gap: 6px; }
+  .equipment select { padding: 4px; font-size: 12px; }
+}
+
+
+#root:has(.character-scene) { width: 100%; border: 0; }
+.display-settings {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  background: #141e32;
+  border: 1px solid #465574;
+  border-radius: 8px;
+  box-sizing: border-box;
+  box-shadow: 0 5px 18px #0003;
+}
+.display-settings summary { padding: 7px 12px; cursor: pointer; font-size: 13px; }
+.display-settings .equipment { display: grid; padding: 4px 14px 14px; gap: 12px; }
+.display-settings .pixel-toggle { display: flex; align-items: center; }
+.display-settings select { min-width: 0; width: 100%; }
+.display-settings button {
+  cursor: pointer;
+  background: #b8d7ff;
+  color: #101523;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+}
+@media (max-height: 480px) {
+  .character-controls { display: none; }
+  .equipment { padding: 3px; }
+}

@@ -1,0 +1,46 @@
+{
+  "size": 100,
+  "origin": [50, 95],
+  "states": {
+    "idle": {
+      "loop": true,
+      "ms": [250, 250, 250, 250]
+    },
+    "walk": {
+      "loop": true,
+      "ms": [100, 100, 100, 100, 100, 100, 100, 100]
+    },
+    "run": {
+      "loop": true,
+      "ms": [71, 72, 71, 72, 71, 72, 71, 71]
+    },
+    "turn_left": {
+      "loop": false,
+      "ms": [83, 84, 83]
+    },
+    "turn_right": {
+      "loop": false,
+      "ms": [83, 84, 83]
+    },
+    "jump_start": {
+      "loop": false,
+      "ms": [50, 50]
+    },
+    "jump_up": {
+      "loop": false,
+      "ms": [100, 100]
+    },
+    "jump_air": {
+      "loop": false,
+      "ms": [100]
+    },
+    "jump_fall": {
+      "loop": false,
+      "ms": [100, 100]
+    },
+    "jump_land": {
+      "loop": false,
+      "ms": [63, 62]
+    }
+  }
+}
