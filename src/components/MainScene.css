@@ -63,6 +63,18 @@
   font-size: 14px;
 }
 .equipment select:disabled { color: #96a6bb; }
+/* Keep key releases in the document while a picker is open. */
+@supports (appearance: base-select) {
+  .equipment select, .equipment select::picker(select) { appearance: base-select; }
+  .equipment select::picker(select) {
+    background: #1f293f;
+    color: white;
+    border: 1px solid #465574;
+    border-radius: 6px;
+  }
+  .equipment option { padding: 5px 8px; }
+  .equipment option:is(:hover, :focus, :checked) { background: #385379; }
+}
 .character-stage canvas { cursor: crosshair; }
 @media (max-width: 540px) {
   .character-controls { padding: 6px 4px 12px; font-size: 12px; gap: 6px 12px; }

@@ -74,7 +74,9 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const options = { signal }
   window.addEventListener('keydown', event => {
     if (!supported.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
-    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return
+    // A repeat after focus changes cannot start a new press.
+    if (event.repeat && !keys.has(event.code)) return
     if (event.code === 'Space') {
       if (combat.clip) { event.preventDefault(); return }
       event.preventDefault()
@@ -82,14 +84,22 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     } else if (event.code.startsWith('Arrow')) event.preventDefault()
     keys.add(event.code)
   }, options)
-  window.addEventListener('keyup', event => keys.delete(event.code), options)
+  // Observe releases before the focused control can consume them.
+  window.addEventListener('keyup', event => keys.delete(event.code), { signal, capture: true })
   function clearInput() {
     combat.release(true)
     keys.clear()
     jumpRequested = false
   }
   window.addEventListener('blur', clearInput, options)
-  document.addEventListener('visibilitychange', clearInput, options)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInput()
+  }, options)
+  window.addEventListener('pagehide', clearInput, options)
+  signal.addEventListener('abort', () => {
+    keys.clear()
+    jumpRequested = false
+  }, { once: true })
 
   let state: State = 'idle'
   let facing = 1
