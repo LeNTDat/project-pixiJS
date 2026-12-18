@@ -58,7 +58,7 @@ export default function GameplaySettings({ kit }: { kit: Equipment }) {
       <small>0 stops movement, 1 keeps full speed.</small>
       {fields(multipliers)}
       <strong>Combat (ms)</strong>
-      <small>Changes apply to the next action.</small>
+      <small>Changes apply to the next action. Melee durations scale the entire combo, including recovery.</small>
       {fields(combat)}
       <button type="button" onClick={event => {
         update(gameplayDefaults)

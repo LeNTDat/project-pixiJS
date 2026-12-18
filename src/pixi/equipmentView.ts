@@ -62,7 +62,8 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     if (motion === 'idle' || motion === 'turn_left' || motion === 'turn_right' ||
         action === 'staff_carry' || action === 'staff_rest') return [0, 0]
     const [x, y] = hips[motion][step]
-    const [u, v] = hips[action][index]
+    const pose:Pose=clips[action].frames[index]
+    const [u,v] = pose.hip ?? hips[action as keyof typeof hips][index]
     return [x - u, y - v]
   }
 
@@ -114,7 +115,8 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     let dy = 0
     far.visible = near.visible = !action
     const guard = freeHand(equip.main)
-    trail.visible = action === 'heavy' && !!textures['heavy_trail/' + index]
+    const wake = action + '_trail'
+    trail.visible = !!textures[wake+'/'+index]
     if (action && legs.visible) {
       ;[dx, dy] = offset(action, index, motion, step)
       show(legs, 'legs_' + motion, step)
@@ -134,7 +136,7 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       else show(far, clip + '_far', 0, braced ? 0 : dx, braced ? 0 : dy)
       show(near, clip + '_near', 0, dx, dy)
     }
-    if (trail.visible) show(trail, 'heavy_trail', index, dx, dy)
+    if (trail.visible) show(trail, wake, index, dx, dy)
     body.scale.x = 1
     off.visible = guard && equip.off !== 'none'
     if (off.visible) {

@@ -168,10 +168,11 @@ export class Encounter {
       raw: base + (cost ? stats.magicalDamageBonus : stats.rangedDamageBonus) })
   }
 
-  openWindow(motion: keyof typeof melee) {
+  openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1) {
     if (!this.attack || this.strike || !this.vitals.health) return
-    this.strike = { ...offense(this.stats,this.config.player,motion), id: this.attack, hit: new Set(), owner: 'player', type: 'physical',
-      raw: melee[motion] + this.stats.meleeDamageBonus }
+    const attack=offense(this.stats,this.config.player,motion)
+    this.strike = { ...attack, power:attack.power*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',
+      raw: (melee[motion] + this.stats.meleeDamageBonus)*damageScale }
   }
 
   closeWindow() {

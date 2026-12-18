@@ -1,4 +1,4 @@
-import { bonuses } from './inventory'
+import { bagSize, bonuses } from './inventory'
 import { cursorFacing, rotate, unit } from './aim'
 import aimSheet from '../assets/characters/aim.png'
 import type { Point } from './rules'
@@ -185,6 +185,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
 
   let state: State = 'idle'
   let facing = 1
+  let desiredFacing = 1
   let scale = 1
   let x = 0
   let groundY = 0
@@ -212,7 +213,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     cursor = {x:(p.x-app.screen.width/2)/scale,y:(p.y-groundY)/scale}
     // The rig's fixed head axis is at x=50, directly above the feet pivot.
     const dx = cursor.x-(x-app.screen.width/2)/scale
-    facing = cursorFacing(dx,facing,store.getState().gameplay.facingZone)
+    desiredFacing = cursorFacing(dx,desiredFacing,store.getState().gameplay.facingZone)
+    if (!combat.combo) facing=desiredFacing
     guardAim = unit(facing*Math.max(0,dx*facing),cursor.y+elevation+44,facing)
   }
   function localTarget() {
@@ -232,9 +234,18 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const pose: Pose = attacks[clip].frames[index]
     if (!pose.impact) return
     const offset = view.offset(clip,index,state,actor.currentFrame)
-    arena.swing({ hand: world(pose.main,offset), tip: world(pose.impact,offset), radius: clip==='heavy' ? 4 : 2 })
+    arena.swing({ hand: world(pose.main,offset), tip: world(pose.impact,offset), radius: attacks[clip].profile==='melee_2h' ? 4 : 2 })
+  }
+  function wantsDefense() {
+    const kit=equipment()
+    return (rollUntil>performance.now() && !cooldown && !windup && !airborne) ||
+      (guardHeld && freeHand(kit.main) && kit.off!=='none')
   }
   const combat = createCombat(event => {
+    if (event.type==='combo_step') {
+      facing=desiredFacing
+      attackId=arena.begin()
+    }
     let [px, py] = event.origin
     const [dx, dy] = view.offset(event.clip, event.frame - 1, state, actor.currentFrame)
     const target = localTarget()
@@ -246,7 +257,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const origin = [actor.x + (px + dx - clips.origin[0]) * scale * facing,
       actor.y + (py + dy - clips.origin[1]) * scale]
     if (event.type === 'hit_start') {
-      arena.openWindow(event.weapon === 'melee_2h' ? equipment().heavy ?? 'heavy' : equipment().motion)
+      if (event.step) arena.openWindow(event.step.motion,event.step.damage,event.step.push)
+      else arena.openWindow(event.weapon==='melee_2h'?'heavy':equipment().motion)
     } else if (event.type === 'hit_end') arena.closeWindow()
     else if (event.type === 'attack_end') { arena.stop(); attackTarget = undefined }
     else if (event.type === 'projectile_release' || event.type === 'spell_release') {
@@ -257,7 +269,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       bubbles: true, detail: { ...event, origin, facing, attackId },
     }))
     if (event.type === 'attack_end') busy(false)
-  }, sweep)
+  }, sweep, wantsDefense)
   let lastTime = 0
   const advance = () => {
     const now = performance.now()
@@ -268,6 +280,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   function acceptActions(now: number) {
     if (!arena.vitals.health || rollFrame>=0) return
     const kit = equipment()
+    if (combat.canDefend && wantsDefense()) combat.cancel()
     if (combat.clip) return
     if (rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
       rollUntil = attackUntil = jumpUntil = 0
@@ -294,10 +307,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
     attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
-    attackId = arena.begin()
+    if (kit.main in shots) attackId = arena.begin()
     lastTime = now
     combat.press(kit,store.getState().gameplay)
-    busy(true)
+    busy(!combat.combo)
   }
   // Mouse down/up report each button in a chord, unlike pointer down/up.
   function press(button: number) {
@@ -308,7 +321,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       attackUntil = 0
     } else if (button===0 && !attackHeld) {
       attackHeld = true
-      if (!guardHeld && equipment().enabled) {
+      if (!combat.combo && !guardHeld && equipment().enabled) {
         pendingKit = equipment()
         pendingTarget = cursor
         attackUntil = now+120
@@ -414,7 +427,17 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   observer.observe(host)
   window.addEventListener('resize', resize, options)
   const unsubscribe = useStoreData.subscribe((next, prev) => {
-    if (next.inventory!==prev.inventory) arena.setBonuses(bonuses(next.inventory))
+    if (next.inventory!==prev.inventory) {
+      arena.setBonuses(bonuses(next.inventory))
+      const changed=next.inventory.positions.slice(bagSize).some((id,i)=>id!==prev.inventory.positions[bagSize+i])
+      if (changed && combat.combo) {
+        combat.cancel()
+        attackUntil=0
+        pendingKit=undefined
+        guardHeld=false
+        position()
+      }
+    }
     if (next.display !== prev.display) resize()
     if (next.training !== prev.training) {
       arena.configure(next.training)

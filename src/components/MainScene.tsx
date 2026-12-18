@@ -1,12 +1,12 @@
 import InventoryPanel from './Inventory'
 import { useStoreData } from '../stores/storeData'
-import { bagSize, equipment, instance, mainSlot, offSlot, transfer, fullMessage, catalog } from '../pixi/inventory'
+import { equipment } from '../pixi/inventory'
 import CharacterStatus from './CharacterStatus'
 import { ResourceBar } from './Settings/CombatSettings'
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { freeHand, weapons, type Equipment, type Weapon } from '../pixi/combat'
+import { freeHand } from '../pixi/combat'
 import { mountCharacter } from '../pixi/character'
 import DisplaySettings from './Settings/DisplaySettings'
 import './MainScene.css'
@@ -58,7 +58,7 @@ export default function MainScene() {
           <span><kbd>F</kbd> Roll</span>
           <span><kbd>I</kbd> Inventory</span>
           <span><kbd>C</kbd> Status</span>
-          {kit.enabled && <span><kbd>LMB</kbd>{kit.main === 'bow' ? 'Hold to aim, release to fire' : 'Attack'}</span>}
+          {kit.enabled && <span><kbd>LMB</kbd>{kit.main === 'bow' ? 'Hold to aim, release to fire' : kit.main.startsWith('melee_') ? 'Combo' : 'Attack'}</span>}
           {freeHand(kit.main) && kit.off !== 'none' && <span><kbd>RMB</kbd> Hold to block</span>}
         </div>
       )}

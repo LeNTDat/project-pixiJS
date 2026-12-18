@@ -45,7 +45,7 @@ export function power(key:ActionKey, a:Attributes) {
 }
 export function equippedPower(kit:import('./combat').Equipment,a:Attributes) {
   if(!kit.enabled)return 0
-  return power(kit.main==='melee_1h'?kit.motion:kit.main==='melee_2h'?kit.heavy??'heavy':kit.main,a)
+  return power(kit.main==='melee_1h'?'slash':kit.main==='melee_2h'?'heavy':kit.main,a)
 }
 export function offense(stats:Stats,a:Attributes,key:ActionKey) {
   return {criticalChance:stats.criticalChance,criticalDamage:stats.criticalDamage,power:power(key,a)}

@@ -8,12 +8,12 @@ export const mainSlot = bagSize + slots.indexOf('Main hand')
 export const offSlot = bagSize + slots.indexOf('Off-hand')
 export type ItemDefinition = {
   name:string, slot:Slot | 'Ring', weight:number, twoHanded?:boolean,
-  criticalChance?:number, criticalDamage?:number
+  combo?:'sword'|'greatsword', criticalChance?:number, criticalDamage?:number
 }
 export type ItemInstance = { id:string, definition:string }
 export const catalog: Record<string,ItemDefinition> = {
-  melee_1h:{name:'Dark steel sword',slot:'Main hand',weight:3.5},
-  melee_2h:{name:'Greatsword',slot:'Main hand',weight:7.5,twoHanded:true},
+  melee_1h:{name:'Dark steel sword',combo:'sword',slot:'Main hand',weight:3.5},
+  melee_2h:{name:'Greatsword',combo:'greatsword',slot:'Main hand',weight:7.5,twoHanded:true},
   bow:{name:'Bow',slot:'Main hand',weight:2,twoHanded:true},
   crossbow:{name:'Crossbow',slot:'Main hand',weight:4,twoHanded:true},
   wand:{name:'Wand',slot:'Main hand',weight:1},

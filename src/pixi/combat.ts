@@ -1,8 +1,10 @@
-import actions from '../assets/characters/combat/actions.json'
-import { gameplayDefaults, type Gameplay } from './balance'
-import melee from '../assets/characters/combat/melee.json'
-import ranged from '../assets/characters/combat/ranged.json'
-import magic from '../assets/characters/combat/magic.json'
+import comboClips from '../assets/characters/combat/combo.json' with { type: 'json' }
+import { catalog } from './inventory.ts'
+import actions from '../assets/characters/combat/actions.json' with { type: 'json' }
+import { combos, type ComboStep, gameplayDefaults, type Gameplay } from './balance.ts'
+import melee from '../assets/characters/combat/melee.json' with { type: 'json' }
+import ranged from '../assets/characters/combat/ranged.json' with { type: 'json' }
+import magic from '../assets/characters/combat/magic.json' with { type: 'json' }
 
 export const weapons = {
   melee_1h: 'One-handed', melee_2h: 'Two-handed', bow: 'Bow',
@@ -27,7 +29,7 @@ export const carry = {
 
 // The reusable slash shares the original heavy frames and clip event names.
 export const heavy_slash = melee.heavy
-export const clips = { ...melee, ...ranged, ...magic }
+export const clips = { ...melee, ...comboClips, ...ranged, ...magic }
 
 export type Guard = 'block_start' | 'block_hold' | 'block_end'
 export function createGuard() {
@@ -71,6 +73,7 @@ export type Pose = {
   off: number[]
   shoulder: number[]
   behind?: boolean
+  hip?: number[]
   impact?: number[]
   projectile?: number[]
   spell?: number[]
@@ -81,11 +84,16 @@ export type CombatEvent = {
   weapon: Weapon
   clip: Clip
   frame: number
+  comboId?: number
+  step?: ComboStep
   origin: number[]
 }
 
 // Frame entry drives effects. The final frame's exit ends the entire action.
-export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip: Clip, index: number) => void) {
+export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip: Clip, index: number) => void, defend = () => false) {
+  let sequence: (typeof combos)[keyof typeof combos] | undefined
+  let stepIndex = 0, comboId = 0
+  let linking = false
   let active: Clip | null = null
   let frame = 0
   let elapsed = 0
@@ -94,7 +102,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
   let settings: Gameplay = gameplayDefaults
   let ends: number[] = []
   // Scale cumulative boundaries so the final frame ends exactly on the target.
-  function start(clip: Clip) {
+  function start(clip: Exclude<Clip,keyof typeof comboClips>) {
     const frames: Pose[] = clips[clip].frames
     const total = frames.reduce((sum, pose) => sum + pose.ms, 0)
     const key = clip === 'slash' || clip === 'smash' || clip === 'swing' ? 'oneHanded' : clip
@@ -108,10 +116,33 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     wandPending = clip === 'wand_cast'
     enter(clip)
   }
+  function startStep() {
+    if (!sequence) return
+    const { recovery: recoveryMs } = sequence
+    const step = sequence.steps[stepIndex]
+    const poses: Pose[] = comboClips[step.clip].frames
+    const speed = settings[sequence.speedKey]/gameplayDefaults[sequence.speedKey]
+    const last = stepIndex===sequence.steps.length-1
+    const split = last ? poses.findIndex(p=>p.event==='hit_end') : poses.length
+    const wind = poses.slice(0,split).reduce((n,p)=>n+p.ms,0)
+    const recovery = poses.slice(split).reduce((n,p)=>n+p.ms,0)
+    let sum = 0
+    ends = poses.map((p,i)=>{
+      if (i===split) sum=0
+      sum+=p.ms
+      return speed*(i<split ? step.ms*sum/wind : step.ms+recoveryMs*sum/recovery)
+    })
+    linking=false
+    active=step.clip
+    frame=0
+    event('combo_step',poses[0])
+    enter(step.clip)
+  }
   function event(type: string, pose: Pose) {
     if (!active) return
     if (type === 'reload_complete') loaded = true
-    emit({ type, weapon: clips[active].profile as Weapon, clip: active, frame: frame + 1,
+    if(type==='hit_end' && sequence && stepIndex+1<sequence.steps.length) linking=true
+    emit({ type, comboId:sequence ? comboId : undefined, step:sequence?.steps[stepIndex], weapon: clips[active].profile as Weapon, clip: active, frame: frame + 1,
       origin: pose.projectile ?? pose.spell ?? pose.impact ?? pose.main })
   }
   function enter(clip: Clip, index = 0) {
@@ -126,16 +157,29 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     const clip = active
     event('attack_end', clips[clip].frames[frame])
     active = null
+    sequence = undefined
+    linking = false
     elapsed = 0
   }
   return {
-    reset() { active = null; elapsed = frame = 0; loaded = true },
+    get combo() { return !!sequence },
+    get canDefend() { return linking },
+    cancel() { if (sequence) finish() },
+    reset() { sequence=undefined; linking=wandPending=false; active = null; elapsed = frame = 0; loaded = true },
     get clip() { return active },
     get frame() { return frame },
     press({ main, motion }: Equipment, gameplay = gameplayDefaults) {
       if (active || (main === 'crossbow' && !loaded)) return
       // Keep the same immutable settings for draw/release and fire/reload.
       settings = gameplay
+      const profile = catalog[main]?.combo
+      if (profile) {
+        sequence=combos[profile]
+        comboId++
+        stepIndex=0
+        startStep()
+        return
+      }
       if (main === 'crossbow') loaded = false
       start(main === 'melee_1h' ? motion : main === 'staff' ? 'staff_cast' : carry[main])
     },
@@ -155,9 +199,15 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
         event('spell_release', clips.wand_cast.frames[frame])
       }
       while (active) {
-        const sequence: Pose[] = clips[active].frames
+        if (linking && defend()) return finish()
+        const poses: Pose[] = clips[active].frames
         if (elapsed < ends[frame]) break
-        if (frame + 1 < sequence.length) enter(active, frame + 1)
+        if (frame + 1 < poses.length) enter(active, frame + 1)
+        else if (sequence && stepIndex+1<sequence.steps.length) {
+          elapsed-=ends[frame]
+          stepIndex++
+          startStep()
+        }
         else if (active === 'bow_draw') {
           enter('bow_aim')
           elapsed = 0

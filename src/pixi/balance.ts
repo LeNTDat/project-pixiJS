@@ -25,3 +25,23 @@ export const knockback = {
   base:{slash:5,swing:8,smash:12,heavy:18,heavy_smash:28,bow:4,crossbow:10,wand:3,staff:15},
   perAttribute:.5, resistance:1.5, guardMultiplier:.5, durationMs:180,
 }
+
+// Existing duration controls remain the reference for attack-speed scaling.
+export const combos = {
+  sword: {
+    speedKey:'oneHanded', recovery:200,
+    steps:[
+      {clip:'sword_cut', motion:'slash', ms:280, damage:.65, push:.15},
+      {clip:'sword_return', motion:'swing', ms:260, damage:.65, push:.20},
+      {clip:'sword_finish', motion:'smash', ms:360, damage:1, push:1},
+    ],
+  },
+  greatsword: {
+    speedKey:'heavy', recovery:350,
+    steps:[
+      {clip:'great_sweep', motion:'heavy', ms:550, damage:.80, push:.15},
+      {clip:'great_finish', motion:'heavy_smash', ms:700, damage:1.10, push:1},
+    ],
+  },
+} as const
+export type ComboStep = (typeof combos)[keyof typeof combos]['steps'][number]
