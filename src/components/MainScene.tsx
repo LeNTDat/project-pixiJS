@@ -29,20 +29,7 @@ export default function MainScene() {
 
   const [locked, setLocked] = useState(false)
   const inv=useStoreData(s=>s.inventory)
-  const save=useStoreData(s=>s.setInventory)
   const kit=equipment(inv)
-  const [notice,setNotice]=useState('')
-  function choose(slot:number, id:string) {
-    const index=id ? inv.positions.indexOf(id) : inv.positions.slice(0,bagSize).indexOf(null)
-    const next=index<0 ? fullMessage : transfer(inv,id?index:slot,id?slot:index)
-    if(typeof next==='string')return setNotice(next)
-    setNotice('')
-    save(next)
-  }
-  function choices(slot:number) {
-    return inv.items.filter(item=>catalog[item.definition].slot===(slot===mainSlot?'Main hand':'Off-hand')).map(item=>
-      <option key={item.id} value={item.id}>{slot===mainSlot?weapons[item.definition as Weapon]:catalog[item.definition].name}</option>)
-  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -63,43 +50,6 @@ export default function MainScene() {
       {panel==='KeyC' && <CharacterStatus close={()=>setPanel(null)} />}
       {panel==='KeyI' && <InventoryPanel locked={locked} close={()=>setPanel(null)} />}
       <div ref={host} className="character-stage" aria-label="Playable character" />
-      {/* <fieldset className="equipment" disabled={locked} aria-label="Equipment">
-        <label>Main hand
-          <select value={instance(inv,mainSlot)?.id??''} onChange={event=>{
-            choose(mainSlot,event.target.value)
-            event.target.blur()
-          }}>
-            <option value="">Unarmed</option>
-            {choices(mainSlot)}
-          </select>
-        </label>
-        {kit.enabled && kit.main === 'melee_1h' && <label>Attack
-          <select value={kit.motion} onChange={event => {
-            save({ ...inv, motion: event.target.value as Equipment['motion'] })
-            event.target.blur()
-          }}>
-            <option value="slash">Slash</option><option value="smash">Smash</option><option value="swing">Swing</option>
-          </select>
-        </label>}
-        {kit.enabled && kit.main === 'melee_2h' && <label>Heavy attack
-          <select value={kit.heavy ?? 'heavy'} onChange={event=>{
-            save({ ...inv, heavy:event.target.value as Equipment['heavy'] })
-            event.target.blur()
-          }}>
-            <option value="heavy">Slash</option><option value="heavy_smash">Smash</option>
-          </select>
-        </label>}
-        <label>Off hand
-          <select disabled={!freeHand(kit.main)} value={instance(inv,offSlot)?.id??''} onChange={event=>{
-            choose(offSlot,event.target.value)
-            event.target.blur()
-          }}>
-            <option value="">{freeHand(kit.main) ? 'Empty' : 'Reserved'}</option>
-            {choices(offSlot)}
-          </select>
-        </label>
-        {notice && <span role="alert">{notice}</span>}
-      </fieldset> */}
       {failed ? <p role="alert">Could not load the character. Reload to retry.</p> : (
         <div className="character-controls">
           <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Walk</span>
