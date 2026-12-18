@@ -1,3 +1,4 @@
+import { ResourceBar } from './Settings/CombatSettings'
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
@@ -32,7 +33,8 @@ export default function MainScene() {
 
   return (
     <main className="character-scene">
-      <DisplaySettings />
+      <DisplaySettings kit={kit} />
+      <ResourceBar />
       <div ref={host} className="character-stage" aria-label="Playable character" />
       <fieldset className="equipment" disabled={locked} aria-label="Equipment">
         <label>Main hand
@@ -54,6 +56,14 @@ export default function MainScene() {
             <option value="slash">Slash</option><option value="smash">Smash</option><option value="swing">Swing</option>
           </select>
         </label>}
+        {kit.enabled && kit.main === 'melee_2h' && <label>Heavy attack
+          <select value={kit.heavy ?? 'heavy'} onChange={event=>{
+            equip({ ...kit, heavy:event.target.value as Equipment['heavy'] })
+            event.target.blur()
+          }}>
+            <option value="heavy">Slash</option><option value="heavy_smash">Smash</option>
+          </select>
+        </label>}
         {kit.enabled && <label>Off hand
           <select disabled={!freeHand(kit.main)} value={kit.off} onChange={event => {
             equip({ ...kit, off: event.target.value as Equipment['off'] })
@@ -69,7 +79,9 @@ export default function MainScene() {
           <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Walk</span>
           <span><kbd>Shift</kbd> + move to run</span>
           <span><kbd>Space</kbd> Jump</span>
+          <span><kbd>F</kbd> Roll</span>
           {kit.enabled && <span><kbd>LMB</kbd>{kit.main === 'bow' ? 'Hold to aim, release to fire' : 'Attack'}</span>}
+          {kit.enabled && freeHand(kit.main) && kit.off !== 'none' && <span><kbd>RMB</kbd> Hold to block</span>}
         </div>
       )}
     </main>

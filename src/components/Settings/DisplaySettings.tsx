@@ -1,7 +1,9 @@
+import type { Equipment } from '../../pixi/combat'
 import { useEffect, useState } from 'react'
 import { resolutions, useStoreData, type Display } from '../../stores/storeData'
+import GameplaySettings from './GameplaySettings'
 
-export default function DisplaySettings() {
+export default function DisplaySettings({ kit }: { kit: Equipment }) {
   const display = useStoreData(s => s.display)
   const update = useStoreData(s => s.setDisplay)
   const [full, setFull] = useState(false)
@@ -27,6 +29,8 @@ export default function DisplaySettings() {
   }
 
   return <details className="display-settings">
+    <summary>Settings</summary>
+    <details open>
     <summary>Display settings</summary>
     <div className="equipment">
       <label>Resolution
@@ -56,5 +60,7 @@ export default function DisplaySettings() {
       </button>
       {error && <span role="alert">Fullscreen unavailable in this browser.</span>}
     </div>
+    </details>
+    <GameplaySettings kit={kit} />
   </details>
 }

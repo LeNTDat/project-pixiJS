@@ -1,0 +1,19 @@
+// Speeds are unscaled pixels per second. Combat values are whole clip durations in ms.
+export const actionMovement = {
+  melee_1h: 0.85, melee_2h: 0.55, bow: 0.65, crossbow: 0.60, wand: 0.90, staff: 0.60, block: 0.70,
+}
+export const roll = { distance: 90, cooldownMs: 300 }
+export const gameplayDefaults = {
+  ...actionMovement,
+  walk: 60, run: 150, airWalk: 60, airRun: 150,
+  oneHanded: 480, heavy: 950, wand_cast: 480, staff_cast: 850,
+  bow_draw: 450, bow_release: 250, crossbow_fire: 220, crossbow_reload: 850,
+}
+export type Gameplay = typeof gameplayDefaults
+export function validGameplayValue(key: keyof Gameplay, value: number) {
+  return Object.hasOwn(actionMovement, key)
+    ? Number.isFinite(value) && value >= 0 && value <= 1
+    : Number.isSafeInteger(value) && value > 0
+}
+
+export const projectileSpeeds = { arrow: 420, bolt: 600, wand: 320, staff: 250 } as const

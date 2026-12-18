@@ -99,6 +99,16 @@
   box-shadow: 0 5px 18px #0003;
 }
 .display-settings summary { padding: 7px 12px; cursor: pointer; font-size: 13px; }
+.display-settings > details { border-top: 1px solid #465574; text-align: left; }
+.gameplay-settings .equipment label { grid-template-columns: 1fr 84px; align-items: center; gap: 12px; }
+.gameplay-settings input {
+  min-width: 0;
+  background: #1f293f;
+  color: white;
+  border: 1px solid #465574;
+  border-radius: 5px;
+  padding: 5px;
+}
 .display-settings .equipment { display: grid; padding: 4px 14px 14px; gap: 12px; }
 .display-settings .pixel-toggle { display: flex; align-items: center; }
 .display-settings select { min-width: 0; width: 100%; }
@@ -115,3 +125,28 @@
   .character-controls { display: none; }
   .equipment { padding: 3px; }
 }
+
+.resources {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: #101523db;
+  border-radius: 6px;
+  max-width: calc(100% - 170px);
+  pointer-events: none;
+}
+.resources span:first-child { color: #88edb8; }
+.resources span:nth-child(2) { color: #92d4ff; }
+.resources span:nth-child(3) { color: #ffc6a3; }
+.resources button { pointer-events: auto; cursor: pointer; }
+.display-settings { z-index: 2; }
+.gameplay-settings .equipment .pixel-toggle { display: flex; }
+.stats { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; font-size: 13px; }
+.stats b { text-align: right; }
+.combat-log { max-height: 175px; overflow: auto; color: #ffdbb5; font: 12px/1.6 monospace; }

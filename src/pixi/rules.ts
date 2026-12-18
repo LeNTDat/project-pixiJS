@@ -1,0 +1,87 @@
+import { projectileSpeeds } from './balance.ts'
+
+export const attributes = { CON: 10, STR: 10, AGI: 10, DEX: 10, INT: 10 }
+export type Attributes = typeof attributes
+export const coefficients = {
+  health: 50, hpPerCon: 5, defense: 2, melee: 1.5, capacity: 20, weight: 2,
+  movement: .02, agilityBaseline: 10, minSpeed: .5, maxSpeed: 1.5,
+  dodge: 200, dodgePerAgi: 4, minDodge: 120, maxDodge: 320,
+  accuracy: 75, ranged: 1.2, magic: 1.5, mana: 20, manaPerInt: 3,
+}
+export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
+export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients) {
+  return {
+    maxHealth: c.health + CON * c.hpPerCon,
+    physicalDefense: CON * c.defense, magicalDefense: CON * c.defense,
+    meleeDamageBonus: STR * c.melee, carryWeight: c.capacity + STR * c.weight,
+    movementMultiplier: clamp(1 + (AGI - c.agilityBaseline) * c.movement, c.minSpeed, c.maxSpeed),
+    dodgeInvulnerabilityMs: clamp(c.dodge + AGI * c.dodgePerAgi, c.minDodge, c.maxDodge),
+    rangedAccuracy: Math.min(100, c.accuracy + DEX), rangedDamageBonus: DEX * c.ranged,
+    magicalDamageBonus: INT * c.magic, maxMana: c.mana + INT * c.manaPerInt,
+  }
+}
+export type Stats = ReturnType<typeof derive>
+export const melee = { slash: 10, swing: 12, smash: 14, heavy: 22, heavy_smash: 28 }
+export const shots = {
+  bow: { image: 'arrow', speed: projectileSpeeds.arrow, base: 12, cost: 0, radius: 2 },
+  crossbow: { image: 'bolt', speed: projectileSpeeds.bolt, base: 20, cost: 0, radius: 2 },
+  wand: { image: 'wand', speed: projectileSpeeds.wand, base: 10, cost: 5, radius: 4 },
+  staff: { image: 'staff', speed: projectileSpeeds.staff, base: 22, cost: 10, radius: 5 },
+} as const
+export type Shot = keyof typeof shots
+export type Damage = 'physical' | 'magical'
+export type GuardItem = 'shield' | 'spellbook' | 'none'
+export type Owner = 'player' | 'dummy'
+export type Point = { x: number, y: number }
+export type Box = Point & { w: number, h: number }
+export type Blade = { hand: Point, tip: Point, radius: number }
+export type Attack = {
+  id: number, owner: Owner, type: Damage, raw: number, accuracy?: number, hit: Set<Owner>
+}
+export const reductions = {
+  shield: { physical: .70, magical: .35 },
+  spellbook: { physical: .35, magical: .70 },
+}
+export function dodging(time: number, stats: Stats) {
+  return time >= 80 && time < Math.min(499, 80 + stats.dodgeInvulnerabilityMs)
+}
+export function resolve(attack: Attack, target: Owner, stats: Stats, dodge: boolean,
+  guard: GuardItem, front: boolean, rng = Math.random) {
+  if (attack.owner === target || attack.hit.has(target)) return
+  attack.hit.add(target)
+  if (dodge) return { result: 'DODGED', damage: 0 }
+  if (attack.accuracy !== undefined && rng() * 100 >= attack.accuracy) return { result: 'MISS', damage: 0 }
+  const reduction = front && guard !== 'none' ? reductions[guard][attack.type] : 0
+  const defense = attack.type === 'physical' ? stats.physicalDefense : stats.magicalDefense
+  return { result: reduction ? 'BLOCKED' : 'HIT', damage: Math.round(attack.raw * (1 - reduction) * 100 / (100 + defense)) }
+}
+
+// Intersect the whole segment with an expanded hurtbox, including parallel edges.
+export function swept(a: Point, b: Point, box: Box, radius: number) {
+  let lo = 0, hi = 1
+  for (const key of ['x', 'y'] as const) {
+    const delta = b[key] - a[key]
+    const min = box[key] - radius - a[key]
+    const max = box[key] + (key === 'x' ? box.w : box.h) + radius - a[key]
+    if (!delta) {
+      if (min > 0 || max < 0) return false
+    } else {
+      lo = Math.max(lo, Math.min(min / delta, max / delta))
+      hi = Math.min(hi, Math.max(min / delta, max / delta))
+      if (lo > hi) return false
+    }
+  }
+  return true
+}
+
+export function sweptBlade(from: Blade, to: Blade, box: Box) {
+  const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 }
+  function triangle(a: Point, b: Point, c: Point) {
+    const side = (p: Point, q: Point) => (q.x - p.x) * (center.y - p.y) - (q.y - p.y) * (center.x - p.x)
+    const signs = [side(a,b), side(b,c), side(c,a)]
+    return signs.every(x => x > 0) || signs.every(x => x < 0) ||
+      swept(a,b,box,to.radius) || swept(b,c,box,to.radius) || swept(c,a,box,to.radius)
+  }
+  return triangle(from.hand, from.tip, to.tip) || triangle(from.hand, to.tip, to.hand)
+}
+

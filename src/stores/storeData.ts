@@ -1,4 +1,6 @@
+import { initialVitals, trainingDefaults, type Training, type Feedback } from '../pixi/encounter'
 import {create} from 'zustand';
+import { gameplayDefaults, validGameplayValue, type Gameplay } from '../pixi/balance'
 
 
 export const resolutions = {
@@ -31,17 +33,62 @@ function readDisplay(): Display {
     return defaults
 }
 
-const initialState = { 
+const gameplayKey = 'pixi.gameplay.v1'
+function validatedGameplay(input: unknown, base = gameplayDefaults): Gameplay {
+    const result = { ...base }
+    if (!input || typeof input !== 'object') return result
+    for (const key of Object.keys(result) as (keyof Gameplay)[]) {
+        const value = (input as Partial<Gameplay>)[key]
+        if (typeof value === 'number' && validGameplayValue(key, value)) result[key] = value
+    }
+    return result
+}
+
+function readGameplay() {
+    try { return validatedGameplay(JSON.parse(localStorage.getItem(gameplayKey) || 'null')) }
+    catch { return { ...gameplayDefaults } }
+}
+
+const trainingKey = 'pixi.training.v1'
+function readTraining(): Training {
+    const config = structuredClone(trainingDefaults)
+    try {
+        const data = JSON.parse(localStorage.getItem(trainingKey) || '{}')
+        for (const side of ['player','dummy'] as const) {
+            for (const key of Object.keys(config[side]) as (keyof Training['player'])[]) {
+                const n = data[side]?.[key]
+                if (Number.isSafeInteger(n) && n >= 0 && n <= 999) config[side][key] = n
+            }
+        }
+        for (const key of ['hp','physical','magical','interval','position','warning'] as const) {
+            const min = { hp: 1, physical: 0, magical: 0, interval: 500, position: -1920, warning: 100 }[key]
+            if (Number.isSafeInteger(data[key]) && data[key] >= min && data[key] <= 99999) config[key] = data[key]
+        }
+        if (['passive','bow','crossbow','wand','staff'].includes(data.mode)) config.mode = data.mode
+    } catch { /* Keep safe defaults. */ }
+    return config
+}
+const training = readTraining()
+const initialState = {
+    training,
+    vitals: initialVitals(training),
+    debug: { hits: false, bodies: false, projectiles: false, guard: false },
+    log: [] as Feedback[],
+    reset: 0, resetDummy: 0,
+    gameplay: readGameplay(),
     display: readDisplay(),
     firstData: null,
 }
 
-type State = {
+type State = typeof initialState & {
+    gameplay: Gameplay
     display: Display
     firstData: any | null
 }
 
 type Actions = {
+    setTraining: (patch: Partial<Training>) => void
+    setGameplay: (patch: Partial<Gameplay>) => void
     setDisplay: (patch: Partial<Display>) => void
     setFirstData: (data: any) => void
 }
@@ -49,6 +96,16 @@ type Actions = {
 
 export const useStoreData = create<State & Actions>()((set) => ({
     ...initialState,
+    setTraining: patch => set(state => {
+        const training = { ...state.training, ...patch }
+        try { localStorage.setItem(trainingKey, JSON.stringify(training)) } catch { /* Session only. */ }
+        return { training }
+    }),
+    setGameplay: patch => set(state => {
+        const gameplay = validatedGameplay(patch, state.gameplay)
+        try { localStorage.setItem(gameplayKey, JSON.stringify(gameplay)) } catch { /* Session only. */ }
+        return { gameplay }
+    }),
     setDisplay: patch => set(state => {
         const display = { ...state.display, ...patch }
         try { localStorage.setItem(storageKey, JSON.stringify(display)) } catch { /* Session only. */ }
