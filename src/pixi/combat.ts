@@ -1,25 +1,22 @@
+import motions from '../assets/characters/combat/arsenal.json' with { type:'json' }
+import { duration, family, profiles, type Weapon, type guards } from './arsenal.ts'
+export type { Weapon }
 import comboClips from '../assets/characters/combat/combo.json' with { type: 'json' }
-import { catalog } from './inventory.ts'
 import actions from '../assets/characters/combat/actions.json' with { type: 'json' }
 import { combos, type ComboStep, gameplayDefaults, type Gameplay } from './balance.ts'
 import melee from '../assets/characters/combat/melee.json' with { type: 'json' }
 import ranged from '../assets/characters/combat/ranged.json' with { type: 'json' }
 import magic from '../assets/characters/combat/magic.json' with { type: 'json' }
 
-export const weapons = {
-  melee_1h: 'One-handed', melee_2h: 'Two-handed', bow: 'Bow',
-  crossbow: 'Crossbow', wand: 'Wand', staff: 'Staff',
-}
-export type Weapon = keyof typeof weapons
 export type Equipment = {
   enabled: boolean
   main: Weapon
-  off: 'none' | 'shield' | 'spellbook'
+  off: 'none' | keyof typeof guards
   heavy?: 'heavy' | 'heavy_smash'
   motion: 'slash' | 'smash' | 'swing'
 }
 export function freeHand(main: Weapon) {
-  return main === 'melee_1h' || main === 'wand'
+  return !profiles[main].twoHanded
 }
 
 export const carry = {
@@ -29,7 +26,7 @@ export const carry = {
 
 // The reusable slash shares the original heavy frames and clip event names.
 export const heavy_slash = melee.heavy
-export const clips = { ...melee, ...comboClips, ...ranged, ...magic }
+export const clips = { ...melee, ...comboClips, ...motions, ...ranged, ...magic }
 
 export type Guard = 'block_start' | 'block_hold' | 'block_end'
 export function createGuard() {
@@ -71,6 +68,7 @@ export type Pose = {
   ms: number
   main: number[]
   off: number[]
+  secondary?:number[]
   shoulder: number[]
   behind?: boolean
   hip?: number[]
@@ -91,6 +89,7 @@ export type CombatEvent = {
 
 // Frame entry drives effects. The final frame's exit ends the entire action.
 export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip: Clip, index: number) => void, defend = () => false) {
+  let weapon:Weapon='fist'
   let sequence: (typeof combos)[keyof typeof combos] | undefined
   let stepIndex = 0, comboId = 0
   let linking = false
@@ -102,16 +101,16 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
   let settings: Gameplay = gameplayDefaults
   let ends: number[] = []
   // Scale cumulative boundaries so the final frame ends exactly on the target.
-  function start(clip: Exclude<Clip,keyof typeof comboClips>) {
+  function start(clip: Exclude<Clip,keyof typeof comboClips | keyof typeof motions> | 'throw_star') {
     const frames: Pose[] = clips[clip].frames
     const total = frames.reduce((sum, pose) => sum + pose.ms, 0)
     const key = clip === 'slash' || clip === 'smash' || clip === 'swing' ? 'oneHanded' : clip
-    const duration = key === 'bow_aim' || key === 'staff_rest' || key === 'staff_carry'
-      ? total : settings[key]
+    const length = key==='throw_star'||key==='wand_cast' ? duration(weapon,settings)
+      : key==='bow_aim'||key==='staff_rest'||key==='staff_carry' ? total : settings[key]
     let offset = 0
     ends = frames.map(pose => {
       offset += pose.ms
-      return offset * duration / total
+      return offset * length / total
     })
     wandPending = clip === 'wand_cast'
     enter(clip)
@@ -120,8 +119,9 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     if (!sequence) return
     const { recovery: recoveryMs } = sequence
     const step = sequence.steps[stepIndex]
-    const poses: Pose[] = comboClips[step.clip].frames
-    const speed = settings[sequence.speedKey]/gameplayDefaults[sequence.speedKey]
+    const poses: Pose[] = clips[step.clip].frames
+    const total=sequence.steps.reduce((sum,s)=>sum+s.ms,sequence.recovery as number)
+    const speed=duration(weapon,settings)/total
     const last = stepIndex===sequence.steps.length-1
     const split = last ? poses.findIndex(p=>p.event==='hit_end') : poses.length
     const wind = poses.slice(0,split).reduce((n,p)=>n+p.ms,0)
@@ -142,7 +142,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     if (!active) return
     if (type === 'reload_complete') loaded = true
     if(type==='hit_end' && sequence && stepIndex+1<sequence.steps.length) linking=true
-    emit({ type, comboId:sequence ? comboId : undefined, step:sequence?.steps[stepIndex], weapon: clips[active].profile as Weapon, clip: active, frame: frame + 1,
+    emit({ type, comboId:sequence ? comboId : undefined, step:sequence?.steps[stepIndex], weapon, clip: active, frame: frame + 1,
       origin: pose.projectile ?? pose.spell ?? pose.impact ?? pose.main })
   }
   function enter(clip: Clip, index = 0) {
@@ -172,7 +172,8 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
       if (active || (main === 'crossbow' && !loaded)) return
       // Keep the same immutable settings for draw/release and fire/reload.
       settings = gameplay
-      const profile = catalog[main]?.combo
+      weapon=main
+      const profile = Object.hasOwn(combos,main)?main as keyof typeof combos:undefined
       if (profile) {
         sequence=combos[profile]
         comboId++
@@ -181,7 +182,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
         return
       }
       if (main === 'crossbow') loaded = false
-      start(main === 'melee_1h' ? motion : main === 'staff' ? 'staff_cast' : carry[main])
+      start(main==='shuriken'?'throw_star':main === 'melee_1h' ? motion : main === 'staff' ? 'staff_cast' : carry[family(main)])
     },
     release(cancel = false) {
       if (active !== 'bow_draw' && active !== 'bow_aim') return
@@ -192,16 +193,16 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     advance(ms: number) {
       if (!active || active === 'bow_aim') return
       elapsed += ms
-      if (wandPending && elapsed >= settings.wand_cast / 2) {
+      if (wandPending && elapsed >= duration(weapon,settings) / 2) {
         wandPending = false
         // Resolve the actual pose at the crossing even if this tick skips it.
-        frame = ends.findIndex(end => end > settings.wand_cast / 2)
+        frame = ends.findIndex(end => end > duration(weapon,settings) / 2)
         event('spell_release', clips.wand_cast.frames[frame])
       }
       while (active) {
         if (linking && defend()) return finish()
         const poses: Pose[] = clips[active].frames
-        if (elapsed < ends[frame]) break
+        if (elapsed+1e-8 < ends[frame]) break
         if (frame + 1 < poses.length) enter(active, frame + 1)
         else if (sequence && stepIndex+1<sequence.steps.length) {
           elapsed-=ends[frame]

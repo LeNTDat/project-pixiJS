@@ -72,7 +72,7 @@ export function createArenaView(textures: Record<string, Texture>) {
     }
     if (flags.guard && player.guard !== 'none') {
       const y = player.y-player.height/2
-      if (player.guard==='spellbook') debug.circle(player.x,y,53).stroke({color:0x91cfff,width:1})
+      if (player.guard==='spellbook'||player.guard==='orb') debug.circle(player.x,y,53).stroke({color:0x91cfff,width:1})
       else if (player.aim && player.arc) {
         const a = Math.atan2(player.aim.y,player.aim.x*player.facing)
         const half = player.arc*Math.PI/360
@@ -93,11 +93,12 @@ export function createArenaView(textures: Record<string, Texture>) {
       let sprite = sprites.get(p)
       if (!sprite) {
         sprite = new Sprite(textures[spec.image])
-        sprite.anchor.set(spec.cost ? 1-(spec.radius+.5)/sprite.width : 1,.5)
+        sprite.anchor.set(p.kind==='shuriken'?.5:spec.cost ? 1-(spec.radius+.5)/sprite.width : 1,.5)
         sprite.rotation = Math.atan2(p.vy,p.vx)
         sprites.set(p,sprite)
         flying.addChild(sprite)
       }
+      if(p.kind==='shuriken') sprite.rotation+=ms*.025
       sprite.position.set(Math.round(p.x), Math.round(p.y))
       if (flags.projectiles) debug.circle(p.x,p.y,spec.radius).stroke({color:0xffcd57,width:1})
     }

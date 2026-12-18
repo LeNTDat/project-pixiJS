@@ -1,3 +1,5 @@
+import { family,guards } from './arsenal'
+import { attachment } from './attachment'
 import { bagSize, bonuses } from './inventory'
 import { cursorFacing, rotate, unit } from './aim'
 import aimSheet from '../assets/characters/aim.png'
@@ -39,7 +41,7 @@ async function loadEquipment() {
   const entries = await Promise.all(Object.entries(equipmentUrls).map(async ([file, url]) => {
     const [, name, frame] = file.match(/combat\/(\w+)\/frame_(\d+)\.png$/)!
     const attachment = name === 'shield' || name === 'spellbook'
-    const texture = attachment ? await loadTexture(url, 24, 28) : await loadTexture(url)
+    const texture = name==='orb'||name==='big_shield'?await loadTexture(url,24,40):attachment ? await loadTexture(url, 24, 28) : await loadTexture(url)
     return [name + '/' + (Number(frame) - 1), texture] as const
   }))
   return Object.fromEntries(entries)
@@ -234,7 +236,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const pose: Pose = attacks[clip].frames[index]
     if (!pose.impact) return
     const offset = view.offset(clip,index,state,actor.currentFrame)
-    arena.swing({ hand: world(pose.main,offset), tip: world(pose.impact,offset), radius: attacks[clip].profile==='melee_2h' ? 4 : 2 })
+    arena.swing({ hand: world(pose.main,offset), tip: world(attachment(equipment().main,pose).tip,offset), radius: attacks[clip].profile==='melee_2h' ? 4 : 2 })
   }
   function wantsDefense() {
     const kit=equipment()
@@ -251,13 +253,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const target = localTarget()
     if (target && (event.type==='projectile_release' || event.type==='spell_release')) {
       const pose = attacks[event.clip].frames[event.frame-1]
-      const angle = view.rotation(event.clip,event.frame-1,target,dx,dy)
-      ;[px,py] = rotate(event.origin,pose.shoulder,angle)
+      const angle = event.clip==='throw_star'?0:view.rotation(event.clip,event.frame-1,target,dx,dy)
+      ;[px,py] = rotate(event.weapon==='staff_1h'?attachment(event.weapon,pose).tip:event.origin,pose.shoulder,angle)
     }
     const origin = [actor.x + (px + dx - clips.origin[0]) * scale * facing,
       actor.y + (py + dy - clips.origin[1]) * scale]
     if (event.type === 'hit_start') {
-      if (event.step) arena.openWindow(event.step.motion,event.step.damage,event.step.push)
+      if (event.step) arena.openWindow(event.step.motion,event.step.damage,event.step.push,event.weapon)
       else arena.openWindow(event.weapon==='melee_2h'?'heavy':equipment().motion)
     } else if (event.type === 'hit_end') arena.closeWindow()
     else if (event.type === 'attack_end') { arena.stop(); attackTarget = undefined }
@@ -429,6 +431,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const unsubscribe = useStoreData.subscribe((next, prev) => {
     if (next.inventory!==prev.inventory) {
       arena.setBonuses(bonuses(next.inventory))
+      publish()
       const changed=next.inventory.positions.slice(bagSize).some((id,i)=>id!==prev.inventory.positions[bagSize+i])
       if (changed && combat.combo) {
         combat.cancel()
@@ -543,7 +546,9 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
     if (!combat.clip && rollUntil<=performance.now()) acceptActions(performance.now())
     const speeds = useStoreData.getState().gameplay
-    const multiplier = arena.stats.movementMultiplier * (guard.phase ? speeds.block : combat.clip ? speeds[equipment().main] : 1)
+    const {main,off}=equipment()
+    const blockSpeed=off==='none'?speeds.block:Math.min(1,speeds.block*guards[off].move/.7)
+    const multiplier = arena.stats.movementMultiplier * (guard.phase ? blockSpeed : combat.clip ? speeds[family(main)] : 1)
     if (actor.playing) actor.update(ticker)
     const direction = directionInput()
     const running = keys.has('ShiftLeft') || keys.has('ShiftRight')
@@ -578,7 +583,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const defending = (guard.phase==='block_start' || guard.phase==='block_hold') && freeHand(kit.main)
     const player: Fighter = {
       x: (actor.x - app.screen.width / 2) / scale, y: (actor.y - groundY) / scale,
-      aim:guardAim, arc:store.getState().gameplay.shieldArc,
+      aim:guardAim, arc:kit.off==='big_shield'?guards.big_shield.arc:store.getState().gameplay.shieldArc,
       rollMs: rollFrame >= 0 ? rollTime : -1, facing,
       guard: guard.phase === 'block_hold' && freeHand(kit.main) ? kit.off : 'none',
       defense: defending ? {item:kit.off,window:timing,now,holdAt:guardAt+startup} : undefined,

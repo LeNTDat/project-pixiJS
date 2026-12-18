@@ -1,3 +1,4 @@
+import { profiles, weighted, type Weapon } from './arsenal.ts'
 import { shieldCovers, unit } from './aim.ts'
 import { knockback, gameplayDefaults } from './balance.ts'
 import { offense, attributes, clamp, derive, dodging, melee, resolve, shots, contactFraction, sweptBlade } from './rules.ts'
@@ -58,12 +59,13 @@ export class Encounter {
   private rng: () => number
   private notify: (result: Feedback) => void
   private previous?: Point
-  private bonus={criticalChance:0,criticalDamage:0}
+  private bonus:NonNullable<Parameters<typeof derive>[2]>={criticalChance:0,criticalDamage:0}
   private impulses: {target:Owner,distance:number,age:number}[]=[]
   private displacement=0
   setBonuses(bonus:typeof this.bonus) {
     this.bonus=bonus
     this.stats=derive(this.config.player,undefined,bonus)
+    this.vitals.mana=Math.min(this.stats.maxMana,this.vitals.mana)
   }
   // Integrate the difference of a finite ease-out curve, including partial final ticks.
   advancePush(ms:number, playerX:number, halfWidth:number, grounded=true) {
@@ -118,6 +120,7 @@ export class Encounter {
     this.displacement=0
     this.impulses.length=0
     this.vitals = initialVitals(this.config)
+    this.vitals.mana=this.stats.maxMana
     this.shots.length = 0
     this.clock = this.warning = 0
     this.previous = undefined
@@ -165,14 +168,14 @@ export class Encounter {
     const dir = unit(target ? target.x-origin.x : facing, target ? target.y-origin.y : 0, facing)
     this.shots.push({ ...offense(stats,this.config[owner],kind), ...origin, kind, id, owner, hit: new Set(), lifetime: 5, vx: dir.x * speed, vy: dir.y * speed,
       type: cost ? 'magical' : 'physical', accuracy: cost ? undefined : stats.rangedAccuracy,
-      raw: base + (cost ? stats.magicalDamageBonus : stats.rangedDamageBonus) })
+      raw: base + weighted(kind,this.config[owner]) + (cost && owner==='player' ? this.bonus.guard?.magic??0 : 0) })
   }
 
-  openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1) {
+  openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1, weapon?:Weapon) {
     if (!this.attack || this.strike || !this.vitals.health) return
-    const attack=offense(this.stats,this.config.player,motion)
+    const attack=offense(this.stats,this.config.player,weapon??motion)
     this.strike = { ...attack, power:attack.power*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',
-      raw: (melee[motion] + this.stats.meleeDamageBonus)*damageScale }
+      raw: (weapon ? profiles[weapon].base+weighted(weapon,this.config.player) : melee[motion] + this.stats.meleeDamageBonus)*damageScale }
   }
 
   closeWindow() {

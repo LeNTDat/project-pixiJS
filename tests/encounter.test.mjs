@@ -31,7 +31,7 @@ test('every projectile sweeps at low FPS, snapshots offense and charges once',()
     assert.equal(arena.vitals.mana,50-spec.cost)
     arena.configure({...arena.config,player:{...attributes,DEX:0,INT:0}})
     step(1000)
-    assert.equal(arena.vitals.dummyHealth,100-Math.round((spec.base+(spec.cost?15:12))/1.2))
+    assert.equal(arena.vitals.dummyHealth,100-Math.round((spec.base+(kind==='staff'?17:kind==='shuriken'?10:spec.cost?15:12))/1.2))
     assert.equal(events.length,1)
     assert.equal(arena.shots.length,0)
   }
@@ -62,7 +62,7 @@ test('dodge boundaries and front/rear active reductions for both types',()=>{
     const {arena,step,events}=setup({mode:kind})
     step(1900);assert(arena.warning>0);step(500);step(500,{...player,guard,facing})
     const reduction=facing<0&&guard==='shield'?0:(kind==='bow')===(guard==='shield')?.7:.35
-    assert.equal(arena.vitals.health,100-Math.round((kind==='bow'?24:37)*(1-reduction)/1.2))
+    assert.equal(arena.vitals.health,100-Math.round((kind==='bow'?24:39)*(1-reduction)/1.2))
     assert.match(events[0].message,facing===1||guard==='spellbook'?/GUARD/:/HIT/)
   }
   const {step,events}=setup({mode:'bow'},.99)

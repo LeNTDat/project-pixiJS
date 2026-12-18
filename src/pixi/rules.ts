@@ -1,4 +1,5 @@
-import { knockback, projectileSpeeds } from './balance.ts'
+import { guards,profiles,weighted,type Weapon } from './arsenal.ts'
+import { knockback } from './balance.ts'
 
 export const attributes = { CON: 10, STR: 10, AGI: 10, DEX: 10, INT: 10 }
 export type Attributes = typeof attributes
@@ -9,43 +10,50 @@ export const coefficients = {
   accuracy: 75, ranged: 1.2, magic: 1.5, mana: 20, manaPerInt: 3,
 }
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
-export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients, bonus = {criticalChance:0,criticalDamage:0}) {
+export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients, bonus:{criticalChance:number,criticalDamage:number,guard?:typeof guards[keyof typeof guards],weapon?:Weapon} = {criticalChance:0,criticalDamage:0}) {
+  const w=bonus.weapon
+  const extra=w?weighted(w,{CON,STR,AGI,DEX,INT}):0
   return {
     criticalChance:Math.min(65,5+DEX*.4+AGI*.1+bonus.criticalChance),
     criticalDamage:Math.min(300,150+bonus.criticalDamage),
-    knockbackResistance:CON*knockback.resistance,
+    knockbackResistance:CON*knockback.resistance+(bonus.guard?.resist??0),
     maxHealth: c.health + CON * c.hpPerCon,
     physicalDefense: CON * c.defense, magicalDefense: CON * c.defense,
-    meleeDamageBonus: STR * c.melee, carryWeight: c.capacity + STR * c.weight,
+    meleeDamageBonus: w && profiles[w].reach ? extra : STR * c.melee, carryWeight: c.capacity + STR * c.weight,
     movementMultiplier: clamp(1 + (AGI - c.agilityBaseline) * c.movement, c.minSpeed, c.maxSpeed),
     dodgeInvulnerabilityMs: clamp(c.dodge + AGI * c.dodgePerAgi, c.minDodge, c.maxDodge),
-    rangedAccuracy: Math.min(100, c.accuracy + DEX), rangedDamageBonus: DEX * c.ranged,
-    magicalDamageBonus: INT * c.magic, maxMana: c.mana + INT * c.manaPerInt,
+    rangedAccuracy: Math.min(100, c.accuracy + DEX), rangedDamageBonus: w && profiles[w].speed && !profiles[w].cost ? extra : DEX * c.ranged,
+    magicalDamageBonus: (w && profiles[w].cost ? extra : INT * c.magic)+(bonus.guard?.magic??0), maxMana: (bonus.guard?.mana??0)+c.mana + INT * c.manaPerInt,
   }
 }
 export type Stats = ReturnType<typeof derive>
 export const melee = { slash: 10, swing: 12, smash: 14, heavy: 22, heavy_smash: 28 }
 export const shots = {
-  bow: { image: 'arrow', speed: projectileSpeeds.arrow, base: 12, cost: 0, radius: 2 },
-  crossbow: { image: 'bolt', speed: projectileSpeeds.bolt, base: 20, cost: 0, radius: 2 },
-  wand: { image: 'wand', speed: projectileSpeeds.wand, base: 10, cost: 5, radius: 4 },
-  staff: { image: 'staff', speed: projectileSpeeds.staff, base: 22, cost: 10, radius: 5 },
+  bow:{...profiles.bow,image:'arrow',radius:2},
+  crossbow:{...profiles.crossbow,image:'bolt',radius:2},
+  staff:{...profiles.staff,image:'staff',radius:5},
+  staff_1h:{...profiles.staff_1h,image:'staff',radius:5},
+  wand:{...profiles.wand,image:'wand',radius:4},
+  shuriken:{...profiles.shuriken,image:'shuriken',radius:4},
 } as const
 export type Shot = keyof typeof shots
 export type Damage = 'physical' | 'magical'
-export type GuardItem = 'shield' | 'spellbook' | 'none'
+export type GuardItem = keyof typeof guards | 'none'
 export type Owner = 'player' | 'dummy'
 export type Point = { x: number, y: number }
 export type Box = Point & { w: number, h: number }
 export type Blade = { hand: Point, tip: Point, radius: number }
-export type ActionKey=keyof typeof knockback.base
+export type ActionKey=keyof typeof knockback.base | Weapon
 export function power(key:ActionKey, a:Attributes) {
-  const stat=key==='bow'||key==='crossbow'?a.DEX:key==='wand'||key==='staff'?a.INT:a.STR
-  return knockback.base[key]+stat*knockback.perAttribute
+  if (key in profiles) {
+    const w=profiles[key as Weapon]
+    return w.push+(w.cost?a.INT:w.speed?a.DEX:a.STR)*knockback.perAttribute
+  }
+  return knockback.base[key as keyof typeof knockback.base]+a.STR*knockback.perAttribute
 }
 export function equippedPower(kit:import('./combat').Equipment,a:Attributes) {
   if(!kit.enabled)return 0
-  return power(kit.main==='melee_1h'?'slash':kit.main==='melee_2h'?'heavy':kit.main,a)
+  return power(kit.main,a)
 }
 export function offense(stats:Stats,a:Attributes,key:ActionKey) {
   return {criticalChance:stats.criticalChance,criticalDamage:stats.criticalDamage,power:power(key,a)}
@@ -54,10 +62,7 @@ export type Attack = {
   criticalChance?:number, criticalDamage?:number, power?:number
   id: number, owner: Owner, type: Damage, raw: number, accuracy?: number, hit: Set<Owner>
 }
-export const reductions = {
-  shield: { physical: .70, magical: .35 },
-  spellbook: { physical: .35, magical: .70 },
-}
+export const reductions = guards
 export function dodging(time: number, stats: Stats) {
   return time >= 80 && time < Math.min(499, 80 + stats.dodgeInvulnerabilityMs)
 }
@@ -67,7 +72,7 @@ export function resolve(attack: Attack, target: Owner, stats: Stats, dodge: bool
   attack.hit.add(target)
   if (dodge) return { result: 'DODGE', damage: 0 }
   if (attack.accuracy !== undefined && rng() * 100 >= attack.accuracy) return { result: 'MISS', damage: 0 }
-  if (guard === 'spellbook') front = true
+  if (guard === 'spellbook'||guard==='orb') front = true
   if (timed && front && guard !== 'none') return { result: 'BLOCK', damage: 0 }
   const reduction = front && guard !== 'none' ? reductions[guard][attack.type] : 0
   const critical = !!attack.criticalChance && rng()*100 < attack.criticalChance

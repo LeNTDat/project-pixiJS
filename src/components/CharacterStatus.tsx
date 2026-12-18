@@ -1,3 +1,4 @@
+import { describe } from '../pixi/itemDetails'
 import { bonuses, equipment, weights } from '../pixi/inventory'
 import { useStoreData } from '../stores/storeData'
 import { derive, equippedPower } from '../pixi/rules'
@@ -12,6 +13,7 @@ export default function CharacterStatus({ close }: { close: () => void }) {
   const speeds = useStoreData(s => s.gameplay)
   const inv=useStoreData(s=>s.inventory)
   const stats = derive(player,undefined,bonuses(inv))
+  const kit=equipment(inv)
   const load=weights(inv,stats)
   const num = (n: number) => +n.toFixed(2)
   const rows = [
@@ -36,8 +38,10 @@ export default function CharacterStatus({ close }: { close: () => void }) {
       {[player.CON,player.STR,player.AGI,player.DEX,player.INT].map((v,i) =>
         <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{v}</span>)}
       {rows.map((v,i) => <span key={i} style={{top:(89+i*23)/5.04+'cqw',right:'5.16%',color:'#81e0c2'}}>{v}</span>)}
-      {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(equipment(inv),player),stats.knockbackResistance].map((v,i)=>
+      {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(kit,player),stats.knockbackResistance].map((v,i)=>
         <span key={i} style={{top:'68.5cqw',left:(23+i*120)/5.04+'cqw',color:'#81e0c2'}}>{v}</span>)}
+      <div className="loadout"><div>{describe(kit.main,player,speeds,kit)}</div>
+        {kit.off!=='none' && <div>{describe(kit.off,player,speeds,kit)}</div>}</div>
     </section>
   </div>
 }

@@ -1,3 +1,4 @@
+import { profiles } from '../pixi/arsenal'
 import InventoryPanel from './Inventory'
 import { useStoreData } from '../stores/storeData'
 import { equipment } from '../pixi/inventory'
@@ -58,7 +59,7 @@ export default function MainScene() {
           <span><kbd>F</kbd> Roll</span>
           <span><kbd>I</kbd> Inventory</span>
           <span><kbd>C</kbd> Status</span>
-          {kit.enabled && <span><kbd>LMB</kbd>{kit.main === 'bow' ? 'Hold to aim, release to fire' : kit.main.startsWith('melee_') ? 'Combo' : 'Attack'}</span>}
+          {kit.enabled && <span><kbd>LMB</kbd>{kit.main === 'bow' ? 'Hold to aim, release to fire' : profiles[kit.main].reach ? 'Combo' : 'Attack'}</span>}
           {freeHand(kit.main) && kit.off !== 'none' && <span><kbd>RMB</kbd> Hold to block</span>}
         </div>
       )}

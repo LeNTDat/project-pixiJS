@@ -16,7 +16,7 @@ function move(inv,a,b){
 test('all cells, occupied swaps, invalid drops, recovery and migration',()=>{
   let inv=starter()
   assert.equal(inv.items.length,8)
-  assert.equal(weights(inv,stats).total,27.5)
+  assert.equal(weights(inv,stats).total,27)
   assert.equal(inv.positions.length,27)
   for(let i=1;i<16;i++) inv=move(inv,i-1,i)
   assert.equal(typeof transfer(inv,mainSlot,bagSize),'string')
@@ -74,7 +74,7 @@ test('atomic full bag, with and without a displaced main hand',()=>{
 })
 test('weight boundaries, critical caps, order, no duplicate rolls',()=>{
   for(const [ratio,label] of [[.5,'Light'],[.8,'Normal'],[1,'Heavy'],[1.1,'Overweight']])
-    assert.equal(weights(starter(),{carryWeight:27.5/ratio}).category,label)
+    assert.equal(weights(starter(),{carryWeight:27/ratio}).category,label)
   const cap=derive(attributes,undefined,{criticalChance:500,criticalDamage:600})
   assert.equal(cap.criticalChance,65)
   assert.equal(cap.criticalDamage,300)

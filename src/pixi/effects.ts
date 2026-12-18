@@ -22,7 +22,7 @@ function accent(texture: Texture) {
 
 export function createEffects(sheet: Texture, gear: Record<string,Texture>) {
   const back = new Graphics(), front = new Graphics()
-  const colors = { shield: accent(gear['shield/0']), spellbook: accent(gear['spellbook/0']) }
+  const colors = { orb:0x79edf7,big_shield:0xffcc59, shield: accent(gear['shield/0']), spellbook: accent(gear['spellbook/0']) }
   const shield = new Sprite(gear['shield/0'])
   shield.anchor.set(.5)
   shield.visible = false
@@ -60,7 +60,8 @@ export function createEffects(sheet: Texture, gear: Record<string,Texture>) {
       layer.position.set(x,y)
       layer.scale.set(sign*scale,scale)
     }
-    if (item==='shield') {
+    if (item==='shield'||item==='big_shield') {
+      shield.texture=gear[item+'/0']
       shield.visible = true
       shield.position.set(off.x-50+9*Math.cos(off.rotation),off.y-95+9*Math.sin(off.rotation))
       shield.scale.set(.45+grow*.6,1+grow*1.3)

@@ -1,5 +1,6 @@
+import { describe } from '../pixi/itemDetails'
 import { useEffect, useState, useRef } from 'react'
-import { bagSize, bonuses, definition, fits, fullMessage, instance, lockedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
+import { equipment, bagSize, bonuses, definition, fits, fullMessage, instance, lockedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
 import { derive } from '../pixi/rules'
 import { useStoreData } from '../stores/storeData'
 import './Inventory.css'
@@ -14,6 +15,8 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   const inv=useStoreData(s=>s.inventory)
   const save=useStoreData(s=>s.setInventory)
   const player=useStoreData(s=>s.training.player)
+  const gameplay=useStoreData(s=>s.gameplay)
+  const details=(i:number)=>describe(instance(inv,i)?.definition??'',player,gameplay,equipment(inv))
   const load=weights(inv,derive(player,undefined,bonuses(inv)))
   const gesture=useRef<{pointer:number,x:number,y:number,moved:boolean}|null>(null)
   const ghost=useRef<HTMLImageElement>(null)
@@ -57,7 +60,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     const invalid=drag!==null && ((locked && (drag>=bagSize||i>=bagSize)) || typeof transfer(inv,drag,i)==='string')
     const tile=drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
     const icon=reserved?'lock':item?'item-'+item.definition:i>=bagSize?'placeholder-'+(i-bagSize+1):null
-    return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={name+' / '+hint}
+    return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={details(i)||hint}
       style={{...xy(x,y),width:(i<bagSize?42:34)/5.04+'%',backgroundImage:'url('+image(tile)+')'}}
       data-slot={i} draggable={false}
       onPointerDown={e=>{
@@ -112,14 +115,14 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
         <strong>{notice || (info?info.name:'Select an item')}</strong>
         <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+info.weight+' WT':'Drag to move · Right-click for options'}</div>
       </div>
-      {menu!==null && info && <div className="item-menu" style={xy(Math.min(341,point[0]+32),Math.min(194,point[1]))}>
+      {menu!==null && info && <div className="item-menu" style={xy(Math.min(341,point[0]+32),mode==='details'?28:Math.min(194,point[1]))}>
         <strong>{info.name}</strong>
         {mode==='actions' && (menu<bagSize?
           <button onClick={()=>info.slot==='Ring'?setMode('ring'):move(menu,entries.find(i=>i>=bagSize && fits(info,i))!)}>Equip</button>:
           <><button onClick={()=>move(menu,inv.positions.slice(0,bagSize).indexOf(null))}>Unequip</button>
             <button onClick={()=>setMode('choose')}>Change Equipment</button></>)}
         {mode==='actions' && <button onClick={()=>setMode('details')}>View Details</button>}
-        {mode==='details' && <div>{info.slot}<br/>{info.twoHanded?'Two-handed · ':''}{info.weight} WT<br/>{menu<bagSize?'In backpack':'Equipped'}</div>}
+        {mode==='details' && <div>{details(menu)}<br/>{menu<bagSize?'In backpack':'Equipped'}</div>}
         {mode==='ring' && slots.map((slot,i)=>fits(info,i+bagSize)&&<button key={slot} onClick={()=>move(menu,i+bagSize)}>{slot}</button>)}
         {mode==='choose' && <select aria-label="Compatible items" value="" onChange={e=>move(Number(e.target.value),menu)}>
           <option value="" disabled>{compatible.length?'Choose item':'No compatible items'}</option>

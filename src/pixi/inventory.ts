@@ -1,4 +1,5 @@
-import type { Equipment, Weapon } from './combat'
+import { profiles, guards, type Weapon } from './arsenal.ts'
+import type { Equipment } from './combat'
 import type { Stats } from './rules'
 
 export const bagSize = 16
@@ -8,18 +9,23 @@ export const mainSlot = bagSize + slots.indexOf('Main hand')
 export const offSlot = bagSize + slots.indexOf('Off-hand')
 export type ItemDefinition = {
   name:string, slot:Slot | 'Ring', weight:number, twoHanded?:boolean,
-  combo?:'sword'|'greatsword', criticalChance?:number, criticalDamage?:number
+  group?:string, criticalChance?:number, criticalDamage?:number
 }
 export type ItemInstance = { id:string, definition:string }
-export const catalog: Record<string,ItemDefinition> = {
-  melee_1h:{name:'Dark steel sword',combo:'sword',slot:'Main hand',weight:3.5},
-  melee_2h:{name:'Greatsword',combo:'greatsword',slot:'Main hand',weight:7.5,twoHanded:true},
-  bow:{name:'Bow',slot:'Main hand',weight:2,twoHanded:true},
-  crossbow:{name:'Crossbow',slot:'Main hand',weight:4,twoHanded:true},
-  wand:{name:'Wand',slot:'Main hand',weight:1},
-  staff:{name:'Staff',slot:'Main hand',weight:3,twoHanded:true},
-  shield:{name:'Shield',slot:'Off-hand',weight:5},
-  spellbook:{name:'Spellbook',slot:'Off-hand',weight:1.5},
+export const catalog: Record<string,ItemDefinition> = {}
+for (const [id,w] of Object.entries(profiles)) {
+  if (id!=='fist') catalog[id]={...w,slot:'Main hand'}
+}
+for (const [id,g] of Object.entries(guards)) catalog[id]={...g,group:'Off-hand',slot:'Off-hand'}
+
+export function addItem(inv:Inventory,definition:string):Inventory|string {
+  if(!Object.hasOwn(catalog,definition))return 'Unknown item'
+  const index=inv.positions.slice(0,bagSize).indexOf(null)
+  if(index<0)return fullMessage
+  const positions=inv.positions.slice()
+  const id=crypto.randomUUID()
+  positions[index]=id
+  return {...inv,positions,items:[...inv.items,{id,definition}]}
 }
 export type Inventory = {
   items:ItemInstance[], positions:(string|null)[], motion:Equipment['motion'], heavy:Equipment['heavy']
@@ -61,7 +67,7 @@ function variants(data:Partial<Inventory>) {
     heavy:data.heavy==='heavy_smash'?'heavy_smash':'heavy'} as const
 }
 export function starter(old:Partial<Equipment>={}) {
-  const items=Object.keys(catalog).map(definition=>({id:'starter-'+definition,definition}))
+  const items=['melee_1h','melee_2h','bow','crossbow','wand','staff','shield','spellbook'].map(definition=>({id:'starter-'+definition,definition}))
   const inv:Inventory={items,positions:Array(bagSize+slots.length).fill(null),...variants(old)}
   const main=old.enabled===false ? null : old.main ?? 'melee_1h'
   for (const item of items) {
@@ -107,7 +113,7 @@ export function equipment(inv:Inventory):Equipment {
   if(previous)return previous
   const main=instance(inv,mainSlot)?.definition as Weapon|undefined
   const off=instance(inv,offSlot)?.definition as Equipment['off']|undefined
-  const kit:Equipment={enabled:!!main,main:main??'melee_1h',off:off??'none',...variants(inv)}
+  const kit:Equipment={enabled:true,main:main??'fist',off:off??'none',...variants(inv)}
   cache.set(inv,kit)
   return kit
 }
@@ -118,7 +124,10 @@ export function bonuses(inv:Inventory) {
     criticalChance+=item?.criticalChance??0
     criticalDamage+=item?.criticalDamage??0
   }
-  return {criticalChance,criticalDamage}
+  const kit=equipment(inv)
+  const guard=kit.off==='none'?undefined:guards[kit.off]
+  if(kit.main==='fist') criticalChance+=profiles.fist.criticalChance
+  return {criticalChance,criticalDamage,guard,weapon:kit.main}
 }
 export function weights(inv:Inventory,stats:Stats) {
   let bag=0,equipped=0

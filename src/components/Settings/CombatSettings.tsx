@@ -31,7 +31,7 @@ export function resetResources() {
 export function ResourceBar() {
   const v=store(s=>s.vitals)
   const config=store(s=>s.training)
-  const stats=derive(config.player)
+  const stats=derive(config.player,undefined,bonuses(store(s=>s.inventory)))
   return <div className="resources">
     <span>HP <b>{v.health} / {stats.maxHealth}</b></span>
     <span>MP <b>{v.mana} / {stats.maxMana}</b></span>

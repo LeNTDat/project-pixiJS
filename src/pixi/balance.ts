@@ -27,7 +27,7 @@ export const knockback = {
 }
 
 // Existing duration controls remain the reference for attack-speed scaling.
-export const combos = {
+const original = {
   sword: {
     speedKey:'oneHanded', recovery:200,
     steps:[
@@ -44,4 +44,24 @@ export const combos = {
     ],
   },
 } as const
+
+type Motion = keyof typeof import('../assets/characters/combat/arsenal.json') | 'sword_cut'|'sword_return'|'sword_finish'|'great_sweep'|'great_finish'
+function chain(clips:Motion[], factors:number[], heavy=false) {
+  const template=clips.length===2 ? original.greatsword : original.sword
+  return {speedKey:heavy?'heavy':'oneHanded',recovery:template.recovery,
+    steps:clips.map((clip,i)=>({...template.steps[i],clip,damage:factors[i]}))}
+}
+export const combos = {
+  melee_1h:original.sword, melee_2h:original.greatsword,
+  hammer:chain(['sword_return','sword_finish'],[.78,1.12]),
+  mace:chain(['sword_return','sword_finish'],[.75,1.05]),
+  axe:chain(['sword_cut','sword_return','sword_finish'],[.65,.65,1]),
+  great_hammer:chain(['great_sweep','great_finish'],[.75,1.15],true),
+  great_axe:chain(['great_sweep','great_finish'],[.8,1.1],true),
+  spear:chain(['thrust','lunge'],[.75,1]),
+  polearm:chain(['pole_drive','pole_sweep'],[.8,1.05],true),
+  dagger:chain(['stab','stab_high','stab'],[.48,.52,.75]),
+  fist:chain(['jab','punch','uppercut'],[.6,.65,.95]),
+  cestus:chain(['jab','punch','uppercut'],[.55,.6,.85]),
+}
 export type ComboStep = (typeof combos)[keyof typeof combos]['steps'][number]

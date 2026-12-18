@@ -155,7 +155,7 @@
   position:absolute; inset:0; z-index:4; background:#07091680; display:grid; place-items:center;
 }
 .status-panel {
-  position:relative; container-type:inline-size; width:min(96vw,126dvh,1008px); aspect-ratio:504/376;
+  position:relative; container-type:inline-size; width:min(96vw,103dvh,1008px); aspect-ratio:504/376; margin-bottom:min(16vw,17dvh,168px);
   color:#ffefd0; image-rendering:pixelated; user-select:none;
 }
 .status-panel img,.status-panel span,.status-panel canvas,.status-panel button { position:absolute }
@@ -166,3 +166,11 @@
   top:3%; right:3%; width:19%; height:10%; background:transparent; border:0; cursor:pointer;
 }
 .status-panel button:hover { outline:1px solid #f6c475 }
+
+.loadout {position:absolute;top:100%;width:100%;box-sizing:border-box;background:#171a2b;border:2px solid #a57347;padding:1.1cqw 2cqw;font:600 1.75cqw/1.45 monospace;color:#ffefd0}
+.loadout div+div {color:#81e0c2;margin-top:.65cqw}
+.item-library strong {display:block;color:#f6c475;margin:6px 0 2px}
+.item-library button {padding:4px 7px;margin:2px;border:1px solid #516083;background:#252d46;color:#ffefd0;cursor:pointer}
+.item-library button:hover {background:#394061}
+.item-library output {display:block;color:#81e0c2}
+.inventory-panel .item-menu {max-height:87%;overflow:auto}

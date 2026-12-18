@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Weapon playback review</title>
+<style>body{margin:0;background:#202a40;color:white;font:14px monospace}canvas{width:100%;max-width:1250px;image-rendering:pixelated}</style>
+<script type="module">
+import {Application,Assets,Text} from 'pixi.js'
+import {createEquipmentView} from '../src/pixi/equipmentView'
+import {createCombat} from '../src/pixi/combat'
+import {profiles} from '../src/pixi/arsenal'
+import aim from '../src/assets/characters/aim.png'
+const app=new Application()
+await app.init({width:780,height:460,background:0x202a40,roundPixels:true})
+document.body.append(app.canvas)
+const files=import.meta.glob('../src/assets/characters/combat/*/*.png',{eager:true,query:'?url',import:'default'})
+const gear={aim:await Assets.load(aim)}
+await Promise.all(Object.entries(files).map(async ([file,url])=>{
+ const [,name,i]=file.match(/combat\/(\w+)\/frame_(\d+).png/)
+ const t=await Assets.load(url)
+ t.source.scaleMode='nearest'
+ gear[name+'/'+(Number(i)-1)]=t
+}))
+const ids=[...Object.keys(profiles),'fist','wand','hammer','staff_1h']
+ids.forEach((main,i)=>{
+ const view=createEquipmentView(gear), c=createCombat(()=>{})
+ const kit={enabled:true,main,off:i>=18?['shield','spellbook','big_shield','orb'][i-18]:profiles[main].twoHanded?'none':'orb'}
+ const x=65+i%6*130,y=99+Math.floor(i/6)*115
+ view.root.position.set(x,y)
+ app.stage.addChild(view.root)
+ const label=new Text({text:i>=18?kit.off:main,style:{fontSize:10,fill:0xfad889}})
+ label.anchor.set(.5,0);label.position.set(x,y+1);app.stage.addChild(label)
+ let elapsed=0, cycle=0
+ app.ticker.add(t=>{
+   elapsed+=t.deltaMS*.6
+   if(elapsed>2200){cycle++;elapsed=0}
+   const dir=cycle%2?-1:1
+   view.root.scale.x=dir
+   if(i>=18){view.draw(kit,null,0,'idle',0,dir,'block_hold',0);return}
+   if(!c.clip && elapsed<180)c.press(kit)
+   c.advance(t.deltaMS*.6)
+   if(c.clip==='bow_aim')c.release()
+   if(elapsed>1700)view.drawRoll(kit,Math.min(7,Math.floor((elapsed-1700)/62.5)))
+   else view.draw(kit,c.clip,c.clip?c.frame:0,cycle%2?'run':'idle',Math.floor(elapsed/100)%(cycle%2?8:4),dir,null,0,[180,32])
+ })
+})
+</script>

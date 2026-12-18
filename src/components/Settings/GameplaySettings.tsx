@@ -1,3 +1,4 @@
+import { addItem,catalog } from '../../pixi/inventory'
 import type { Equipment } from '../../pixi/combat'
 import CombatSettings from './CombatSettings'
 import { useState } from 'react'
@@ -12,7 +13,7 @@ const multipliers = {
   wand: 'Wand', staff: 'Staff', block: 'Block',
 }
 const combat = {
-  oneHanded: 'One-handed', heavy: 'Heavy', wand_cast: 'Wand cast', staff_cast: 'Staff cast',
+  oneHanded: 'One-handed', heavy: 'Heavy', wand_cast: 'Wand / 1H staff reference', staff_cast: 'Staff cast',
   bow_draw: 'Bow draw', bow_release: 'Bow release', crossbow_fire: 'Crossbow fire',
   crossbow_reload: 'Crossbow reload',
   timedBlockMs: 'Timed block window', timedCooldownMs: 'Timed block cooldown',
@@ -38,6 +39,28 @@ function NumericSetting({ id, label }: { id: keyof Gameplay, label: string }) {
   </label>
 }
 
+function ItemLibrary(){
+  const [message,setMessage]=useState('')
+  function add(id:string){
+    const {inventory,setInventory}=useStoreData.getState()
+    const result=addItem(inventory,id)
+    if(typeof result==='string')return setMessage(result)
+    setInventory(result)
+    setMessage(catalog[id].name+' added to backpack')
+  }
+  const entries=Object.entries(catalog)
+  return <details className="item-library">
+    <summary>Developer Item Library</summary>
+    <small>Click to add to the backpack. Equip with I.</small>
+    {[...new Set(entries.map(([,item])=>item.group))].map(group=>
+      <div key={group}><strong>{group}</strong>
+        {entries.filter(([,item])=>item.group===group).map(([id,item])=>
+          <button type="button" key={id} onClick={()=>add(id)}>{item.name}</button>)}
+      </div>)}
+    <output>{message}</output>
+  </details>
+}
+
 export default function GameplaySettings({ kit }: { kit: Equipment }) {
   const update = useStoreData(s => s.setGameplay)
   function fields(labels: typeof movement | typeof combat | typeof multipliers) {
@@ -47,6 +70,7 @@ export default function GameplaySettings({ kit }: { kit: Equipment }) {
   }
   return <details className="gameplay-settings">
     <summary>Gameplay Settings</summary>
+    <ItemLibrary />
     <CombatSettings kit={kit} />
     <div className="equipment">
       <strong>Aiming</strong>

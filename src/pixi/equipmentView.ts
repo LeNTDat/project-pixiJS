@@ -1,3 +1,5 @@
+import { family } from './arsenal'
+import { attachment } from './attachment'
 import { rigAngle, rotate } from './aim'
 import atlas from '../assets/characters/aim.json'
 import hips from '../assets/characters/combat/hips.json'
@@ -50,9 +52,25 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   const off = new Sprite()
   const near = new Sprite()
   const weapon = new Sprite()
+  const glove=new Sprite()
+  function attach(equip:Equipment,pose:Pose,dx:number,dy:number,angle=0) {
+    const id=equip.main
+    glove.visible=id==='cestus'
+    if(glove.visible) {
+      show(glove,id,0,pose.off[0]+dx,pose.off[1]+dy)
+      glove.pivot.set(32,50)
+    }
+    if(id==='fist'){weapon.visible=false;return}
+    const a=attachment(id,pose)
+    if(!a.anchor)return
+    const grip=rotate(pose.main,pose.shoulder,angle)
+    show(weapon,id,0,grip[0]+dx,grip[1]+dy)
+    weapon.pivot.set(a.anchor[0],a.anchor[1])
+    weapon.rotation=a.angle+angle
+  }
   off.anchor.set(0.5)
   // Only the weapon can cross the body plane. The off hand stays behind it.
-  root.addChild(trail, off, far, legs, body, near, weapon)
+  root.addChild(trail, off, far, glove, legs, body, near, weapon)
   function show(sprite: Sprite, name: string, index: number, x = 0, y = 0) {
     sprite.texture = textures[name + '/' + index]
     sprite.position.set(x, y)
@@ -71,12 +89,12 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     resetArms()
     const pose = actions.roll.frames[frame]
     far.visible = near.visible = trail.visible = legs.visible = false
-    body.scale.x = 1
+    body.scale.set(1)
     show(body, 'roll', frame)
     weapon.visible = equip.enabled
     off.visible = freeHand(equip.main) && equip.off !== 'none'
     if (!equip.enabled && !off.visible) return
-    const clip = carry[equip.main]
+    const clip = carry[family(equip.main)]
     if (clip === 'slash' || clip === 'wand_cast') {
       const [px, py] = clips[clip].frames[0].main
       weapon.pivot.set(px, py)
@@ -93,9 +111,25 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       show(weapon, name, 0, x, y)
       root.setChildIndex(weapon, 1)
     }
+    const local=attachment(equip.main,clips[clip].frames[0])
+    if(local.anchor) {
+      show(weapon,clip==='heavy'?'stowed_'+equip.main:equip.main,0,weapon.x,weapon.y)
+      weapon.pivot.set(local.anchor[0],local.anchor[1])
+      weapon.rotation+=local.angle
+      const dy=Math.sin(weapon.rotation)
+      const len=Math.hypot(local.tip[0]-clips[clip].frames[0].main[0],local.tip[1]-clips[clip].frames[0].main[1])
+      if(clip==='heavy') weapon.y=Math.min(weapon.y,92-Math.max(len*dy,-15*dy))
+      else if(len*dy>92-weapon.y) {
+        const limit=Math.asin(Math.max(-1,(92-weapon.y)/len))
+        weapon.rotation=Math.cos(weapon.rotation)<0?Math.PI-limit:limit
+      }
+    }
+    weapon.visible=equip.enabled && equip.main!=='fist'
+    glove.visible=equip.main==='cestus'
+    if(glove.visible){show(glove,'cestus',0,pose.off[0],pose.off[1]);glove.pivot.set(32,50)}
     if (off.visible) {
       // Grip the lower edge during the hand plant.
-      off.pivot.y = Math.max(0, pose.off[1] + 14 - 95)
+      off.pivot.y = Math.max(0, pose.off[1] + (equip.off==='big_shield'?20:14) - 95)
       show(off, equip.off, 0, pose.off[0], pose.off[1])
     }
   }
@@ -109,14 +143,14 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     off.pivot.set(0)
     legs.visible = !!action && motion !== 'idle' && !motion.startsWith('turn_')
     const resting = !action && equip.main === 'staff' && motion === 'idle'
-    const clip = action ?? (resting ? 'staff_rest' : carry[equip.main])
+    const clip = action ?? (resting ? 'staff_rest' : carry[family(equip.main)])
     const pose: Pose = clips[clip].frames[index]
     let dx = 0
     let dy = 0
     far.visible = near.visible = !action
     const guard = freeHand(equip.main)
     const wake = action + '_trail'
-    trail.visible = !!textures[wake+'/'+index]
+    trail.visible = (equip.main==='melee_1h'||equip.main==='melee_2h') && !!textures[wake+'/'+index]
     if (action && legs.visible) {
       ;[dx, dy] = offset(action, index, motion, step)
       show(legs, 'legs_' + motion, step)
@@ -137,14 +171,17 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       show(near, clip + '_near', 0, dx, dy)
     }
     if (trail.visible) show(trail, wake, index, dx, dy)
-    body.scale.x = 1
+    body.scale.set(1)
     off.visible = guard && equip.off !== 'none'
     if (off.visible) {
       const arm = action ? body : far
       const grip = block ? actions[block].frames[blockFrame].off : pose.off
       show(off, equip.off, 0, grip[0] + arm.x, grip[1] + arm.y)
     }
-    show(weapon, clip + '_gear', index, dx, dy)
+    if(equip.off==='orb') off.y+=Math.round(2*Math.sin(performance.now()/235))-9
+    const custom=attachment(equip.main,pose).anchor || equip.main==='fist'
+    if(!custom)show(weapon, clip + '_gear', index, dx, dy)
+    let aim=0
     if (action && target && Object.hasOwn(atlas,action)) {
       const angle = rotation(action,index,target,dx,dy)
       body.texture = part(action,index,legs.visible ? 2 : 1)
@@ -154,10 +191,20 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       near.position.set(dx,dy)
       far.position.set(dx,dy)
       pivot(near,pose.shoulder,angle)
-      pivot(weapon,pose.shoulder,angle)
+      aim=angle
+      if(!custom)pivot(weapon,pose.shoulder,angle)
       if (action!=='wand_cast') pivot(far,pose.shoulder,angle)
     }
-    if (block && equip.off==='shield') {
+    attach(equip,pose,dx,dy,aim)
+    if(action==='throw_star' && index>=3) weapon.visible=false
+    if (block && (equip.off==='shield'||equip.off==='big_shield')) {
+      if(equip.off==='big_shield' && motion==='idle'){
+        body.scale.y=.94
+        body.y=95*(1-body.scale.y)
+        near.y+=3
+        far.y+=3
+        weapon.y+=3
+      }
       const joint = [50,39]
       const grip = actions[block].frames[blockFrame].off
       const angle = shieldAngle-Math.atan2(grip[1]-joint[1],grip[0]-joint[0])
