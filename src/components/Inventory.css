@@ -1,0 +1,22 @@
+.inventory-panel {
+  position:relative; container-type:inline-size; width:min(96vw,143dvh,1008px); aspect-ratio:504/332;
+  color:#ffefd0; image-rendering:pixelated; user-select:none;
+  background:url('../assets/inventory/inventory.png') center/100% 100%;
+}
+.inventory-panel > * {position:absolute; font: bold 1.92cqw/1.4 monospace}
+.inventory-panel canvas {left:12.5%;top:28%;width:24%;pointer-events:none}
+.inventory-panel button {cursor:pointer; color:inherit; border:0; padding:0; background:transparent}
+.inventory-panel .item-cell {aspect-ratio:1; display:grid;place-items:center;background-size:100% 100%}
+.inventory-panel .item-cell img {pointer-events:none}
+.inventory-panel button:hover,.inventory-panel button:focus-visible {outline:1px solid #f6c475}
+.bag-close {right:3%;top:3%;width:19%;height:10%}
+.bag-count {right:5.5%;top:17.7%;color:#81e0c2}
+.bag-load {left:14%;width:20.5%;text-align:center;top:89%;color:#81e0c2;font-size:1.67cqw}
+.bag-info {left:50%;top:84.5%;color:#bacbe0; font-size:1.78cqw}
+.bag-info strong,.item-menu strong {color:#f6c475}
+.item-menu {width:29%;box-sizing:border-box;padding:1.6cqw;background:#171a2b;box-shadow:0 0 0 .25cqw #a57347,0 .7cqw 1.6cqw #100f1b99;display:grid;gap:.65cqw}
+.inventory-panel .item-menu button,.item-menu select {padding:.55cqw 1cqw;background:#2b334a;text-align:left;font:inherit;color:#ffefd0;min-width:0}
+.item-menu button:hover {background:#394061}
+
+.inventory-panel .item-cell {touch-action:none}
+.bag-ghost {position:fixed;transform:translate(-50%,-50%);width:min(6vw,64px);pointer-events:none;image-rendering:pixelated;opacity:.85}

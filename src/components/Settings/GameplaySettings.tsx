@@ -15,6 +15,7 @@ const combat = {
   oneHanded: 'One-handed', heavy: 'Heavy', wand_cast: 'Wand cast', staff_cast: 'Staff cast',
   bow_draw: 'Bow draw', bow_release: 'Bow release', crossbow_fire: 'Crossbow fire',
   crossbow_reload: 'Crossbow reload',
+  timedBlockMs: 'Timed block window', timedCooldownMs: 'Timed block cooldown',
 }
 
 function NumericSetting({ id, label }: { id: keyof Gameplay, label: string }) {
@@ -23,7 +24,7 @@ function NumericSetting({ id, label }: { id: keyof Gameplay, label: string }) {
   const [draft, setDraft] = useState<string>()
   const ratio = Object.hasOwn(actionMovement, id)
   return <label>{label}
-    <input aria-label={ratio ? label + ' movement multiplier' : label} type="number" min={ratio ? 0 : 1} max={ratio ? 1 : undefined} step={ratio ? 0.01 : 1} value={draft ?? value}
+    <input aria-label={ratio ? label + ' movement multiplier' : label} type="number" min={ratio || id==='facingZone' ? 0 : 1} max={ratio ? 1 : id==='shieldArc' ? 180 : undefined} step={ratio ? 0.01 : 1} value={draft ?? value}
       onChange={event => {
         const input = event.currentTarget
         setDraft(input.value)
@@ -48,6 +49,9 @@ export default function GameplaySettings({ kit }: { kit: Equipment }) {
     <summary>Gameplay Settings</summary>
     <CombatSettings kit={kit} />
     <div className="equipment">
+      <strong>Aiming</strong>
+      <NumericSetting id="facingZone" label="Facing dead zone (px)" />
+      <NumericSetting id="shieldArc" label="Shield arc (degrees)" />
       <strong>Movement (px/s)</strong>
       {fields(movement)}
       <strong>Movement multipliers</strong>

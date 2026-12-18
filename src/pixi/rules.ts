@@ -1,4 +1,4 @@
-import { projectileSpeeds } from './balance.ts'
+import { knockback, projectileSpeeds } from './balance.ts'
 
 export const attributes = { CON: 10, STR: 10, AGI: 10, DEX: 10, INT: 10 }
 export type Attributes = typeof attributes
@@ -9,8 +9,11 @@ export const coefficients = {
   accuracy: 75, ranged: 1.2, magic: 1.5, mana: 20, manaPerInt: 3,
 }
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
-export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients) {
+export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients, bonus = {criticalChance:0,criticalDamage:0}) {
   return {
+    criticalChance:Math.min(65,5+DEX*.4+AGI*.1+bonus.criticalChance),
+    criticalDamage:Math.min(300,150+bonus.criticalDamage),
+    knockbackResistance:CON*knockback.resistance,
     maxHealth: c.health + CON * c.hpPerCon,
     physicalDefense: CON * c.defense, magicalDefense: CON * c.defense,
     meleeDamageBonus: STR * c.melee, carryWeight: c.capacity + STR * c.weight,
@@ -35,7 +38,20 @@ export type Owner = 'player' | 'dummy'
 export type Point = { x: number, y: number }
 export type Box = Point & { w: number, h: number }
 export type Blade = { hand: Point, tip: Point, radius: number }
+export type ActionKey=keyof typeof knockback.base
+export function power(key:ActionKey, a:Attributes) {
+  const stat=key==='bow'||key==='crossbow'?a.DEX:key==='wand'||key==='staff'?a.INT:a.STR
+  return knockback.base[key]+stat*knockback.perAttribute
+}
+export function equippedPower(kit:import('./combat').Equipment,a:Attributes) {
+  if(!kit.enabled)return 0
+  return power(kit.main==='melee_1h'?kit.motion:kit.main==='melee_2h'?kit.heavy??'heavy':kit.main,a)
+}
+export function offense(stats:Stats,a:Attributes,key:ActionKey) {
+  return {criticalChance:stats.criticalChance,criticalDamage:stats.criticalDamage,power:power(key,a)}
+}
 export type Attack = {
+  criticalChance?:number, criticalDamage?:number, power?:number
   id: number, owner: Owner, type: Damage, raw: number, accuracy?: number, hit: Set<Owner>
 }
 export const reductions = {
@@ -46,18 +62,23 @@ export function dodging(time: number, stats: Stats) {
   return time >= 80 && time < Math.min(499, 80 + stats.dodgeInvulnerabilityMs)
 }
 export function resolve(attack: Attack, target: Owner, stats: Stats, dodge: boolean,
-  guard: GuardItem, front: boolean, rng = Math.random) {
+  guard: GuardItem, front: boolean, rng = Math.random, timed = false) {
   if (attack.owner === target || attack.hit.has(target)) return
   attack.hit.add(target)
-  if (dodge) return { result: 'DODGED', damage: 0 }
+  if (dodge) return { result: 'DODGE', damage: 0 }
   if (attack.accuracy !== undefined && rng() * 100 >= attack.accuracy) return { result: 'MISS', damage: 0 }
+  if (guard === 'spellbook') front = true
+  if (timed && front && guard !== 'none') return { result: 'BLOCK', damage: 0 }
   const reduction = front && guard !== 'none' ? reductions[guard][attack.type] : 0
+  const critical = !!attack.criticalChance && rng()*100 < attack.criticalChance
+  const raw = attack.raw*(critical ? (attack.criticalDamage??150)/100 : 1)
+  const push = (attack.power??0)*100/(100+stats.knockbackResistance)*(reduction?knockback.guardMultiplier:1)
   const defense = attack.type === 'physical' ? stats.physicalDefense : stats.magicalDefense
-  return { result: reduction ? 'BLOCKED' : 'HIT', damage: Math.round(attack.raw * (1 - reduction) * 100 / (100 + defense)) }
+  return { critical, push, result: reduction ? 'GUARD' : 'HIT', damage: Math.round(raw * (1 - reduction) * 100 / (100 + defense)) }
 }
 
 // Intersect the whole segment with an expanded hurtbox, including parallel edges.
-export function swept(a: Point, b: Point, box: Box, radius: number) {
+export function contactFraction(a: Point, b: Point, box: Box, radius: number) {
   let lo = 0, hi = 1
   for (const key of ['x', 'y'] as const) {
     const delta = b[key] - a[key]
@@ -71,7 +92,11 @@ export function swept(a: Point, b: Point, box: Box, radius: number) {
       if (lo > hi) return false
     }
   }
-  return true
+  return lo
+}
+
+export function swept(a: Point, b: Point, box: Box, radius: number) {
+  return contactFraction(a,b,box,radius) !== false
 }
 
 export function sweptBlade(from: Blade, to: Blade, box: Box) {

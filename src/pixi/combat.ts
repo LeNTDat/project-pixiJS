@@ -89,6 +89,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
   let active: Clip | null = null
   let frame = 0
   let elapsed = 0
+  let wandPending = false
   let loaded = true
   let settings: Gameplay = gameplayDefaults
   let ends: number[] = []
@@ -104,6 +105,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
       offset += pose.ms
       return offset * duration / total
     })
+    wandPending = clip === 'wand_cast'
     enter(clip)
   }
   function event(type: string, pose: Pose) {
@@ -116,7 +118,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     active = clip
     frame = index
     const pose: Pose = clips[clip].frames[index]
-    if (pose.event) event(pose.event, pose)
+    if (pose.event && !(clip === 'wand_cast' && pose.event === 'spell_release')) event(pose.event, pose)
     onPose?.(clip, index)
   }
   function finish() {
@@ -146,6 +148,12 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     advance(ms: number) {
       if (!active || active === 'bow_aim') return
       elapsed += ms
+      if (wandPending && elapsed >= settings.wand_cast / 2) {
+        wandPending = false
+        // Resolve the actual pose at the crossing even if this tick skips it.
+        frame = ends.findIndex(end => end > settings.wand_cast / 2)
+        event('spell_release', clips.wand_cast.frames[frame])
+      }
       while (active) {
         const sequence: Pose[] = clips[active].frames
         if (elapsed < ends[frame]) break

@@ -1,3 +1,4 @@
+import { restore, starter, type Inventory } from '../pixi/inventory'
 import { initialVitals, trainingDefaults, type Training, type Feedback } from '../pixi/encounter'
 import {create} from 'zustand';
 import { gameplayDefaults, validGameplayValue, type Gameplay } from '../pixi/balance'
@@ -68,8 +69,18 @@ function readTraining(): Training {
     } catch { /* Keep safe defaults. */ }
     return config
 }
+const inventoryKey='pixi.inventory.v1'
+function readInventory() {
+    try {
+        const saved=localStorage.getItem(inventoryKey) ?? localStorage.getItem('pixi.equipment.v1')
+        const inventory=restore(JSON.parse(saved || 'null'))
+        try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
+        return inventory
+    } catch { return starter() }
+}
 const training = readTraining()
 const initialState = {
+    inventory: readInventory(),
     training,
     vitals: initialVitals(training),
     debug: { hits: false, bodies: false, projectiles: false, guard: false },
@@ -87,6 +98,7 @@ type State = typeof initialState & {
 }
 
 type Actions = {
+    setInventory: (inventory:Inventory) => void
     setTraining: (patch: Partial<Training>) => void
     setGameplay: (patch: Partial<Gameplay>) => void
     setDisplay: (patch: Partial<Display>) => void
@@ -96,6 +108,10 @@ type Actions = {
 
 export const useStoreData = create<State & Actions>()((set) => ({
     ...initialState,
+    setInventory: inventory=>{
+        try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
+        set({inventory})
+    },
     setTraining: patch => set(state => {
         const training = { ...state.training, ...patch }
         try { localStorage.setItem(trainingKey, JSON.stringify(training)) } catch { /* Session only. */ }

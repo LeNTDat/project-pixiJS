@@ -43,6 +43,7 @@ export function createArenaView(textures: Record<string, Texture>) {
       label = { text, time: 0 }
       labels.set(owner,label)
     }
+    label.text.style.fill = message.startsWith('CRIT') ? 0xffcb59 : 0xffffff
     label.text.text = message
     label.time = 850
   }
@@ -70,7 +71,14 @@ export function createArenaView(textures: Record<string, Texture>) {
       box(targetBox(x),0x76efc7)
     }
     if (flags.guard && player.guard !== 'none') {
-      debug.rect(player.x+player.facing*17-2,player.y-player.height,4,player.height).fill(0x91cfff)
+      const y = player.y-player.height/2
+      if (player.guard==='spellbook') debug.circle(player.x,y,53).stroke({color:0x91cfff,width:1})
+      else if (player.aim && player.arc) {
+        const a = Math.atan2(player.aim.y,player.aim.x*player.facing)
+        const half = player.arc*Math.PI/360
+        for (const edge of [Math.max(-Math.PI/2,a-half),Math.min(Math.PI/2,a+half)])
+          debug.moveTo(player.x,y).lineTo(player.x+player.facing*55*Math.cos(edge),y+55*Math.sin(edge)).stroke({color:0x91cfff,width:1})
+      }
     }
     if (flags.hits && arena.blade) {
       const { hand, tip, radius } = arena.blade
@@ -86,7 +94,7 @@ export function createArenaView(textures: Record<string, Texture>) {
       if (!sprite) {
         sprite = new Sprite(textures[spec.image])
         sprite.anchor.set(spec.cost ? 1-(spec.radius+.5)/sprite.width : 1,.5)
-        sprite.scale.x = Math.sign(p.vx)
+        sprite.rotation = Math.atan2(p.vy,p.vx)
         sprites.set(p,sprite)
         flying.addChild(sprite)
       }

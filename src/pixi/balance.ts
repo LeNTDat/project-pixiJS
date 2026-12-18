@@ -4,16 +4,24 @@ export const actionMovement = {
 }
 export const roll = { distance: 90, cooldownMs: 300 }
 export const gameplayDefaults = {
-  ...actionMovement,
+  facingZone: 3, shieldArc: 120,
+  ...actionMovement, timedBlockMs: 150, timedCooldownMs: 500,
   walk: 60, run: 150, airWalk: 60, airRun: 150,
   oneHanded: 480, heavy: 950, wand_cast: 480, staff_cast: 850,
   bow_draw: 450, bow_release: 250, crossbow_fire: 220, crossbow_reload: 850,
 }
 export type Gameplay = typeof gameplayDefaults
 export function validGameplayValue(key: keyof Gameplay, value: number) {
+  if (key==='shieldArc') return Number.isInteger(value) && value>0 && value<=180
+  if (key==='facingZone') return Number.isFinite(value) && value>=0
   return Object.hasOwn(actionMovement, key)
     ? Number.isFinite(value) && value >= 0 && value <= 1
     : Number.isSafeInteger(value) && value > 0
 }
 
 export const projectileSpeeds = { arrow: 420, bolt: 600, wand: 320, staff: 250 } as const
+
+export const knockback = {
+  base:{slash:5,swing:8,smash:12,heavy:18,heavy_smash:28,bow:4,crossbow:10,wand:3,staff:15},
+  perAttribute:.5, resistance:1.5, guardMultiplier:.5, durationMs:180,
+}

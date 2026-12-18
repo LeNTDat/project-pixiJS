@@ -1,4 +1,10 @@
-import { Encounter, type Fighter } from './encounter'
+import { bonuses } from './inventory'
+import { cursorFacing, rotate, unit } from './aim'
+import aimSheet from '../assets/characters/aim.png'
+import type { Point } from './rules'
+import { createEffects } from './effects'
+import smokeUrl from '../assets/characters/death_smoke.png'
+import { GuardWindow, Encounter, type Fighter } from './encounter'
 import { createArenaView, loadShots } from './arenaView'
 import { shots, type Shot } from './rules'
 import { roll } from './balance'
@@ -6,7 +12,7 @@ import actions from '../assets/characters/combat/actions.json'
 import { useStoreData } from '../stores/storeData'
 import { createCombat, createGuard, freeHand, clips as attacks, type Pose, type Equipment } from './combat'
 import { createEquipmentView } from './equipmentView'
-import { AnimatedSprite, Application, Assets, Texture } from 'pixi.js'
+import { AnimatedSprite, Application, Assets, Rectangle, Texture } from 'pixi.js'
 import clips from '../assets/characters/base/animations.json'
 
 type State = keyof typeof clips.states
@@ -54,7 +60,7 @@ async function loadFrames() {
 
 export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   equipment: () => Equipment, busy: (locked: boolean) => void) {
-  const [frames, gear, projectiles] = await Promise.all([loadFrames(), loadEquipment(), loadShots()])
+  const [frames, gear, projectiles, sheet, aim] = await Promise.all([loadFrames(), loadEquipment(), loadShots(), loadTexture(smokeUrl,512,384), loadTexture(aimSheet,800,1300)])
   if (signal.aborted) return
   const app = new Application()
   await app.init({ backgroundAlpha: 0, antialias: false, roundPixels: true, autoStart: false })
@@ -65,6 +71,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
 
   const actor = new AnimatedSprite({ textures: frames.idle, autoUpdate: false })
   actor.anchor.set(clips.origin[0] / clips.size, clips.origin[1] / clips.size)
+  gear.aim = aim
   const view = createEquipmentView(gear)
   const scene = createArenaView(projectiles)
   const store = useStoreData
@@ -72,18 +79,58 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     scene.feedback(feedback.target, feedback.message)
     store.setState(s => ({ log: [feedback, ...s.log].slice(0, 30) }))
   })
+  arena.setBonuses(bonuses(store.getState().inventory))
   function publish() {
     const { health, mana, dummyHealth } = arena.vitals
     const old = store.getState().vitals
     if (old.health !== health || old.mana !== mana || old.dummyHealth !== dummyHealth)
       store.setState({ vitals: { health, mana, dummyHealth } })
   }
-  app.stage.addChild(scene.back, actor, view.root, scene.front)
+  const effects = createEffects(sheet,gear)
+  const preview = createEquipmentView(gear)
+  let lastCanvas: HTMLCanvasElement | null = null
+  let checkPortrait = true
+  const panelObserver = new MutationObserver(()=>{ checkPortrait = true })
+  if (host.parentElement) panelObserver.observe(host.parentElement,{childList:true})
+  let lastKit: Equipment | undefined
+  function portrait(kit: Equipment) {
+    if (!checkPortrait && (!lastCanvas || kit===lastKit)) return
+    checkPortrait = false
+    const canvas = host.parentElement?.querySelector<HTMLCanvasElement>('.status-panel canvas, .inventory-panel canvas') ?? null
+    lastCanvas = canvas
+    if (!canvas) return
+    lastKit = kit
+    const ctx = canvas.getContext('2d')!
+    ctx.clearRect(0,0,100,100)
+    if (kit.enabled || kit.off!=='none') {
+      preview.draw(kit,null,0,'idle',0,1,null,0)
+      const image = app.renderer.extract.canvas({target:preview.root,frame:new Rectangle(0,0,100,100),resolution:1})
+      // Fit wide carried weapons inside the narrow portrait slot.
+      const source = image as HTMLCanvasElement
+      const pixels = source.getContext('2d')!.getImageData(0,0,100,100).data
+      let left = 100, right = 0
+      for (let i=0;i<10000;i++) if (pixels[4*i+3]) {
+        left = Math.min(left,i%100)
+        right = Math.max(right,i%100+1)
+      }
+      const ratio = Math.min(1,56/(right-left))
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(source,Math.round(50-(left+right)*ratio/2),Math.round(95*(1-ratio)),100*ratio,100*ratio)
+    } else ctx.drawImage(frames.idle[0].texture.source.resource as CanvasImageSource,0,0)
+  }
+  app.stage.addChild(scene.back,effects.back,actor,view.root,effects.front,effects.mask,effects.smoke,scene.front)
+  effects.mask.visible = false
+  let deathTime = 0
   host.appendChild(app.canvas)
 
   const guard = createGuard()
   const keys = new Set<string>()
-  let jumpRequested = false
+  const timing = new GuardWindow()
+  const startup = actions.block_start.frames.reduce((sum,f)=>sum+f.ms,0)
+  let guardAt = 0
+  let jumpUntil = 0, rollUntil = 0, attackUntil = 0
+  let guardHeld = false, attackHeld = false
+  let pendingKit: Equipment | undefined
   let airborne = false
   let windup = 0
   let elevation = 0
@@ -98,22 +145,20 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const options = { signal }
   window.addEventListener('keydown', event => {
     if (!arena.vitals.health || !supported.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
-    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return
+    if (event.target instanceof HTMLElement && !event.target.closest('.inventory-panel .item-cell') && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return
     // A repeat after focus changes cannot start a new press.
     if (event.repeat && !keys.has(event.code)) return
+    if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault()
+    if (event.repeat || keys.has(event.code)) return
+    const now = performance.now()
     if (event.code === 'KeyF') {
-      if (!event.repeat && !keys.has('KeyF') && rollFrame < 0 && !cooldown && !airborne &&
-          !windup && !jumpRequested && !combat.clip && !guard.phase) {
-        facing = directionInput() || facing
-        play('idle')
-        rollTime = rollFrame = 0
-        busy(true)
-      }
-    } else if (event.code === 'Space') {
-      if (rollFrame >= 0) { event.preventDefault(); return }
-      event.preventDefault()
-      if (!event.repeat && !keys.has('Space') && !airborne && !windup) jumpRequested = true
-    } else if (event.code.startsWith('Arrow')) event.preventDefault()
+      rollUntil = now + 100
+      acceptActions(now)
+    }
+    if (event.code === 'Space') {
+      if (!airborne && !windup && rollFrame<0) windup = jump.anticipation
+      else jumpUntil = now + 100
+    }
     keys.add(event.code)
   }, options)
   // Observe releases before the focused control can consume them.
@@ -122,7 +167,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     combat.release(true)
     if (guard.phase) { guard.clear(); busy(false) }
     keys.clear()
-    jumpRequested = false
+    pointer = pendingTarget = undefined
+    jumpUntil = rollUntil = attackUntil = 0
+    guardHeld = attackHeld = false
+    timing.release()
   }
   window.addEventListener('blur', clearInput, options)
   document.addEventListener('visibilitychange', () => {
@@ -130,9 +178,9 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }, options)
   window.addEventListener('pagehide', clearInput, options)
   signal.addEventListener('abort', () => {
+    combat.reset()
     guard.clear()
-    keys.clear()
-    jumpRequested = false
+    clearInput()
   }, { once: true })
 
   let state: State = 'idle'
@@ -140,6 +188,40 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   let scale = 1
   let x = 0
   let groundY = 0
+  let rollDirection = 1
+  let pointer: Point | undefined
+  let cursor: Point | undefined
+  let pendingTarget: Point | undefined
+  let attackTarget: Point | undefined
+  let guardAim = {x:1,y:0}
+  let stride = 0
+  // Store client pixels, then invert CSS layout, stage camera and logical scale.
+  function track(e: MouseEvent) {
+    if (e.target!==app.canvas || !arena.vitals.health) return
+    pointer = {x:e.clientX,y:e.clientY}
+    readCursor()
+  }
+  function readCursor() {
+    if (!pointer || !arena.vitals.health) return
+    const bounds = app.canvas.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return
+    const p = app.stage.toLocal({
+      x:(pointer.x-bounds.left)*app.screen.width/bounds.width,
+      y:(pointer.y-bounds.top)*app.screen.height/bounds.height,
+    })
+    cursor = {x:(p.x-app.screen.width/2)/scale,y:(p.y-groundY)/scale}
+    // The rig's fixed head axis is at x=50, directly above the feet pivot.
+    const dx = cursor.x-(x-app.screen.width/2)/scale
+    facing = cursorFacing(dx,facing,store.getState().gameplay.facingZone)
+    guardAim = unit(facing*Math.max(0,dx*facing),cursor.y+elevation+44,facing)
+  }
+  function localTarget() {
+    const point = attackTarget ?? cursor
+    if (!point) return
+    return [clips.origin[0]+facing*(point.x-(actor.x-app.screen.width/2)/scale),
+      clips.origin[1]+point.y-(actor.y-groundY)/scale]
+  }
+  app.canvas.addEventListener('pointermove',track,options)
   let attackId = 0
   // World units are unscaled source pixels, relative to arena centre and ground.
   function world(point: number[], offset: number[]) {
@@ -153,16 +235,22 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     arena.swing({ hand: world(pose.main,offset), tip: world(pose.impact,offset), radius: clip==='heavy' ? 4 : 2 })
   }
   const combat = createCombat(event => {
-    const [px, py] = event.origin
+    let [px, py] = event.origin
     const [dx, dy] = view.offset(event.clip, event.frame - 1, state, actor.currentFrame)
+    const target = localTarget()
+    if (target && (event.type==='projectile_release' || event.type==='spell_release')) {
+      const pose = attacks[event.clip].frames[event.frame-1]
+      const angle = view.rotation(event.clip,event.frame-1,target,dx,dy)
+      ;[px,py] = rotate(event.origin,pose.shoulder,angle)
+    }
     const origin = [actor.x + (px + dx - clips.origin[0]) * scale * facing,
       actor.y + (py + dy - clips.origin[1]) * scale]
     if (event.type === 'hit_start') {
       arena.openWindow(event.weapon === 'melee_2h' ? equipment().heavy ?? 'heavy' : equipment().motion)
     } else if (event.type === 'hit_end') arena.closeWindow()
-    else if (event.type === 'attack_end') arena.stop()
+    else if (event.type === 'attack_end') { arena.stop(); attackTarget = undefined }
     else if (event.type === 'projectile_release' || event.type === 'spell_release') {
-      arena.release(event.weapon as Shot, world(event.origin,[dx,dy]), facing)
+      arena.release(event.weapon as Shot, world([px,py],[dx,dy]), facing, attackTarget)
       publish()
     }
     app.canvas.dispatchEvent(new CustomEvent('combat', {
@@ -177,60 +265,115 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     lastTime = now
   }
   host.addEventListener('contextmenu', event => event.preventDefault(), options)
-  // Mouse events also report secondary-button changes during a chord.
-  app.canvas.addEventListener('mousedown', event => {
+  function acceptActions(now: number) {
+    if (!arena.vitals.health || rollFrame>=0) return
     const kit = equipment()
-    if (!arena.vitals.health || event.button !== 2 || rollFrame >= 0 || combat.clip || guard.phase || !kit.enabled ||
-        !freeHand(kit.main) || kit.off === 'none') return
-    guard.press()
-    busy(true)
-  }, options)
-  window.addEventListener('mouseup', event => {
-    if (event.button === 2) guard.release()
-  }, { signal, capture: true })
-  window.addEventListener('pointerup', event => {
-    if (event.button === 2) guard.release()
-  }, { signal, capture: true })
-  app.canvas.addEventListener('pointerdown', event => {
-    if (!arena.vitals.health || !event.isPrimary || event.button !== 0 || guard.phase || combat.clip || rollFrame >= 0 ||
-        state.startsWith('turn_') || !equipment().enabled) return
-    const kit = equipment()
+    if (combat.clip) return
+    if (rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
+      rollUntil = attackUntil = jumpUntil = 0
+      rollDirection = directionInput() || facing
+      play('idle')
+      rollTime = rollFrame = 0
+      busy(true)
+      return
+    }
+    if (guardHeld && freeHand(kit.main) && kit.off!=='none') {
+      if (!guard.phase || guard.phase==='block_end') {
+        guard.clear()
+        guard.press()
+        guardAt = now
+        const {timedBlockMs,timedCooldownMs} = store.getState().gameplay
+        timing.activate(now,timedBlockMs,timedCooldownMs)
+        attackUntil = 0
+        busy(true)
+      }
+      return
+    }
+    if (attackUntil<=now || !kit.enabled || pendingKit!==kit || guard.phase) return
+    attackUntil = 0
+    if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
+    attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
     attackId = arena.begin()
-    lastTime = performance.now()
-    combat.press(kit, useStoreData.getState().gameplay)
+    lastTime = now
+    combat.press(kit,store.getState().gameplay)
     busy(true)
-    app.canvas.setPointerCapture(event.pointerId)
-  }, options)
-  window.addEventListener('pointerup', event => {
-    if (!event.isPrimary || event.button !== 0 || !combat.clip) return
-    advance()
-    combat.release()
-  }, { signal, capture: true })
-  app.canvas.addEventListener('pointercancel', () => { combat.release(true); guard.release() }, options)
-  function position() {
+  }
+  // Mouse down/up report each button in a chord, unlike pointer down/up.
+  function press(button: number) {
+    if (!arena.vitals.health) return
+    const now = performance.now()
+    if (button===2 && !guardHeld) {
+      guardHeld = true
+      attackUntil = 0
+    } else if (button===0 && !attackHeld) {
+      attackHeld = true
+      if (!guardHeld && equipment().enabled) {
+        pendingKit = equipment()
+        pendingTarget = cursor
+        attackUntil = now+120
+      }
+    } else return
+    acceptActions(now)
+  }
+  function release(button: number) {
+    if (button===2) {
+      guardHeld = false
+      guard.release()
+      timing.release()
+    } else if (button===0 && attackHeld) {
+      attackHeld = false
+      if (combat.clip) {
+        advance()
+        if (combat.clip==='bow_aim') attackTarget = cursor
+        combat.release()
+      }
+    }
+  }
+  app.canvas.addEventListener('mousedown',e=>{ track(e); press(e.button) },options)
+  window.addEventListener('mouseup',e=>{ track(e); release(e.button) },{signal,capture:true})
+  app.canvas.addEventListener('pointerdown',e=>{
+    if (e.pointerType==='mouse' || !e.isPrimary) return
+    e.preventDefault()
+    track(e)
+    app.canvas.setPointerCapture(e.pointerId)
+    press(e.button)
+  },options)
+  window.addEventListener('pointerup',e=>{
+    if (e.pointerType!=='mouse' && e.isPrimary) { track(e); release(e.button) }
+  },{signal,capture:true})
+  app.canvas.addEventListener('pointercancel',clearInput,options)
+  function syncPosition() {
     const margin = Math.min(50 * scale, app.screen.width / 2)
     x = Math.max(margin, Math.min(app.screen.width - margin, x))
+    readCursor()
     actor.x = Math.round(x)
     actor.y = groundY - Math.round(elevation * scale)
+  }
+  function position() {
+    syncPosition()
+    drawPose()
+  }
+  function drawPose() {
     const equip = equipment()
     if (rollFrame >= 0) {
       actor.visible = false
       view.root.visible = true
       view.drawRoll(equip, rollFrame)
       view.root.position.copyFrom(actor.position)
-      view.root.scale.set(facing * scale, scale)
+      view.root.scale.set(rollDirection * scale, scale)
       return
     }
-    actor.visible = !equip.enabled
-    view.root.visible = equip.enabled
-    if (equip.enabled) {
-      const sign = view.draw(equip, combat.clip, combat.clip ? combat.frame : 0, state, actor.currentFrame, facing, guard.phase, guard.frame)
+    const equipped=equip.enabled || equip.off!=='none'
+    actor.visible = !equipped
+    view.root.visible = equipped
+    if (equipped) {
+      const sign = view.draw(equip, combat.clip, combat.clip ? combat.frame : 0, state, actor.currentFrame, facing, guard.phase, guard.frame,
+        localTarget(),Math.atan2(guardAim.y,guardAim.x*facing))
       view.root.position.copyFrom(actor.position)
       view.root.scale.set(sign * scale, scale)
     }
-    // Both turns already include their start and end facing.
-    actor.scale.set(scale * (state.startsWith('turn_') ? 1 : facing), scale)
+    actor.scale.set(scale*facing,scale)
   }
   const textures = [...Object.values(gear), ...Object.values(frames).flat().map(f => f.texture)]
   let filtering: boolean | undefined
@@ -271,6 +414,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   observer.observe(host)
   window.addEventListener('resize', resize, options)
   const unsubscribe = useStoreData.subscribe((next, prev) => {
+    if (next.inventory!==prev.inventory) arena.setBonuses(bonuses(next.inventory))
     if (next.display !== prev.display) resize()
     if (next.training !== prev.training) {
       arena.configure(next.training)
@@ -283,8 +427,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
     if (next.reset !== prev.reset) {
       combat.reset()
+      attackTarget = undefined
       clearInput()
       arena.reset()
+      timing.reset()
+      deathTime = 0
+      actor.mask = view.root.mask = null
+      effects.mask.visible = effects.smoke.visible = false
       scene.clear()
       rollFrame = -1
       rollTime = cooldown = windup = elevation = velocity = 0
@@ -296,6 +445,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
   })
   signal.addEventListener('abort', () => {
+    panelObserver.disconnect()
+    view.dispose()
+    preview.dispose()
+    preview.root.destroy({children:true})
+    effects.dispose()
     observer.disconnect()
     unsubscribe()
   }, { once: true })
@@ -305,18 +459,16 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     state = next
     actor.textures = frames[state]
     actor.loop = clips.states[state].loop
-    actor.gotoAndPlay(0)
+    if (next==='walk' || next==='run') actor.gotoAndStop(0)
+    else { stride = 0; actor.gotoAndPlay(0) }
   }
   actor.play()
-  actor.onComplete = () => {
-    if (state === 'turn_left') facing = -1
-    if (state === 'turn_right') facing = 1
-  }
+
 
   function updateJump(dt: number): State | null {
-    if (state === 'jump_land' && actor.playing) return 'jump_land'
-    if (jumpRequested) {
-      jumpRequested = false
+    if (state === 'jump_land' && actor.playing && !windup && jumpUntil<performance.now()) return 'jump_land'
+    if (!airborne && !windup && jumpUntil>=performance.now()) {
+      jumpUntil = 0
       windup = jump.anticipation
     }
     if (windup > 0) {
@@ -342,10 +494,12 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   app.ticker.add(ticker => {
     if (!arena.vitals.health) return
+    x += scale*arena.advancePush(ticker.deltaMS,(x-app.screen.width/2)/scale,app.screen.width/(2*scale),elevation<87)
     cooldown = Math.max(0, cooldown - ticker.deltaMS)
+    acceptActions(performance.now())
     if (rollFrame >= 0) {
       const elapsed = Math.min(ticker.deltaMS, rollDuration - rollTime)
-      x += facing * scale * roll.distance * elapsed / rollDuration
+      x += rollDirection * scale * roll.distance * elapsed / rollDuration
       rollTime += elapsed
       if (rollTime < rollDuration) {
         let end = 0
@@ -364,35 +518,47 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       guard.advance(ticker.deltaMS)
       if (!guard.phase) busy(false)
     }
-    if (combat.clip) advance()
+    if (!combat.clip && rollUntil<=performance.now()) acceptActions(performance.now())
     const speeds = useStoreData.getState().gameplay
     const multiplier = arena.stats.movementMultiplier * (guard.phase ? speeds.block : combat.clip ? speeds[equipment().main] : 1)
-    // Match the original stride distance while leaving jump and turn timing alone.
-    actor.animationSpeed = state === 'walk' ? speeds.walk * multiplier / 50
-      : state === 'run' ? speeds.run * multiplier / 126 : 1
-    actor.update(ticker)
-    if (state.startsWith('turn_') && actor.playing) return position()
+    if (actor.playing) actor.update(ticker)
     const direction = directionInput()
     const running = keys.has('ShiftLeft') || keys.has('ShiftRight')
     const dt = ticker.deltaMS / 1000
     const jumping = updateJump(dt)
-    if (!jumping && direction && (combat.clip || guard.phase)) facing = direction
-    if (!jumping && direction && direction !== facing) {
-      play(direction < 0 ? 'turn_left' : 'turn_right')
-    } else {
-      play(jumping ?? (!direction ? 'idle' : running ? 'run' : 'walk'))
-      const speed = airborne ? (running ? speeds.airRun : speeds.airWalk)
-        : (running ? speeds.run : speeds.walk)
-      x += direction * speed * multiplier * scale * dt
+    play(jumping ?? (!direction ? 'idle' : running ? 'run' : 'walk'))
+    const speed = airborne ? (running ? speeds.airRun : speeds.airWalk)
+      : (running ? speeds.run : speeds.walk)
+    x += direction * speed * multiplier * scale * dt
+    syncPosition()
+    if (state==='walk' || state==='run') {
+      // Reverse a continuous stride phase without restarting the clip on a flip.
+      const times = clips.states[state].ms
+      const duration = times.reduce((sum,t)=>sum+t,0)
+      stride += direction*facing*speed*multiplier*ticker.deltaMS/(state==='walk'?50:126)/duration
+      stride -= Math.floor(stride)
+      let end = 0
+      const index = times.findIndex(t=>(end+=t)>stride*duration)
+      if (actor.currentFrame!==index) actor.gotoAndStop(index)
     }
-    position()
+    if (combat.clip) {
+      advance()
+      // Accept a held guard or a buffered input on the exact recovery tick.
+      if (!combat.clip) acceptActions(performance.now())
+    }
+    drawPose()
   })
   app.ticker.add(ticker => {
     const kit = equipment()
+    portrait(kit)
+    const now = performance.now()
+    const defending = (guard.phase==='block_start' || guard.phase==='block_hold') && freeHand(kit.main)
     const player: Fighter = {
       x: (actor.x - app.screen.width / 2) / scale, y: (actor.y - groundY) / scale,
+      aim:guardAim, arc:store.getState().gameplay.shieldArc,
       rollMs: rollFrame >= 0 ? rollTime : -1, facing,
-      guard: guard.phase === 'block_hold' && kit.enabled && freeHand(kit.main) ? kit.off : 'none',
+      guard: guard.phase === 'block_hold' && freeHand(kit.main) ? kit.off : 'none',
+      defense: defending ? {item:kit.off,window:timing,now,holdAt:guardAt+startup} : undefined,
       height: rollFrame >= 0 ? 50 : 88,
     }
     const alive = arena.vitals.health > 0
@@ -400,15 +566,26 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     arena.step(ticker.deltaMS,player,app.screen.width/(2*scale),-groundY/scale)
     if (alive && !arena.vitals.health) {
       combat.reset()
+      attackTarget = undefined
       clearInput()
       rollFrame = -1
       airborne = false
-      elevation = velocity = windup = 0
+      velocity = windup = 0
       play('idle')
       position()
       busy(false)
     }
-    actor.alpha = view.root.alpha = arena.vitals.health ? 1 : .32
+    effects.guard(arena.vitals.health && defending ? kit.off : 'none',now-guardAt,actor.x,actor.y,facing,scale,view.off)
+    if (!arena.vitals.health) {
+      const pose = effects.death(deathTime,Math.round(x),groundY-Math.round(elevation*scale),scale,facing)
+      effects.mask.visible = !!pose
+      if (pose) {
+        actor.mask = view.root.mask = effects.mask
+        actor.position.set(pose.x,pose.y)
+        view.root.position.copyFrom(actor.position)
+      } else actor.visible = view.root.visible = false
+      deathTime += ticker.deltaMS
+    }
     publish()
     scene.render(arena,player,app.screen.width,groundY,scale,ticker.deltaMS,store.getState().debug)
   })

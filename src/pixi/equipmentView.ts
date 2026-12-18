@@ -1,6 +1,8 @@
+import { rigAngle, rotate } from './aim'
+import atlas from '../assets/characters/aim.json'
 import hips from '../assets/characters/combat/hips.json'
 import actions from '../assets/characters/combat/actions.json'
-import { Container, Sprite, Texture } from 'pixi.js'
+import { Container, Sprite, Texture, Rectangle } from 'pixi.js'
 import shoulders from '../assets/characters/combat/shoulders.json'
 import { carry, clips, freeHand, type Equipment, type Guard, type Pose } from './combat'
 
@@ -8,6 +10,37 @@ type Movement = keyof typeof shoulders
 type Action = keyof typeof clips
 
 export function createEquipmentView(textures: Record<string, Texture>) {
+  const parts = new Map<number,Texture>()
+  function part(action: Action, index: number, column: number) {
+    const row = atlas[action as keyof typeof atlas]+index
+    const id = row*4+column
+    if (!parts.has(id)) parts.set(id,new Texture({source:textures.aim.source,
+      frame:new Rectangle(id%8*100,Math.floor(id/8)*100,100,100)}))
+    return parts.get(id)!
+  }
+  // Keep the authored wind-up and recovery relative to the release orientation.
+  function rotation(action: Action,index: number,target: number[],dx: number,dy: number) {
+    const poses: Pose[] = clips[action].frames
+    const pose = poses[index]
+    const release = poses.find(p=>p.event==='spell_release'||p.event==='projectile_release') ?? pose
+    const tip = release.spell ?? release.projectile!
+    const barrel = release.spell ? Math.atan2(tip[1]-release.main[1],tip[0]-release.main[0])
+      : action==='crossbow_fire' ? Math.atan2(release.off[1]-release.main[1],release.off[0]-release.main[0]) : 0
+    const aim = target.map((v,i)=>v-(i ? dy : dx)+release.shoulder[i]-pose.shoulder[i])
+    return rigAngle(aim,release.shoulder,tip,barrel)
+  }
+  function pivot(sprite: Sprite, joint: number[], angle: number) {
+    sprite.pivot.set(joint[0],joint[1])
+    sprite.x += joint[0]
+    sprite.y += joint[1]
+    sprite.rotation = angle
+  }
+  function resetArms() {
+    for (const sprite of [near,far,weapon,off]) {
+      sprite.rotation = 0
+      sprite.pivot.set(0)
+    }
+  }
   const root = new Container()
   root.pivot.set(50, 95)
   const trail = new Sprite()
@@ -34,13 +67,14 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   }
 
   function drawRoll(equip: Equipment, frame: number) {
+    resetArms()
     const pose = actions.roll.frames[frame]
     far.visible = near.visible = trail.visible = legs.visible = false
     body.scale.x = 1
     show(body, 'roll', frame)
     weapon.visible = equip.enabled
-    off.visible = equip.enabled && freeHand(equip.main) && equip.off !== 'none'
-    if (!equip.enabled) return
+    off.visible = freeHand(equip.main) && equip.off !== 'none'
+    if (!equip.enabled && !off.visible) return
     const clip = carry[equip.main]
     if (clip === 'slash' || clip === 'wand_cast') {
       const [px, py] = clips[clip].frames[0].main
@@ -66,8 +100,9 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   }
 
   function draw(equip: Equipment, action: Action | null, index: number,
-                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number) {
-    weapon.visible = true
+                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0) {
+    resetArms()
+    weapon.visible = equip.enabled
     weapon.pivot.set(0)
     weapon.angle = 0
     off.pivot.set(0)
@@ -78,8 +113,6 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     let dx = 0
     let dy = 0
     far.visible = near.visible = !action
-    const turn = motion.startsWith('turn_') && !action
-    const left = turn ? (motion === 'turn_left' ? step === 2 : step === 0) : facing < 0
     const guard = freeHand(equip.main)
     trail.visible = action === 'heavy' && !!textures['heavy_trail/' + index]
     if (action && legs.visible) {
@@ -95,7 +128,6 @@ export function createEquipmentView(textures: Record<string, Texture>) {
         dy = y + 2 - pose.shoulder[1]
       }
       show(body, 'core_' + motion, step)
-      // Turn frames have baked facing. Cancel the parent mirror for the body only.
       // Match the braced guard pose at both ends of an attack.
       const braced = guard && motion === 'idle'
       if (block) show(far, block, blockFrame, braced ? 0 : dx, braced ? 0 : dy)
@@ -103,8 +135,7 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       show(near, clip + '_near', 0, dx, dy)
     }
     if (trail.visible) show(trail, 'heavy_trail', index, dx, dy)
-    body.scale.x = turn && left ? -1 : 1
-    if (body.scale.x < 0) body.x = 100
+    body.scale.x = 1
     off.visible = guard && equip.off !== 'none'
     if (off.visible) {
       const arm = action ? body : far
@@ -112,9 +143,30 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       show(off, equip.off, 0, grip[0] + arm.x, grip[1] + arm.y)
     }
     show(weapon, clip + '_gear', index, dx, dy)
+    if (action && target && Object.hasOwn(atlas,action)) {
+      const angle = rotation(action,index,target,dx,dy)
+      body.texture = part(action,index,legs.visible ? 2 : 1)
+      near.visible = far.visible = true
+      near.texture = part(action,index,3)
+      far.texture = part(action,index,0)
+      near.position.set(dx,dy)
+      far.position.set(dx,dy)
+      pivot(near,pose.shoulder,angle)
+      pivot(weapon,pose.shoulder,angle)
+      if (action!=='wand_cast') pivot(far,pose.shoulder,angle)
+    }
+    if (block && equip.off==='shield') {
+      const joint = [50,39]
+      const grip = actions[block].frames[blockFrame].off
+      const angle = shieldAngle-Math.atan2(grip[1]-joint[1],grip[0]-joint[0])
+      const [x,y] = rotate(grip,joint,angle)
+      off.position.set(far.x+x,far.y+y)
+      off.rotation = shieldAngle
+      pivot(far,joint,angle)
+    }
     const depth = pose.behind ? root.getChildIndex(far) + 1 : root.children.length - 1
     if (root.getChildIndex(weapon) !== depth) root.setChildIndex(weapon, depth)
-    return left ? -1 : 1
+    return facing
   }
-  return { root, draw, drawRoll, offset }
+  return { root, off, draw, drawRoll, offset, rotation, dispose:()=>parts.forEach(t=>t.destroy(false)) }
 }

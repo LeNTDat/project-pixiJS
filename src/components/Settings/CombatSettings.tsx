@@ -1,3 +1,5 @@
+import { weights, bonuses } from '../../pixi/inventory'
+import { equippedPower } from '../../pixi/rules'
 import { useState } from 'react'
 import { derive, type Attributes } from '../../pixi/rules'
 import { dummyStats } from '../../pixi/encounter'
@@ -45,7 +47,9 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
   const update=store(s=>s.setTraining)
   const flags=store(s=>s.debug)
   const log=store(s=>s.log)
-  const stats=derive(cfg.player)
+  const inv=store(s=>s.inventory)
+  const stats=derive(cfg.player,undefined,bonuses(inv))
+  const load=weights(inv,stats)
   const target=derive(cfg.dummy)
   function fields(side: 'player'|'dummy') {
     return (Object.keys(names) as (keyof Attributes)[]).map(key=>
@@ -64,7 +68,9 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
         <span>Accuracy</span><b>{stats.rangedAccuracy}%</b>
         <span>Movement</span><b>{stats.movementMultiplier.toFixed(2)}×</b>
         <span>Invulnerability</span><b>{stats.dodgeInvulnerabilityMs} ms</b>
-        <span>Weight / capacity</span><b>{kit.enabled?'Unknown':'0'} / {stats.carryWeight}</b>
+        <span>Weight / capacity</span><b>{load.total} / {stats.carryWeight}</b>
+        <span>Equipped / bag</span><b>{load.equipped} / {load.bag}</b>
+        <span>Knockback / resistance</span><b>{equippedPower(kit,cfg.player)} / {stats.knockbackResistance}</b>
       </div>
       <button onClick={resetResources}>Reset resources</button>
     </div></details>
