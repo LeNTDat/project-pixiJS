@@ -21,14 +21,14 @@ export function derive({ CON, STR, AGI, DEX, INT }: Attributes, c = coefficients
   return {
     criticalChance:Math.min(65,5+DEX*.4+AGI*.1+bonus.criticalChance),
     criticalDamage:Math.min(300,150+bonus.criticalDamage),
-    knockbackResistance:CON*knockback.resistance+(bonus.guard?.resist??0),
-    maxHealth: (m.health??0)+c.health + CON * c.hpPerCon,
-    physicalDefense: (m.armor??0)+CON * c.defense, hpRegenPerSecond:.2+CON*.05, manaRegenPerSecond:.5+INT*.15, ...profile(),
+    knockbackResistance:CON*knockback.resistance+(m.resistPush??0)+(bonus.guard?.resist??0),
+    maxHealth: Math.round(((m.health??0)+c.health + CON * c.hpPerCon)*(m.S1>=8?1.25:1)*(m.S3>=4?1.2:1)*(m.S6>=2?1.15:1)),
+    physicalDefense: ((m.armor??0)+CON * c.defense)*(m.S3>=2?1.15:1), hpRegenPerSecond:(.2+CON*.05+(m.hpRegen??0))*(m.S6>=2?1.25:1), manaRegenPerSecond:(.5+INT*.15+(m.mpRegen??0))*(m.S5>=4?1.3:1), ...profile(),
     meleeDamageBonus: (m.physical??0)+(m.melee??0)+(w && profiles[w].reach ? extra : STR * c.melee), carryWeight: c.capacity + STR * c.weight,
-    movementMultiplier: clamp(1 + (AGI - c.agilityBaseline) * c.movement, c.minSpeed, c.maxSpeed),
+    movementMultiplier: clamp(1 +(m.move??0)/100 + (AGI - c.agilityBaseline) * c.movement, c.minSpeed, c.maxSpeed),
     dodgeInvulnerabilityMs: clamp(c.dodge + AGI * c.dodgePerAgi, c.minDodge, c.maxDodge),
     rangedAccuracy: Math.min(100, c.accuracy + DEX+(m.accuracy??0)), rangedDamageBonus: (m.physical??0)+(m.ranged??0)+(w && profiles[w].speed && !profiles[w].cost ? extra : DEX * c.ranged),
-    magicalDamageBonus: (m.magic??0)+(w && profiles[w].cost ? extra : INT * c.magic)+(bonus.guard?.magic??0), maxMana: (m.mana??0)+(bonus.guard?.mana??0)+c.mana + INT * c.manaPerInt,
+    magicalDamageBonus: (m.magic??0)+(w && profiles[w].cost ? extra : INT * c.magic)+(bonus.guard?.magic??0), maxMana: Math.round(((m.mana??0)+(bonus.guard?.mana??0)+c.mana + INT * c.manaPerInt)*(m.S2>=4?1.25:1)),
   }
 }
 export function withProfile(stats:Stats,p:Profile,gear:Partial<Record<ElementId,number>>={},mods:Modifiers={}){
@@ -71,7 +71,7 @@ export function offense(stats:Stats,a:Attributes,key:ActionKey) {
   return {criticalChance:stats.criticalChance,criticalDamage:stats.criticalDamage,power:power(key,a)}
 }
 export type Attack = {
-  buildup?:number
+  explosive?:boolean,secondary?:string,originX?:number,final?:boolean,penetration?:number,returning?:boolean,buildup?:number
   criticalChance?:number, criticalDamage?:number, power?:number
   id: number, owner: Owner, type: Damage, channels?:Channels, raw: number, accuracy?: number, hit: Set<Owner>
 }

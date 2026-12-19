@@ -23,7 +23,8 @@ export type Display = {
     fullscreen: boolean
 }
 
-const storageKey = 'pixi.display.v1'
+export const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('equipment-lab')
+const storageKey = lab?'pixi.lab.display.v1':'pixi.display.v1'
 export const defaults: Display = { resolution: '1920', scale: 1, pixelPerfect: true, fullscreen: false }
 function readDisplay(): Display {
     try {
@@ -37,7 +38,7 @@ function readDisplay(): Display {
     return defaults
 }
 
-const gameplayKey = 'pixi.gameplay.v1'
+const gameplayKey = lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
 function validatedGameplay(input: unknown, base = gameplayDefaults): Gameplay {
     const result = { ...base }
     if (!input || typeof input !== 'object') return result
@@ -53,7 +54,7 @@ function readGameplay() {
     catch { return { ...gameplayDefaults } }
 }
 
-const trainingKey = 'pixi.training.v1'
+const trainingKey = lab?'pixi.lab.training.v1':'pixi.training.v1'
 function readTraining(): Training {
     const config = structuredClone(trainingDefaults)
     try {
@@ -79,11 +80,12 @@ function readTraining(): Training {
     } catch { /* Keep safe defaults. */ }
     return config
 }
-const inventoryKey='pixi.inventory.v1'
+import {discover} from '../pixi/inventory'
+const inventoryKey=lab?'pixi.lab.inventory.v1':'pixi.inventory.v1'
 function readInventory() {
     try {
-        const saved=localStorage.getItem(inventoryKey) ?? localStorage.getItem('pixi.equipment.v1')
-        const inventory=restore(JSON.parse(saved || 'null'))
+        const saved=localStorage.getItem(inventoryKey) ?? (lab?null:localStorage.getItem('pixi.equipment.v1'))
+        const inventory=discover(restore(JSON.parse(saved || 'null')))
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         return inventory
     } catch { return starter() }
@@ -127,11 +129,13 @@ export const useStoreData = create<State & Actions>()((set) => ({
     ...initialState,
     exchange: next=>{
         if(!next)return false
+        next={...next,inventory:discover(next.inventory)}
         try {localStorage.setItem(inventoryKey,JSON.stringify(next.inventory))} catch {return false}
         set(next)
         return true
     },
     setInventory: inventory=>{
+        inventory=discover(inventory)
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         set({inventory})
     },

@@ -1,5 +1,6 @@
 import {effectiveAttributes} from '../pixi/equipmentData'
-import {useState} from 'react'
+import {Worn} from './Relics'
+import {useEffect,useState} from 'react'
 import {Glyph,MeterView} from './Glyph'
 import {elements,spells} from '../pixi/elements'
 import {profiles} from '../pixi/arsenal'
@@ -25,22 +26,28 @@ export default function CharacterStatus({ close }: { close: () => void }) {
   const meters=useStoreData(s=>s.meters.player)
   const profile=useStoreData(s=>s.training.profiles.player)
   const stats=withProfile(derive(original,undefined,bonus),profile,bonus.resistances,bonus.mods)
+  const [live,setLive]=useState<{armor:number,res:typeof stats.res,move:number,attack:number,mpRate:number,hpRate:number}>()
+  useEffect(()=>{
+    const update=(e:Event)=>setLive((e as CustomEvent).detail)
+    window.addEventListener('resonance',update)
+    return ()=>window.removeEventListener('resonance',update)
+  },[])
   const load=weights(inv,stats)
   const active=(key:string)=>meters.some(m=>m.key===key&&m.left)
   const weapon=profiles[kit.main]
   const base=!kit.enabled?0:weapon.base*(bonus.mods.baseScale??1)+(weapon.cost?stats.magicalDamageBonus:weapon.speed?stats.rangedDamageBonus:stats.meleeDamageBonus)
-  const speed=['bind','paralyze','frozen','overbalance'].some(active)?0:stats.movementMultiplier*(active('slow')?.7:1)
+  const speed=['bind','paralyze','frozen','overbalance'].some(active)?0:stats.movementMultiplier*(live?.move??1)*(active('slow')?.7:1)
   const energy=useStoreData(s=>s.energy)
   const regen=useStoreData(s=>s.regen)
   const overview={
     EXP:<span className="exp-placeholder"><progress value={0} max={100}/>0 / 100</span>,
-    'HP Regen':num(stats.hpRegenPerSecond*(active('burn')?.5:1)),
-    'MP Regen':num(stats.manaRegenPerSecond),
+    'HP Regen':num(stats.hpRegenPerSecond*(live?.hpRate??1)*(active('burn')?.5:1)),
+    'MP Regen':num(stats.manaRegenPerSecond*(live?.mpRate??1)),
     'Stamina Regen':regen,'Max Carry Weight':load.capacity+' ('+load.total+' carried)',
     'Walk Speed':num(speeds.walk*speed),'Run Speed':num(speeds.run*speed),
     'Dodge Duration':stats.dodgeInvulnerabilityMs/1000+' s','Affinity':profile.affinity
   }
-  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax, hp]] as const
+  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax+(bonus.mods.stamina??0), hp]] as const
   return <div className="status-overlay" onContextMenu={e => e.preventDefault()}>
     <section role="dialog" aria-label="Character status" className="status-panel">
       <img src={plate} alt="Character status" />
@@ -59,17 +66,19 @@ export default function CharacterStatus({ close }: { close: () => void }) {
       {[player.CON,player.STR,player.AGI,player.DEX,player.INT].map((v,i) =>
         <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{v}</span>)}
       <section className="stat-book">
-        <nav>{['Overview','Combat','Resistance','Active Effects'].map(v=>
+        <nav>{['Overview','Combat','Resistance','Active Effects','Equipment'].map(v=>
           <button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{v}</button>)}</nav>
         {tab==='Overview'&&Object.entries(overview).map(([name,v])=><div key={name}>{name}<b>{v}</b></div>)}
+        {tab==='Equipment'&&<Worn inv={inv}/>}
         {tab==='Combat'&&<>
+          <div>Attack speed multiplier<b>{num((live?.attack??1)*(active('trembling')?.75:1))}×</b></div>
           <div>Accuracy<b>{stats.rangedAccuracy-(active('blind')?40:0)}%</b></div>
           {(['physical',...elements] as const).map(k=><div key={k}><Glyph id={k}/> {k}<b>{num((stats.extra[k]??0)+((spells[kit.main]??'physical')===k?base:0))}</b></div>)}
           <div>Melee / ranged / spell bonus<b>{num(stats.meleeDamageBonus)} / {num(stats.rangedDamageBonus)} / {num(stats.magicalDamageBonus)}</b></div>
         </>}
         {tab==='Resistance'&&<>
-          <div>Armor<b>{stats.physicalDefense}</b></div>
-          {elements.map(k=><div key={k}><Glyph id={k}/> {k}<b>{clamp(stats.res[k]-(k==='electric'&&active('wet')?20:0),-50,80)}%</b></div>)}
+          <div>Armor<b>{num(live?.armor??stats.physicalDefense)}</b></div>
+          {elements.map(k=><div key={k}><Glyph id={k}/> {k}<b>{clamp((live?.res??stats.res)[k]-(k==='electric'&&active('wet')?20:0),-50,80)}%</b></div>)}
         </>}
         {tab==='Active Effects'&&(meters.length?meters.map(m=><MeterView key={m.key} meter={m}/>):'No active effects')}
       </section>

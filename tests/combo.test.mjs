@@ -5,7 +5,7 @@ import { gameplayDefaults } from '../src/pixi/balance.ts'
 
 for (const [main, clips, duration, speed] of [
   ['melee_1h',['sword_cut','sword_return','sword_finish'],1100,'oneHanded'],
-  ['melee_2h',['great_sweep','great_finish'],1600,'heavy'],
+  ['melee_2h',['gs_slash','gs_thrust'],1300,'greatSword'],
 ]) {
   test(main+' processes skipped windows once and ignores extra presses',()=>{
     const events=[]

@@ -1,3 +1,10 @@
+import {ballisticAim,launcher} from './ballisticAim'
+import {fittings} from './standard'
+import knives from '../assets/knives/rig.json'
+import sword from '../assets/greatsword/rig.json'
+import {characterSize} from './characterSize'
+import {royalView} from './royalView'
+import {wardrobe} from './wearables'
 import { family } from './arsenal'
 import { attachment } from './attachment'
 import { rigAngle, rotate } from './aim'
@@ -11,7 +18,8 @@ import { carry, clips, freeHand, type Equipment, type Guard, type Pose } from '.
 type Movement = keyof typeof shoulders
 type Action = keyof typeof clips
 
-export function createEquipmentView(textures: Record<string, Texture>) {
+export function createEquipmentView(textures: Record<string, Texture>,icons:Record<string,Texture>={}) {
+  const clothes=wardrobe(icons)
   const parts = new Map<number,Texture>()
   function part(action: Action, index: number, column: number) {
     const row = atlas[action as keyof typeof atlas]+index
@@ -22,12 +30,14 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   }
   // Keep the authored wind-up and recovery relative to the release orientation.
   function rotation(action: Action,index: number,target: number[],dx: number,dy: number) {
+    const kind=launcher(action)
+    if(kind)return ballisticAim(kind,target,dx,dy).angle
     const poses: Pose[] = clips[action].frames
     const pose = poses[index]
     const release = poses.find(p=>p.event==='spell_release'||p.event==='projectile_release') ?? pose
     const tip = release.spell ?? release.projectile!
     const barrel = release.spell ? Math.atan2(tip[1]-release.main[1],tip[0]-release.main[0])
-      : action==='crossbow_fire' ? Math.atan2(release.off[1]-release.main[1],release.off[0]-release.main[0]) : 0
+      : 0
     const aim = target.map((v,i)=>v-(i ? dy : dx)+release.shoulder[i]-pose.shoulder[i])
     return rigAngle(aim,release.shoulder,tip,barrel)
   }
@@ -38,13 +48,16 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     sprite.rotation = angle
   }
   function resetArms() {
+    fittingsView.reset()
+    air.visible=glove.visible=false
+    glove.rotation=0
     for (const sprite of [near,far,weapon,off]) {
       sprite.rotation = 0
       sprite.pivot.set(0)
     }
   }
   const root = new Container()
-  root.pivot.set(50, 95)
+  root.pivot.set(...characterSize.ground)
   const trail = new Sprite()
   const far = new Sprite()
   const legs = new Sprite()
@@ -52,6 +65,8 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   const off = new Sprite()
   const near = new Sprite()
   const weapon = new Sprite()
+  const air=new Sprite()
+  air.pivot.set(0,8)
   const glove=new Sprite()
   function attach(equip:Equipment,pose:Pose,dx:number,dy:number,angle=0) {
     const id=equip.main
@@ -70,13 +85,20 @@ export function createEquipmentView(textures: Record<string, Texture>) {
   }
   off.anchor.set(0.5)
   // Only the weapon can cross the body plane. The off hand stays behind it.
-  root.addChild(trail, off, far, glove, legs, body, near, weapon)
+  root.addChild(trail, off, far, glove, legs, body, near, weapon,air)
+  const fittingsView=fittings(textures,root,weapon,off,glove)
+  const royal=royalView(root,icons,body,near,far,weapon,off)
   function show(sprite: Sprite, name: string, index: number, x = 0, y = 0) {
+    if(import.meta.env.DEV&&!textures[name+'/'+index])throw Error('Missing '+name+'/'+index)
     sprite.texture = textures[name + '/' + index]
     sprite.position.set(x, y)
   }
   // The same pelvis offset applies to both hand attachments and event origins.
   function offset(action: Action, index: number, motion: Movement, step: number) {
+    if(action?.startsWith('knife_')||action==='gs_slash'||action==='gs_thrust'){
+      const [x,y]=shoulders[motion][step]
+      return [x-50,y-35]
+    }
     if (motion === 'idle' || motion === 'turn_left' || motion === 'turn_right' ||
         action === 'staff_carry' || action === 'staff_rest') return [0, 0]
     const [x, y] = hips[motion][step]
@@ -85,15 +107,127 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     return [x - u, y - v]
   }
 
+  function cell(name:string,index:number,size:number,width=size,height=size){
+    const id=({knives:5000,trails:6000,gsBlades:1000,gsArms:2000,gsEffects:3000} as Record<string,number>)[name]+index
+    if(!parts.has(id)){
+      const sheet=textures[name],columns=sheet.width/size
+      parts.set(id,new Texture({source:sheet.source,frame:new Rectangle(index%columns*size,Math.floor(index/columns)*height,width,height)}))
+    }
+    return parts.get(id)!
+  }
+  function blade(kit:Equipment){
+    const row=Object.keys(sword.colors).indexOf(kit.sword??'Iron')
+    weapon.texture=cell('gsBlades',Math.max(0,row),96,96,32)
+    weapon.visible=true
+  }
+  // Sample intact scanlines from the dressed core, tapering displacement to
+  // zero at the moving pelvis. No hard cut between chest and planted legs.
+  const bends=new Map<string,Texture>()
+  function bend(lean:number,shoulder:number){
+    if(!lean)return
+    const src=body.texture,key=[src.uid,lean,shoulder].join('/')
+    if(!bends.has(key)){
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=100
+      const ctx=canvas.getContext('2d')!,image=src.source.resource as CanvasImageSource
+      for(let y=0;y<100;y++){
+        const t=Math.min(1,Math.max(0,(y-shoulder-5)/24))
+        const shift=Math.round(lean*(1-t*t*(3-2*t)))
+        const row=(x:number)=>ctx.drawImage(image,src.frame.x,src.frame.y+y,100,1,x,y,100,1)
+        // Retain the back edge under the stretched shoulder.
+        if(t>0&&t<1)row(shift-Math.round(2*Math.sin(Math.PI*t)))
+        row(shift)
+      }
+      const result=Texture.from(canvas)
+      result.source.scaleMode='nearest'
+      bends.set(key,result)
+    }
+    body.texture=bends.get(key)!
+  }
+  function knife(kit:Equipment,clip:keyof typeof knives.clips|null,index:number,motion:Movement,step:number){
+    const pose=clip?knives.clips[clip].frames[index]:knives.carry
+    const [x,y]=shoulders[motion][step],dx=x-50,dy=y-35
+    const under=royal.legacy(kit)
+    legs.visible=false
+    body.scale.set(1)
+    show(body,'core_'+motion,step)
+    clothes.dress(body,'body',under)
+    bend(pose.lean,y)
+    near.visible=far.visible=true
+    near.texture=cell('knives',pose.slot*2+1,100)
+    far.texture=cell('knives',pose.slot*2,100)
+    near.position.set(dx,dy);far.position.set(dx,dy)
+    weapon.visible=true
+    show(weapon,'dagger',0,pose.main[0]+dx,pose.main[1]+dy)
+    weapon.pivot.set(32,50);weapon.angle=pose.angle
+    root.setChildIndex(weapon,root.children.length-1)
+    if(kit.main==='dual_dagger'){
+      glove.visible=true
+      show(glove,'dagger',0,pose.off[0]+dx,pose.off[1]+dy)
+      glove.pivot.set(32,50);glove.angle=pose.farAngle
+      off.visible=false
+    }else{
+      off.visible=kit.off!=='none'
+      if(off.visible)show(off,kit.off,0,pose.off[0]+dx,pose.off[1]+dy-(kit.off==='orb'?9:0))
+    }
+    trail.visible=!!clip&&index>=2&&index<5
+    if(trail.visible){trail.texture=cell('trails',pose.slot,100);trail.position.set(dx,dy)}
+    clothes.dress(weapon,'weapon',under);clothes.dress(off,'off',under)
+    fittingsView.apply(kit,pose,dx,dy)
+    royal.draw(kit,motion,step,pose,!!clip,false,undefined,false,index)
+  }
+  function great(kit:Equipment,action:'gs_slash'|'gs_thrust'|null,index:number,motion:Movement,step:number,backward:boolean){
+    const pose=action?sword.clips[action].frames[index]:sword.carry
+    const [x,y]=shoulders[motion][step],dx=x-50,dy=y-35
+    body.scale.set(1)
+    show(body,'core_'+motion,step)
+    const under=royal.legacy(kit)
+    clothes.dress(body,'body',under)
+    legs.visible=false
+    bend(pose.lean,y)
+    off.visible=glove.visible=false
+    near.visible=far.visible=true
+    near.texture=cell('gsArms',pose.slot*2+1,100)
+    far.texture=cell('gsArms',pose.slot*2,100)
+    near.position.set(dx,dy);far.position.set(dx,dy)
+    blade(kit)
+    weapon.pivot.set(...sword.grip)
+    weapon.position.set(pose.main[0]+dx,pose.main[1]+dy)
+    const inertia=motion==='run'?3:motion==='walk'?2:0
+    weapon.angle=pose.angle+(action?0:inertia*Math.sin(step*Math.PI/4)*(backward?-1:1))
+    const behind=pose.angle<-82
+    root.setChildIndex(weapon,behind?1:root.children.length-1)
+    trail.visible=!!action&&(action==='gs_slash'?index>=6&&index<12:index<5)
+    if(trail.visible){
+      trail.texture=cell('gsEffects',pose.slot,200)
+      trail.position.set(dx-25,dy-60)
+    }
+    royal.draw(kit,motion,step,pose,true,false,undefined,backward,index)
+  }
   function drawRoll(equip: Equipment, frame: number) {
+    const original=equip
+    equip=royal.legacy(original)
+    off.anchor.set(.5)
     resetArms()
     const pose = actions.roll.frames[frame]
     far.visible = near.visible = trail.visible = legs.visible = false
     body.scale.set(1)
     show(body, 'roll', frame)
+    clothes.dress(body,'roll',equip)
     weapon.visible = equip.enabled
     off.visible = freeHand(equip.main) && equip.off !== 'none'
-    if (!equip.enabled && !off.visible) return
+    if (!equip.enabled && !off.visible){royal.draw(original,'idle',0,pose,true,false,pose.rotation);return}
+    if(equip.main==='melee_2h'){
+      glove.visible=false
+      blade(original)
+      const [,,x,y,angle]=hips.stow_heavy[frame]
+      weapon.pivot.set(44,16)
+      weapon.angle=angle+180
+      weapon.position.set(x,Math.min(y,87-Math.ceil(44*Math.abs(Math.sin(weapon.rotation)))))
+      root.setChildIndex(weapon,1)
+      royal.draw(original,'idle',0,pose,true,false,pose.rotation)
+      return
+    }
     const clip = carry[family(equip.main)]
     if (clip === 'slash' || clip === 'wand_cast') {
       const [px, py] = clips[clip].frames[0].main
@@ -113,7 +247,7 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     }
     const local=attachment(equip.main,clips[clip].frames[0])
     if(local.anchor) {
-      show(weapon,clip==='heavy'?'stowed_'+equip.main:equip.main,0,weapon.x,weapon.y)
+      show(weapon,equip.main==='dual_dagger'?'dagger':clip==='heavy'?'stowed_'+equip.main:equip.main,0,weapon.x,weapon.y)
       weapon.pivot.set(local.anchor[0],local.anchor[1])
       weapon.rotation+=local.angle
       const dy=Math.sin(weapon.rotation)
@@ -127,16 +261,35 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     weapon.visible=equip.enabled && equip.main!=='fist'
     glove.visible=equip.main==='cestus'
     if(glove.visible){show(glove,'cestus',0,pose.off[0],pose.off[1]);glove.pivot.set(32,50)}
+    if(equip.main==='dual_dagger'&&equip.enabled){
+      glove.visible=true
+      show(glove,'dagger',0,pose.off[0],pose.off[1])
+      glove.pivot.set(32,50);glove.angle=weapon.angle-30
+    }
     if (off.visible) {
       // Grip the lower edge during the hand plant.
       off.pivot.y = Math.max(0, pose.off[1] + (equip.off==='big_shield'?20:14) - 95)
       show(off, equip.off, 0, pose.off[0], pose.off[1])
     }
+    clothes.dress(weapon,'weapon',equip);clothes.dress(off,'off',equip)
+    fittingsView.apply(original,pose,0,0,0,null,true)
+    royal.draw(original,'idle',0,pose,true,false,pose.rotation)
   }
 
   function draw(equip: Equipment, action: Action | null, index: number,
-                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0) {
+                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0, backward=false, launchAngle?:number) {
+    const original=equip
+    equip=royal.legacy(original)
+    off.anchor.set(.5)
     resetArms()
+    if(action?.startsWith('knife_')||!action&&equip.enabled&&equip.main==='dual_dagger'){
+      knife(original,action as keyof typeof knives.clips|null,index,motion,step)
+      return facing
+    }
+    if(action==='gs_slash'||action==='gs_thrust'||!action&&equip.main==='melee_2h'&&equip.enabled){
+      great(original,action,index,motion,step,backward)
+      return facing
+    }
     weapon.visible = equip.enabled
     weapon.pivot.set(0)
     weapon.angle = 0
@@ -183,7 +336,7 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     if(!custom)show(weapon, clip + '_gear', index, dx, dy)
     let aim=0
     if (action && target && Object.hasOwn(atlas,action)) {
-      const angle = rotation(action,index,target,dx,dy)
+      const angle = launchAngle??rotation(action,index,target,dx,dy)
       body.texture = part(action,index,legs.visible ? 2 : 1)
       near.visible = far.visible = true
       near.texture = part(action,index,3)
@@ -196,6 +349,14 @@ export function createEquipmentView(textures: Record<string, Texture>) {
       if (action!=='wand_cast') pivot(far,pose.shoulder,angle)
     }
     attach(equip,pose,dx,dy,aim)
+    if(action&&equip.main==='cestus'&&index>=2&&index<5){
+      const a=attachment('cestus',pose)
+      air.texture=textures.air
+      air.position.copyFrom(weapon.position)
+      air.rotation=a.angle
+      air.width=Math.hypot(a.tip[0]-pose.main[0],a.tip[1]-pose.main[1])
+      air.visible=true
+    }
     if(action==='throw_star' && index>=3) weapon.visible=false
     if (block && (equip.off==='shield'||equip.off==='big_shield')) {
       if(equip.off==='big_shield' && motion==='idle'){
@@ -215,7 +376,12 @@ export function createEquipmentView(textures: Record<string, Texture>) {
     }
     const depth = pose.behind ? root.getChildIndex(far) + 1 : root.children.length - 1
     if (root.getChildIndex(weapon) !== depth) root.setChildIndex(weapon, depth)
+    clothes.dress(body,'body',equip);clothes.dress(legs,'legs',equip)
+    clothes.dress(near,'near',equip);clothes.dress(far,'far',equip)
+    clothes.dress(weapon,'weapon',equip);clothes.dress(off,'off',equip)
+    fittingsView.apply(original,pose,dx,dy,aim,action)
+    royal.draw(original,motion,step,pose,!!action,!!block,undefined,backward,index)
     return facing
   }
-  return { root, off, draw, drawRoll, offset, rotation, dispose:()=>parts.forEach(t=>t.destroy(false)) }
+  return { root, off, draw, drawRoll, offset, rotation, dispose:()=>{fittingsView.dispose();bends.forEach(t=>t.destroy(true));royal.dispose();clothes.dispose();parts.forEach(t=>t.destroy(false))} }
 }

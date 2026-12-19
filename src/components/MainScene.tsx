@@ -1,3 +1,6 @@
+import {lazy,Suspense} from 'react'
+import {lab} from '../stores/storeData'
+import {PowerHUD} from './Relics'
 import worldMap from '../assets/world-map.png'
 import { profiles } from '../pixi/arsenal'
 import InventoryPanel from './Inventory'
@@ -13,6 +16,7 @@ import { mountCharacter } from '../pixi/character'
 import DisplaySettings from './Settings/DisplaySettings'
 import './MainScene.css'
 
+const Lab=import.meta.env.DEV&&lab?lazy(()=>import('./EquipmentLab')):null
 export default function MainScene() {
   const host = useRef<HTMLDivElement>(null)
   const [panel,setPanel] = useState<'KeyC'|'KeyI'|'KeyM'|null>(null)
@@ -25,8 +29,14 @@ export default function MainScene() {
       const code=e.code
       setPanel(open=>open===code?null:open==='KeyM'?open:code)
     }
+    function restrict(e:KeyboardEvent){
+      const scene=host.current?.parentElement
+      if(!scene||!(e.target===document.body||e.target instanceof Node&&scene.contains(e.target)))return
+      if(e.key==='F12'||e.ctrlKey&&(e.shiftKey?['KeyI','KeyJ','KeyC'].includes(e.code):e.code==='KeyU'))e.preventDefault()
+    }
+    if(import.meta.env.PROD)window.addEventListener('keydown',restrict)
     window.addEventListener('keydown',toggle)
-    return ()=>window.removeEventListener('keydown',toggle)
+    return ()=>{window.removeEventListener('keydown',toggle);window.removeEventListener('keydown',restrict)}
   },[])
   const [failed, setFailed] = useState(false)
 
@@ -47,9 +57,9 @@ export default function MainScene() {
   }, [])
 
   return (
-    <main className="character-scene">
+    <main className="character-scene" onContextMenu={import.meta.env.PROD?e=>e.preventDefault():undefined}>
       <DisplaySettings kit={kit} />
-      <PlayerHUD />
+      <PlayerHUD /><PowerHUD />{Lab&&<Suspense><Lab locked={locked}/></Suspense>}
       {panel==='KeyM'&&<div className="world-atlas" role="dialog" aria-label="World Map" onContextMenu={e=>e.preventDefault()}>
         <img src={worldMap} alt="World Map" draggable={false}/>
       </div>}

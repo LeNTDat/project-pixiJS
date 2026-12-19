@@ -23,6 +23,7 @@ export type Meter={key:Status,value:number,left:number,idle:number}
 export type Command={side:'player'|'dummy',key:Status,action:'activate'|'build'|'clear'}
 export const tuning={poisonDps:2}
 export class Effects{
+  durationScale:(key:Status)=>number=()=>1
   meters:Meter[]=[]
   fire=0
   clear(){this.meters=[];this.fire=0}
@@ -41,7 +42,7 @@ export class Effects{
     m.idle=0
     m.value+=config[key].amount*(1+bonus/100)
     if(direct||m.value>=100){
-      m.left=config[key].duration
+      m.left=config[key].duration*this.durationScale(key)
       m.value=0
       if(key==='ignite')this.fire=fire
     }

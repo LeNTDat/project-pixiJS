@@ -1,12 +1,20 @@
+import {ResourceQuote} from './resourceQuote'
+import {aimTransitionMs,ballisticAim,blendAngle,launcher,type Launcher} from './ballisticAim'
+import {characterSize,portraitFrame,portraitRect} from './characterSize'
+import {loadEquipment,loadTexture,loadStrips} from './gearTextures'
+import {owners,artwork,armorTexture,itemArt} from './armor'
+import {resonanceView} from './resonanceView'
+import royalUrl from '../assets/sets/royal.png'
+import wornUrl from '../assets/sets/worn.png'
 import {CombatFocus} from './target'
 import {cost} from './stamina'
 import {qualityOf} from './equipmentData'
-import {catalog,applyWear} from './inventory'
+import {catalog,applyWear,repair,awaken} from './inventory'
 import {Sprite,Text} from 'pixi.js'
 import {drop,pickup,tickGround,groundVisible} from './ground'
 const icons=import.meta.glob<string>('../assets/inventory/item-*.png',{eager:true,query:'?url',import:'default'})
-import { family,guards } from './arsenal'
-import { attachment } from './attachment'
+import { family,guards,profiles } from './arsenal'
+import { attachment,swordEdge } from './attachment'
 import { bagSize, bonuses } from './inventory'
 import { cursorFacing, rotate, unit } from './aim'
 import aimSheet from '../assets/characters/aim.png'
@@ -18,7 +26,7 @@ import { createArenaView, loadShots } from './arenaView'
 import { shots, type Shot } from './rules'
 import { roll } from './balance'
 import actions from '../assets/characters/combat/actions.json'
-import { useStoreData } from '../stores/storeData'
+import { lab,useStoreData } from '../stores/storeData'
 import { createCombat, createGuard, freeHand, clips as attacks, type Pose, type Equipment } from './combat'
 import { createEquipmentView } from './equipmentView'
 import { AnimatedSprite, Application, Assets, Rectangle, Texture } from 'pixi.js'
@@ -30,29 +38,6 @@ const jump = { velocity: 404, gravity: 1200, anticipation: 0.1, apexSpeed: 40 }
 const urls = import.meta.glob<string>('../assets/characters/base/*/*.png', {
   eager: true, query: '?url', import: 'default',
 })
-
-const equipmentUrls = import.meta.glob<string>('../assets/characters/combat/*/*.png', {
-  eager: true, query: '?url', import: 'default',
-})
-
-async function loadTexture(url: string, width = clips.size, height = clips.size) {
-  const texture = await Assets.load<Texture>(url)
-  if (texture.width !== width || texture.height !== height) {
-    throw new Error(`Expected ${width}x${height}, received ${texture.width}x${texture.height}`)
-  }
-  texture.source.scaleMode = 'nearest'
-  return texture
-}
-
-async function loadEquipment() {
-  const entries = await Promise.all(Object.entries(equipmentUrls).map(async ([file, url]) => {
-    const [, name, frame] = file.match(/combat\/(\w+)\/frame_(\d+)\.png$/)!
-    const attachment = name === 'shield' || name === 'spellbook'
-    const texture = name==='orb'||name==='big_shield'?await loadTexture(url,24,40):attachment ? await loadTexture(url, 24, 28) : await loadTexture(url)
-    return [name + '/' + (Number(frame) - 1), texture] as const
-  }))
-  return Object.fromEntries(entries)
-}
 
 async function loadFrames() {
   const entries = await Promise.all(Object.entries(clips.states).map(async ([name, clip]) => {
@@ -84,11 +69,22 @@ function visibleBounds(tex:Texture){
 export const groundStyle={fraction:.32,labelMargin:10}
 export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   equipment: () => Equipment, busy: (locked: boolean) => void) {
-  const items=Object.fromEntries(await Promise.all(Object.entries(icons).map(async ([path,url])=>{
-    const tex=await Assets.load<Texture>(url)
-    tex.source.scaleMode='nearest'
-    return [path.split('item-')[1].slice(0,-4),new Texture({source:tex.source,frame:visibleBounds(tex)})] as const
-  })))
+  const items:Record<string,Texture>={}
+  const loading=new Set<string>()
+  async function loadIcon(key:string,url:string){
+    if(items[key]||loading.has(key))return
+    loading.add(key)
+    try{
+      const tex=await Assets.load<Texture>(url)
+      tex.source.scaleMode='nearest'
+      if(!signal.aborted)items[key]=new Texture({source:tex.source,frame:visibleBounds(tex)})
+    }finally{loading.delete(key)}
+  }
+  // Material variants need a Pixi texture only while dropped in the world.
+  await Promise.all(Object.entries(icons).map(([path,url])=>{
+    const key=path.split('item-')[1].slice(0,-4)
+    if(catalog[key])return loadIcon(key,url)
+  }))
   const [frames, gear, projectiles, sheet, aim] = await Promise.all([loadFrames(), loadEquipment(), loadShots(), loadTexture(smokeUrl,512,384), loadTexture(aimSheet,800,1300)])
   if (signal.aborted) return
   const app = new Application()
@@ -102,19 +98,53 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const actor = new AnimatedSprite({ textures: frames.idle, autoUpdate: false })
   actor.anchor.set(clips.origin[0] / clips.size, clips.origin[1] / clips.size)
   gear.aim = aim
-  const view = createEquipmentView(gear)
-  const scene = createArenaView(projectiles)
+  items.royal=await Assets.load<Texture>(royalUrl)
+  items.royal.source.scaleMode='nearest'
+  items.worn=await loadTexture(wornUrl,96,256)
+  const view = createEquipmentView(gear,items)
+  let loadedKit:Equipment|undefined
+  function prepare(kit:Equipment){
+    if(kit===loadedKit)return
+    loadedKit=kit
+    if(kit.standard){
+      const ids=[kit.main,kit.off,kit.main==='bow'?'arrow_quiver':'bolt_quiver']
+      void loadStrips(gear,kit.standard.quiver?ids:ids.slice(0,2)).then(()=>{if(!signal.aborted)checkPortrait=true})
+    }
+    for(const id of new Set(owners.map(slot=>artwork(kit,slot)))){
+      if(id<3||items['armor'+id])continue
+      void armorTexture(id).then(tex=>{
+        if(signal.aborted)return
+        items['armor'+id]=tex
+        checkPortrait=true
+      })
+    }
+  }
+  const scene = createArenaView(projectiles,gear)
   const store = useStoreData
   const focus=new CombatFocus()
   const arena = new Encounter(store.getState().training, feedback => {
     if(feedback.target==='dummy'&&!feedback.message.startsWith('DOT'))focus.attack('dummy')
-    scene.feedback(feedback.target, feedback.message)
+    if(feedback.message!=='LOW MANA')scene.feedback(feedback.target, feedback.message)
     store.setState(s => ({ log: [feedback, ...s.log].slice(0, 30) }))
   })
+  const quote=new ResourceQuote()
+  const label=new Text({text:'',style:{fontFamily:'monospace',fontSize:11,fontWeight:'bold',stroke:{color:0x101523,width:2}}})
+  label.anchor.set(.5,1)
+  arena.onReject=kind=>quote.reject(kind)
+  signal.addEventListener('abort',()=>quote.clear(),{once:true})
   const stamina=arena.stamina
   stamina.configure(store.getState().gameplay)
   stamina.reset()
   arena.setBonuses(bonuses(store.getState().inventory))
+  arena.reset()
+  const powers=arena.powers
+  let repairClock=0,uiClock=0,chargeStart=0,rounds=0
+  powers.progress=(kind,n)=>{
+    const state=store.getState()
+    if(!state.inventory.items.some(it=>it.trait?.state==='SEALED'))return
+    const next=awaken(state.inventory,kind,n)
+    if(next!==state.inventory)state.setInventory(next)
+  }
   arena.onWear=event=>{
     const state=store.getState(),next=applyWear(state.inventory,event)
     if(next!==state.inventory){
@@ -138,38 +168,37 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       store.setState({ vitals: { health, mana, dummyHealth } })
   }
   const effects = createEffects(sheet,gear)
-  const preview = createEquipmentView(gear)
+  const preview = createEquipmentView(gear,items)
   let lastCanvas: HTMLCanvasElement | null = null
   let checkPortrait = true
   const panelObserver = new MutationObserver(()=>{ checkPortrait = true })
   if (host.parentElement) panelObserver.observe(host.parentElement,{childList:true})
+  if(import.meta.env.DEV&&lab)window.addEventListener('lab-portrait',()=>{checkPortrait=true},{signal})
   let lastKit: Equipment | undefined
   function portrait(kit: Equipment) {
     if (!checkPortrait && (!lastCanvas || kit===lastKit)) return
     checkPortrait = false
-    const canvas = host.parentElement?.querySelector<HTMLCanvasElement>('.status-panel canvas, .inventory-panel canvas') ?? null
+    const canvas = (import.meta.env.DEV&&lab?host.parentElement?.querySelector<HTMLCanvasElement>('dialog[open] .lab-portrait'):null)
+      ?? host.parentElement?.querySelector<HTMLCanvasElement>('.status-panel canvas, .inventory-panel canvas') ?? null
     lastCanvas = canvas
     if (!canvas) return
     lastKit = kit
     const ctx = canvas.getContext('2d')!
-    ctx.clearRect(0,0,100,100)
-    if (kit.enabled || kit.off!=='none') {
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.imageSmoothingEnabled=false
+    const {x,y,width,height,scale}=portraitFrame
+    const [left,top,w,h]=portraitRect()
+    if (kit.enabled || kit.off!=='none'||!!kit.layers) {
       preview.draw(kit,null,0,'idle',0,1,null,0)
-      const image = app.renderer.extract.canvas({target:preview.root,frame:new Rectangle(0,0,100,100),resolution:1})
-      // Fit wide carried weapons inside the narrow portrait slot.
-      const source = image as HTMLCanvasElement
-      const pixels = source.getContext('2d')!.getImageData(0,0,100,100).data
-      let left = 100, right = 0
-      for (let i=0;i<10000;i++) if (pixels[4*i+3]) {
-        left = Math.min(left,i%100)
-        right = Math.max(right,i%100+1)
-      }
-      const ratio = Math.min(1,56/(right-left))
-      ctx.imageSmoothingEnabled = false
-      ctx.drawImage(source,Math.round(50-(left+right)*ratio/2),Math.round(95*(1-ratio)),100*ratio,100*ratio)
-    } else ctx.drawImage(frames.idle[0].texture.source.resource as CanvasImageSource,0,0)
+      const source=app.renderer.extract.canvas({target:preview.root,frame:new Rectangle(x,y,width,height),resolution:1})
+      ctx.drawImage(source as HTMLCanvasElement,left,top,w,h)
+    } else {
+      const side=characterSize.size*scale
+      ctx.drawImage(frames.idle[0].texture.source.resource as CanvasImageSource,left-x*scale,top-y*scale,side,side)
+    }
   }
-  app.stage.addChild(scene.back,effects.back,actor,view.root,effects.front,effects.mask,effects.smoke,scene.front)
+  const resonance=resonanceView(view.root,powers)
+  app.stage.addChild(scene.back,effects.back,actor,view.root,resonance.root,effects.front,effects.mask,effects.smoke,scene.front,label)
   effects.mask.visible = false
   let deathTime = 0
   host.appendChild(app.canvas)
@@ -193,8 +222,18 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const fx=arena.effects.player
   const directionInput = () => fx.direction(Number(keys.has('KeyD') || keys.has('ArrowRight'))
     - Number(keys.has('KeyA') || keys.has('ArrowLeft')))
-  const supported = new Set(['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'Space', 'KeyR','KeyE'])
+  const supported = new Set(['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'Space', 'KeyR','KeyE','KeyV'])
   const options = { signal }
+  if(import.meta.env.DEV&&lab)window.addEventListener('equipment-probe',event=>{
+    const kind=(event as CustomEvent<string>).detail
+    if(kind==='restore'){quote.clear();arena.reset()}
+    else if(kind==='activate')powers.activate(cursor??{x:arena.dummyX,y:-40})
+    else if(kind==='lethal'||kind==='low'){
+      arena.vitals.health=kind==='lethal'?0:arena.stats.maxHealth*.25
+      powers.survive()
+    }
+    publish()
+  },options)
   window.addEventListener('keydown', event => {
     if (!arena.vitals.health || !supported.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
     if(event.target instanceof HTMLElement&&event.target!==document.body&&!host.parentElement?.contains(event.target))return
@@ -204,13 +243,23 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (event.repeat || keys.has(event.code)) return
     const now = performance.now()
     if(fx.disabled||document.querySelector('.world-atlas'))return
+    if(event.code==='KeyV'){
+      if(!combat.clip&&!guard.phase&&rollFrame<0&&!document.querySelector('.inventory-panel,.status-panel')){
+        readCursor()
+        if(powers.activate(cursor??{x:worldX(),y:-40})){clearInput();publish()}
+      }
+      return
+    }
     if(event.code==='KeyE'){
       const s=store.getState()
-      if(!s.exchange(pickup(s,worldX(),elevation))&&s.ground.some(g=>Math.hypot(g.x-worldX(),elevation)<=50))
+      if(!s.exchange(pickup(s,worldX(),elevation,powers.pickup))&&s.ground.some(g=>Math.hypot(g.x-worldX(),elevation)<=powers.pickup))
         scene.feedback('player','Cannot pick up')
     }
     if(document.querySelector('.inventory-panel,.status-panel')&&event.code!=='KeyE')return
-    if(event.code==='KeyR'&&stamina.value>0)stamina.running=!stamina.running
+    if(event.code==='KeyR'){
+      if(stamina.value>0)stamina.running=!stamina.running
+      else if(!fx.rooted&&!powers.channeling&&rollFrame<0)quote.reject('Stamina')
+    }
     if (event.code.startsWith('Shift')&&!fx.rooted) {
       rollUntil = now + 100
       acceptActions(now)
@@ -228,7 +277,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (guard.phase) { guard.clear(); busy(false) }
     keys.clear()
     stamina.running=false
-    windup=0
+    windup=chargeStart=powers.charge=0
     pointer = pendingTarget = undefined
     jumpUntil = rollUntil = attackUntil = 0
     guardHeld = attackHeld = false
@@ -287,6 +336,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       clips.origin[1]+point.y-(actor.y-groundY)/scale]
   }
   app.canvas.addEventListener('pointermove',track,options)
+  let lunged=false
   let attackId = 0
   // World units are unscaled source pixels, relative to arena centre and ground.
   function world(point: number[], offset: number[]) {
@@ -297,22 +347,63 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const pose: Pose = attacks[clip].frames[index]
     if (!pose.impact) return
     const offset = view.offset(clip,index,state,actor.currentFrame)
-    arena.swing({ hand: world(pose.main,offset), tip: world(attachment(equipment().main,pose).tip,offset), radius: attacks[clip].profile==='melee_2h' ? 4 : 2 })
+    const id=equipment().main
+    if(pose.second){
+      const paired=id==='dual_dagger'
+      if(clip==='knife_drive'&&index===3&&!paired&&!lunged){
+        lunged=true
+        const gap=(arena.dummyX-(x-app.screen.width/2)/scale)*facing
+        const advance=swordEdge*(1-profiles.dagger.reach/profiles.melee_1h.reach)
+        x+=facing*scale*Math.min(advance,Math.max(0,gap-32))
+        syncPosition()
+      }
+      const strike=(hand:number[],tip:number[],lane:number)=>arena.swing({
+        hand:world(hand,offset),tip:world(tip,offset),radius:2},lane)
+      if(pose.side!=='far')strike(pose.main,pose.impact,0)
+      if(paired&&pose.side!=='near')strike(pose.off,pose.second,1)
+      return
+    }
+    const sword=clip==='gs_slash'||clip==='gs_thrust'
+    const hand=sword?pose.main.map((p,i)=>p+(pose.impact![i]-p)*7/74):pose.main
+    arena.swing({hand:world(hand,offset),tip:world(attachment(equipment().main,pose).tip,offset),
+      radius:sword?(clip==='gs_thrust'?4:6):attacks[clip].profile==='melee_2h'?4:2})
   }
   function wantsDefense() {
     const kit=equipment()
     return (stamina.value>=stamina.settings.stRoll && rollUntil>performance.now() && !cooldown && !windup && !airborne) ||
       (guardHeld && freeHand(kit.main) && kit.off!=='none')
   }
+  let releasedAngle=0
+  function firingSolution(kind:Launcher,target:number[]){
+    // Use the last loaded pose, not the empty weapon's recoil pivot.
+    const [dx,dy]=view.offset(kind==='bow'?'bow_aim':'crossbow_fire',0,state,actor.currentFrame)
+    return ballisticAim(kind,target,dx,dy,arena.projectileSpeed(kind))
+  }
   const combat = createCombat(event => {
     if (event.type==='combo_step') {
-      facing=desiredFacing
+      if(!['melee_2h','dagger','dual_dagger'].includes(event.weapon)||event.opening)facing=desiredFacing
+      powers.opening=!!event.opening;powers.final=!!event.final
+      lunged=false
       attackId=arena.begin(event.comboId)
     }
     let [px, py] = event.origin
     const [dx, dy] = view.offset(event.clip, event.frame - 1, state, actor.currentFrame)
     const target = localTarget()
-    if (target && (event.type==='projectile_release' || event.type==='spell_release')) {
+    const kind=launcher(event.clip)
+    let initial:{vx:number,vy:number}|undefined
+    if(kind&&target&&event.type==='projectile_release'){
+      const solution=firingSolution(kind,target)
+      releasedAngle=solution.angle
+      // Release can run between ticks (mouseup) or after locomotion advanced.
+      // Commit the exact loaded transform before handing the shot to physics.
+      view.draw(equipment(),kind==='bow'?'bow_aim':'crossbow_fire',0,state,actor.currentFrame,
+        facing,null,0,target,0,trailingBackward,releasedAngle)
+      view.root.position.copyFrom(actor.position)
+      view.root.scale.set(facing*scale,scale)
+      initial={vx:solution.vx*facing,vy:solution.vy}
+      px=solution.origin[0]-dx
+      py=solution.origin[1]-dy
+    }else if (target && (event.type==='projectile_release' || event.type==='spell_release')) {
       const pose = attacks[event.clip].frames[event.frame-1]
       const angle = event.clip==='throw_star'?0:view.rotation(event.clip,event.frame-1,target,dx,dy)
       ;[px,py] = rotate(event.weapon==='staff_1h'?attachment(event.weapon,pose).tip:event.origin,pose.shoulder,angle)
@@ -323,9 +414,14 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if (event.step) arena.openWindow(event.step.motion,event.step.damage,event.step.push,event.weapon)
       else arena.openWindow(event.weapon==='melee_2h'?'heavy':equipment().motion)
     } else if (event.type === 'hit_end') arena.closeWindow()
-    else if (event.type === 'attack_end') { arena.stop(); attackTarget = undefined }
+    else if (event.type === 'attack_end') { if(event.weapon==='dual_dagger')powers.counts.shadow=0; arena.stop(); attackTarget = undefined }
     else if (event.type === 'projectile_release' || event.type === 'spell_release') {
-      arena.release(event.weapon as Shot, world([px,py],[dx,dy]), facing, attackTarget)
+      if(event.weapon==='crossbow')rounds=powers.has(30)?(rounds+1)%3:0
+      arena.release(event.weapon as Shot, world([px,py],[dx,dy]), facing, attackTarget,initial)
+      if(event.weapon==='shuriken'){
+        const shot=arena.shots.find(s=>s.id===attackId&&s.owner==='player')
+        if(shot)shot.material=equipment().standard?.main
+      }
       publish()
     }
     app.canvas.dispatchEvent(new CustomEvent('combat', {
@@ -337,19 +433,25 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const advance = () => {
     const now = performance.now()
     if(!equipment().enabled&&combat.combo)combat.cancel()
-    combat.advance((now - lastTime)*fx.attackSpeed*arena.attackSpeed)
+    const quick=['bow_draw','crossbow_reload','staff_cast','wand_cast'].includes(combat.clip??'')?powers.quick:1
+    const reload=combat.clip==='crossbow_reload'?1-powers.val(30,0,.25):1
+    combat.advance((now-lastTime)*fx.attackSpeed*arena.attackSpeed*arena.clipSpeed(combat.clip)/(quick*reload),powers.has(30)&&rounds!==0)
     lastTime = now
   }
   host.addEventListener('contextmenu', event => event.preventDefault(), options)
   function acceptActions(now: number) {
-    if (fx.disabled || !arena.vitals.health || rollFrame>=0) return
+    if (fx.disabled || powers.channeling || !arena.vitals.health || rollFrame>=0) return
     const kit = equipment()
-    if(stamina.value<stamina.settings.stRoll)rollUntil=0
+    if(stamina.value<stamina.settings.stRoll&&rollUntil>now){
+      if(!combat.clip&&!powers.fortress&&!fx.rooted&&!cooldown&&!windup&&!airborne)quote.reject('Stamina')
+      rollUntil=0
+    }
     if (combat.canDefend && wantsDefense()) combat.cancel()
     if (combat.clip) return
-    if (!fx.rooted && rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
+    if (!powers.fortress && !fx.rooted && rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
       if(!stamina.spend(stamina.settings.stRoll))return
       rollUntil = attackUntil = jumpUntil = 0
+      powers.roll()
       rollDirection = directionInput() || facing
       play('idle')
       rollTime = rollFrame = 0
@@ -372,8 +474,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     attackUntil = 0
     if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
-    const required=cost(kit.main,stamina.settings)
-    if(required>stamina.value)return
+    const required=cost(kit.main,stamina.settings)*powers.flow
+    if(required>stamina.value){quote.reject('Stamina');return}
     attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
     if (kit.main in shots) attackId = arena.begin()
     lastTime = now
@@ -392,6 +494,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       attackUntil = 0
     } else if (button===0 && !attackHeld) {
       attackHeld = true
+      if(powers.has(38)&&!combat.clip&&!guardHeld&&!powers.channeling){chargeStart=now;return}
       if (!combat.combo && !guardHeld && equipment().enabled) {
         pendingKit = equipment()
         pendingTarget = cursor
@@ -407,6 +510,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       timing.release()
     } else if (button===0 && attackHeld) {
       attackHeld = false
+      if(chargeStart){
+        const now=performance.now()
+        powers.charge=Math.min(1,(now-chargeStart)/1500);chargeStart=0
+        pendingKit=equipment();pendingTarget=cursor;attackUntil=now+120;acceptActions(now)
+        if(!combat.clip)powers.charge=0
+        return
+      }
       if (combat.clip) {
         advance()
         if (combat.clip==='bow_aim') attackTarget = cursor
@@ -438,8 +548,76 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     syncPosition()
     drawPose()
   }
+  let heldAim:{x:number,y:number,angle:number,time:number,changed:number}|undefined
+  function physicalAngle(target?:number[]){
+    if(combat.clip!=='bow_aim')heldAim=undefined
+    const clip=combat.clip,kind=launcher(clip)
+    if(!kind||!target)return
+    const t=combat.elapsedMs,ends=combat.boundaries
+    const duration=ends[ends.length-1]
+    if(clip==='bow_release'||clip==='crossbow_fire'&&combat.frame>0){
+      const recovery=clip==='bow_release'?ends[0]:ends[1]
+      return blendAngle(releasedAngle,0,(t-recovery)/Math.max(1,duration-recovery))
+    }
+    const angle=firingSolution(kind,target).angle
+    // Crossbow releases on entry to frame two. Finish early enough to display
+    // the locked rail before the event, including custom attack timings.
+    if(clip==='bow_aim'&&cursor){
+      // Ease cursor changes, not the player's motion relative to a fixed point.
+      // Mouseup always samples the actual target, never this visual filter.
+      const now=performance.now()
+      if(!heldAim)heldAim={...cursor,angle,time:now,changed:now-aimTransitionMs}
+      if(heldAim.x!==cursor.x||heldAim.y!==cursor.y){
+        heldAim.x=cursor.x
+        heldAim.y=cursor.y
+        heldAim.changed=now
+      }
+      const delta=angle-heldAim.angle
+      const weight=1-Math.exp(-5*(now-heldAim.time)/Math.max(1,aimTransitionMs))
+      heldAim.angle=now-heldAim.changed>=aimTransitionMs?angle:
+        heldAim.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*weight
+      heldAim.time=now
+      return heldAim.angle
+    }
+    const window=Math.min(aimTransitionMs,(kind==='bow'?duration:ends[0])*.55)
+    return blendAngle(0,angle,t/Math.max(1,window))
+  }
+  // Replay the sampled pose without creating a second combat controller.
+  // Shadow Dance damage already runs through PowerState's secondary queue.
+  let shadow:ReturnType<typeof createEquipmentView>|undefined
+  const replay:{at:number,x:number,y:number,sign:number,kit:Equipment,clip:keyof typeof attacks,frame:number,motion:State,step:number}[]=[]
+  function shadowDance(kit:Equipment){
+    const now=performance.now()
+    if(kit.main!=='dual_dagger'||!powers.has(15)||!arena.vitals.health){
+      replay.length=0
+      if(shadow)shadow.root.visible=false
+      return
+    }
+    if(powers.counts.shadow&&combat.clip){
+      if(!shadow){
+        shadow=createEquipmentView(gear,items)
+        shadow.root.tint=0x947bff
+        shadow.root.alpha=.48
+        shadow.root.visible=false
+        app.stage.addChildAt(shadow.root,app.stage.getChildIndex(view.root))
+      }
+      replay.push({at:now+150,x:actor.x,y:actor.y,sign:facing,kit,clip:combat.clip,frame:combat.frame,motion:state,step:actor.currentFrame})
+    }
+    if(!shadow)return
+    while(replay.length&&replay[0].at<=now){
+      const p=replay.shift()!
+      shadow.draw(p.kit,p.clip,p.frame,p.motion,p.step,p.sign,null,0)
+      shadow.root.position.set(p.x-p.sign*8*scale,p.y)
+      shadow.root.scale.set(p.sign*scale,scale)
+      shadow.root.visible=true
+    }
+    if(!replay.length)shadow.root.visible=false
+  }
+  let trailingBackward=false
   function drawPose() {
     const equip = equipment()
+    prepare(equip)
+    shadowDance(equip)
     if (rollFrame >= 0) {
       actor.visible = false
       view.root.visible = true
@@ -448,12 +626,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       view.root.scale.set(rollDirection * scale, scale)
       return
     }
-    const equipped=equip.enabled || equip.off!=='none'
+    const equipped=equip.enabled || equip.off!=='none'||!!equip.layers
     actor.visible = !equipped
     view.root.visible = equipped
     if (equipped) {
+      const target=localTarget()
       const sign = view.draw(equip, combat.clip, combat.clip ? combat.frame : 0, state, actor.currentFrame, facing, guard.phase, guard.frame,
-        localTarget(),Math.atan2(guardAim.y,guardAim.x*facing))
+        target,Math.atan2(guardAim.y,guardAim.x*facing),trailingBackward,physicalAngle(target))
       view.root.position.copyFrom(actor.position)
       view.root.scale.set(sign * scale, scale)
     }
@@ -503,7 +682,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       arena.setBonuses(bonuses(next.inventory))
       publish()
       const changed=next.inventory.positions.slice(bagSize).some((id,i)=>id!==prev.inventory.positions[bagSize+i])
-      if(changed)clearInput()
+      if(changed){clearInput();rounds=0}
       if (changed && combat.combo) {
         combat.cancel()
         attackUntil=0
@@ -528,6 +707,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       combat.reset()
       attackTarget = undefined
       clearInput()
+      quote.clear()
       arena.reset()
       timing.reset()
       deathTime = 0
@@ -545,6 +725,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   })
   signal.addEventListener('abort', () => {
     panelObserver.disconnect()
+    shadow?.dispose()
     view.dispose()
     preview.dispose()
     preview.root.destroy({children:true})
@@ -613,7 +794,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     for(const {item,x,age} of ground){
       let visual=sprites.get(item.id)
       if(!visual){
-        const sprite=new Sprite(items[item.definition])
+        const key=itemArt(item)
+        if(!items[key]){
+          const url=icons['../assets/inventory/item-'+key+'.png']
+          if(url)void loadIcon(key,url)
+          continue
+        }
+        const sprite=new Sprite(items[key])
         const def=catalog[item.definition]
         const label=new Text({text:def.name,style:{fontFamily:'monospace',fontWeight:'bold',fontSize:16,
           fill:qualityOf(item).color||item.rarityColor||def.rarityColor||'#ffefd0',stroke:{color:'#101223',width:3}}})
@@ -657,7 +844,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (rollFrame >= 0) {
       staminaAction=true
       const elapsed = Math.min(ticker.deltaMS, rollDuration - rollTime)
-      x += rollDirection * scale * roll.distance * elapsed / rollDuration
+      x += rollDirection * scale * roll.distance*(1+powers.val(57,.3,.375)) * elapsed / rollDuration
       rollTime += elapsed
       if (rollTime < rollDuration) {
         let end = 0
@@ -680,7 +867,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const speeds = useStoreData.getState().gameplay
     const {main,off}=equipment()
     const blockSpeed=off==='none'?speeds.block:Math.min(1,speeds.block*guards[off].move/.7)
-    const multiplier = fx.speed * arena.stats.movementMultiplier * (guard.phase ? blockSpeed : combat.clip ? speeds[family(main)] : 1)
+    const multiplier = (powers.channeling?0:powers.move)*fx.speed * arena.stats.movementMultiplier * (guard.phase ? blockSpeed : combat.clip ? speeds[family(main)] : 1)
     if (actor.playing) actor.update(ticker)
     const direction = directionInput()
     const running = stamina.running
@@ -693,6 +880,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     x += direction * speed * multiplier * scale * dt
     syncPosition()
     moving=before!==x
+    trailingBackward=(x-before)*facing<0
     staminaAction=!!combat.clip&&cost(main,stamina.settings)>0
     if (state==='walk' || state==='run') {
       // Reverse a continuous stride phase without restarting the clip on a flip.
@@ -713,7 +901,21 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   app.ticker.add(ticker => {
     if(document.hidden)return
+    repairClock+=ticker.deltaMS
+    if(repairClock>=1000){
+      const state=store.getState(),next=repair(state.inventory,repairClock)
+      if(next!==state.inventory)state.setInventory(next)
+      repairClock=0
+    }
     advancePlayer(ticker)
+    powers.committed=combat.combo
+    powers.moving=moving||rollFrame>=0||airborne
+    uiClock+=ticker.deltaMS
+    if(uiClock>=100){
+      uiClock=0
+      const id=powers.power,key='R'+id
+      window.dispatchEvent(new CustomEvent('resonance',{detail:{id,seconds:Math.ceil(Math.max(0,(powers.cooldown[key]??0)-powers.time)/1000),active:powers.mode===id,armor:powers.defend(arena.stats).physicalDefense,res:powers.defend(arena.stats).res,move:powers.move,attack:arena.attackSpeed,mpRate:powers.mpRate,hpRate:powers.hpRate}}))
+    }
     const kit = equipment()
     portrait(kit)
     const now = performance.now()
@@ -731,6 +933,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     focus.tick(ticker.deltaMS,arena.vitals.dummyHealth>0)
     const beforeGuard=stamina.value
     arena.step(ticker.deltaMS,player,app.screen.width/(2*scale),-groundY/scale)
+    resonance.draw(app.screen.width,groundY,scale)
     if(!arena.vitals.dummyHealth)focus.clear()
     if(arena.vitals.health)stamina.tick(ticker.deltaMS,moving,staminaAction||stamina.value<beforeGuard)
     if (alive && !arena.vitals.health) {
@@ -756,6 +959,16 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       deathTime += ticker.deltaMS
     }
     publish()
+    if(!arena.vitals.health)quote.clear()
+    const message=quote.sample()
+    label.visible=!!message
+    if(message){
+      label.text=message.text
+      label.style.fill=message.color
+      label.alpha=message.alpha
+      label.scale.set(scale)
+      label.position.set(Math.round(actor.x),Math.max(14*scale,actor.y-(100+message.rise)*scale))
+    }
     scene.render(arena,player,app.screen.width,groundY,scale,ticker.deltaMS,store.getState().debug)
   })
   app.start()

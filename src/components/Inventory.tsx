@@ -1,8 +1,10 @@
+import {itemArt} from '../pixi/armor'
+import {active} from '../pixi/legend'
 import {qualityOf} from '../pixi/equipmentData'
 import {ItemStats} from './ItemStats'
 import { describe } from '../pixi/itemDetails'
 import { useEffect, useState, useRef } from 'react'
-import { equipment, bagSize, bonuses, definition, fits, fullMessage, instance, reservedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
+import { baseKey,equipment, bagSize, bonuses, definition, fits, fullMessage, instance, reservedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
 import { derive } from '../pixi/rules'
 import { useStoreData } from '../stores/storeData'
 import './Inventory.css'
@@ -18,7 +20,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   const save=useStoreData(s=>s.setInventory)
   const player=useStoreData(s=>s.training.player)
   const gameplay=useStoreData(s=>s.gameplay)
-  const details=(i:number)=>describe(instance(inv,i)?.definition??'',player,gameplay,equipment(inv),instance(inv,i))
+  const details=(i:number)=>describe(baseKey(instance(inv,i)?.definition??''),player,gameplay,equipment(inv),instance(inv,i))
   const load=weights(inv,derive(player,undefined,bonuses(inv)))
   const gesture=useRef<{pointer:number,x:number,y:number,moved:boolean}|null>(null)
   const ghost=useRef<HTMLImageElement>(null)
@@ -85,11 +87,11 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     const item=instance(inv,i), def=definition(inv,i)
     const q=item&&qualityOf(item)
     const reserved=i===offSlot && reservedOff(inv)
-    const hint=reserved?'Reserved by two-handed weapon':def?def.name+' / '+def.weight+' wt':'Empty'
+    const hint=reserved?'Reserved by two-handed weapon':def?def.name+' / '+(def.weight*(active(item)==='CT05'?.75:1))+' wt':'Empty'
     const name=i<bagSize?'Inventory '+(i+1):slots[i-bagSize]
     const invalid=drag!==null && ((locked && (drag>=bagSize||i>=bagSize)) || typeof transfer(inv,drag,i)==='string')
     const tile=drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
-    const icon=reserved?'lock':item?'item-'+item.definition:i>=bagSize?'placeholder-'+(i-bagSize+1):null
+    const icon=reserved?'lock':item?'item-'+itemArt(item):i>=bagSize?'placeholder-'+(i-bagSize+1):null
     return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={details(i)||hint}
       style={{...xy(x,y),width:(i<bagSize?42:34)/5.04+'%',boxShadow:q?.color?'inset 0 0 0 2px '+q.color:undefined,backgroundImage:(q?.tint?'linear-gradient('+q.tint+','+q.tint+'),':'')+'url('+image(tile)+')'}}
       data-slot={i} draggable={false}
@@ -107,7 +109,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
         setMenu(null)
         setNotice('')
         if(ghost.current && item){
-          ghost.current.src=image('item-'+item.definition)
+          ghost.current.src=image('item-'+itemArt(item))
           ghost.current.style.left=e.clientX+'px'
           ghost.current.style.top=e.clientY+'px'
         }
@@ -150,10 +152,10 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
       </div>
       <div className="bag-info" role="status">
         <strong style={{color:notice?undefined:color}}>{notice || (info?info.name:'Select an item')}</strong>
-        <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+info.weight+' WT':'Drag to move · Right-click for options'}</div>
+        <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+(info.weight*(active(selectedItem)==='CT05'?.75:1))+' WT':'Drag to move · Right-click for options'}</div>
       </div>
       {menu!==null && info && <div className={mode==="details"?"item-menu inspect":"item-menu"} style={mode==="details"?undefined:xy(Math.min(341,point[0]+32),Math.min(165,point[1]))}>
-        {mode==='details'?<ItemStats index={menu} compare={compare} icon={image('item-'+selectedItem!.definition)}/>:<strong style={{color}}>{info.name}</strong>}
+        {mode==='details'?<ItemStats index={menu} compare={compare} icon={image('item-'+itemArt(selectedItem!))}/>:<strong style={{color}}>{info.name}</strong>}
         {(mode==='actions'||mode==='details') && (menu<bagSize?
           <button onClick={()=>info.slot==='Ring'?setMode('ring'):move(menu,entries.find(i=>i>=bagSize && fits(info,i))!)}>Equip</button>:
           <><button onClick={()=>move(menu,inv.positions.slice(0,bagSize).indexOf(null))}>Unequip</button>

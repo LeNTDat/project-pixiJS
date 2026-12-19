@@ -1,3 +1,5 @@
+import {active,aggregate,register,progress,type EventKind} from './legend.ts'
+import {sets} from './content.ts'
 import {broken,category,createInstance,eligible,migrate,scaleBase,type ItemInstance,type Options,type Category,type ItemType,type Modifiers} from './equipmentData.ts'
 export type {ItemInstance} from './equipmentData.ts'
 import {elements} from './elements.ts'
@@ -13,7 +15,7 @@ type Slot = typeof slots[number]
 export const mainSlot = bagSize + slots.indexOf('Main hand')
 export const offSlot = bagSize + slots.indexOf('Off-hand')
 export type ItemDefinition = {
-  category?:Category,type?:ItemType,armor?:number,requiredLevel?:number,allowedProperties?:string[],quiverFor?:Weapon,
+  baseKey?:string,setId?:number,art?:string,fixed?:ItemInstance['properties'],category?:Category,type?:ItemType,armor?:number,requiredLevel?:number,allowedProperties?:string[],quiverFor?:Weapon,
   rarityColor?:string, name:string, slot:Slot | 'Ring', weight:number, twoHanded?:boolean,
   resistances?:Partial<Record<ElementId,number>>,
   group?:string, criticalChance?:number, criticalDamage?:number
@@ -27,12 +29,14 @@ for (const [id,g] of Object.entries(guards)) catalog[id]={...g,group:'Off-hand',
 
 for(const [key,name,quiverFor,weight] of [['arrow_quiver','Arrow Quiver','bow',1],['bolt_quiver','Bolt Quiver','crossbow',1.5]] as const)
   catalog[key]={name,weight,quiverFor,slot:'Off-hand',category:'quiver',type:'quiver',group:'Quiver'}
+register(catalog)
+export function baseKey(k:string){return catalog[k]?.baseKey??k}
 export function compatibleOff(main:string|undefined,off:ItemDefinition){
-  return off.quiverFor?off.quiverFor===main:!main||!catalog[main]?.twoHanded
+  return off.quiverFor?!!main&&off.quiverFor===baseKey(main):!main||!catalog[main]?.twoHanded
 }
 export function reservedOff(inv:Inventory){
   const key=instance(inv,mainSlot)?.definition
-  return lockedOff(inv)&&!Object.values(catalog).some(d=>d.quiverFor===key)
+  return lockedOff(inv)&&!Object.values(catalog).some(d=>key&&d.quiverFor===baseKey(key))
 }
 export function addItem(inv:Inventory,definition:string,options:Options={}):Inventory|string {
   if(!Object.hasOwn(catalog,definition))return 'Unknown item'
@@ -47,7 +51,7 @@ export function addItem(inv:Inventory,definition:string,options:Options={}):Inve
   }catch(err){return (err as Error).message}
 }
 export type Inventory = {
-  level:number,
+  discovered?:number[],level:number,
   items:ItemInstance[], positions:(string|null)[], motion:Equipment['motion'], heavy:Equipment['heavy']
 }
 export function instance(inv:Inventory,index:number) {
@@ -85,7 +89,7 @@ export function transfer(inv:Inventory,from:number,to:number):Inventory|string {
     positions[free]=positions[offSlot]
     positions[offSlot]=null
   }
-  return next
+  return discover(next)
 }
 function variants(data:Partial<Inventory>) {
   return {motion:data.motion==='smash'||data.motion==='swing'?data.motion:'slash',
@@ -107,7 +111,7 @@ export function restore(data:unknown):Inventory {
   if (!Array.isArray(saved.items) || !Array.isArray(saved.positions)) return starter(data)
   const items:ItemInstance[]=[]
   const positions=Array(bagSize+slots.length).fill(null)
-  const inv={level:characterLevel(saved.level),items,positions,...variants(saved)}
+  const inv={...(Array.isArray(saved.discovered)?{discovered:saved.discovered}:{}),level:characterLevel(saved.level),items,positions,...variants(saved)}
   const unused=new Set<string>()
   for (const item of saved.items) {
     if (!item || typeof item.id!=='string' || !item.id || unused.has(item.id) ||
@@ -137,21 +141,36 @@ export function equipment(inv:Inventory):Equipment {
   const previous=cache.get(inv)
   if(previous)return previous
   const held=instance(inv,mainSlot),secondary=instance(inv,offSlot)
-  const main=usable(inv,held)?held?.definition as Weapon:undefined
-  const off=usable(inv,secondary)&&secondary&&Object.hasOwn(guards,secondary.definition)?secondary.definition as Equipment['off']:undefined
+  const main=usable(inv,held)?baseKey(held!.definition) as Weapon:undefined
+  const off=usable(inv,secondary)&&secondary&&Object.hasOwn(guards,baseKey(secondary.definition))?baseKey(secondary.definition) as Equipment['off']:undefined
   const kit:Equipment={enabled:!held||!!main,main:main??'fist',off:off??'none',...variants(inv)}
+  if(held&&main&&main!=='melee_2h'&&!catalog[held.definition].setId)kit.standard={main:held.material}
+  if(secondary&&usable(inv,secondary)&&!catalog[secondary.definition].setId){
+    const d=catalog[secondary.definition]
+    if(off||d.quiverFor===main&&main)(kit.standard??={})[off?'off':'quiver']=secondary.material
+  }
+  if(main==='melee_2h'&&held)kit.sword=catalog[held.definition].setId===15?'Dragon':held.material
+  for(let n=bagSize;n<inv.positions.length;n++){
+    const it=instance(inv,n)
+    if(!it||!usable(inv,it))continue
+    const d=catalog[it.definition]
+    if(!d.setId&&!d.armor)continue
+    if(!d.setId&&d.armor)(kit.armor??={})[d.slot]=it.material
+    ;(kit.layers??={})[d.quiverFor?'Quiver':d.slot]=it.definition
+  }
   cache.set(inv,kit)
   return kit
 }
 export function bonuses(inv:Inventory) {
-  const mods:Modifiers={}
+  const mods:Modifiers={},worn:ItemInstance[]=[]
   const resistances:Partial<Record<ElementId,number>>={}
   let criticalChance=0, criticalDamage=0
   for(let i=bagSize;i<inv.positions.length;i++){
     const gear=instance(inv,i),item=definition(inv,i)
     if(!item||!gear||!usable(inv,gear))continue
-    if(item.quiverFor&&(!usable(inv,instance(inv,mainSlot))||instance(inv,mainSlot)?.definition!==item.quiverFor))continue
-    for(const p of gear.properties??[])if(eligible(item,gear.rarity,p.id))mods[p.id]=(mods[p.id]??0)+p.value
+    if(item.quiverFor&&(!usable(inv,instance(inv,mainSlot))||baseKey(instance(inv,mainSlot)!.definition)!==item.quiverFor))continue
+    worn.push(gear)
+    for(const p of [...gear.properties??[],...(item.setId?gear.enchantments??[]:[])])if(item.setId||eligible(item,gear.rarity,p.id))mods[p.id]=(mods[p.id]??0)+p.value
     if(i===mainSlot)mods.baseScale=scaleBase(gear,1)
     if(i===offSlot)mods.guardScale=scaleBase(gear,1)
     if(item.armor)mods.armor=(mods.armor??0)+scaleBase(gear,item.armor)
@@ -161,21 +180,27 @@ export function bonuses(inv:Inventory) {
     criticalChance+=item?.criticalChance??0
     criticalDamage+=item?.criticalDamage??0
   }
+  if(mods.guardEfficiency)mods.guardScale=(mods.guardScale??1)*(1+mods.guardEfficiency/100)
+  const pieces=aggregate(worn,mods)
   const kit=equipment(inv)
   const guard=kit.off==='none'?undefined:guards[kit.off]
   if(kit.main==='fist') criticalChance+=profiles.fist.criticalChance
-  for(const key of elements)if(mods[key+'Res'])resistances[key]=(resistances[key]??0)+mods[key+'Res']
-  return {criticalChance:criticalChance+(mods.criticalChance??0),criticalDamage:criticalDamage+(mods.criticalDamage??0),guard,weapon:kit.main,resistances,mods}
+  for(const key of elements){
+    const n=(mods[key+'Res']??0)+(mods.S2>=10?20:0)+(mods.S5>=2?10:0)
+    if(n)resistances[key]=(resistances[key]??0)+n
+  }
+  return {criticalChance:criticalChance+(mods.criticalChance??0),criticalDamage:criticalDamage+(mods.criticalDamage??0),guard,weapon:kit.main,resistances,mods,pieces,worn}
 }
 export function weights(inv:Inventory,stats:Stats) {
   let bag=0,equipped=0
   inv.positions.forEach((id,i)=>{
     if(!id)return
-    const weight=definition(inv,i)!.weight
+    const weight=definition(inv,i)!.weight*(active(instance(inv,i))==='CT05'?.75:1)
     if(i<bagSize)bag+=weight
     else equipped+=weight
   })
-  const total=bag+equipped, capacity=stats.carryWeight, ratio=total/capacity
+  bag=+bag.toFixed(3);equipped=+equipped.toFixed(3)
+  const total=+(bag+equipped).toFixed(3), capacity=stats.carryWeight, ratio=total/capacity
   return {bag,equipped,total,capacity,ratio,category:ratio<=.5?'Light':ratio<=.8?'Normal':ratio<=1?'Heavy':'Overweight'}
 }
 
@@ -192,7 +217,7 @@ export type WearEvent='weapon'|'shield'|'armor'
 export function consume(inv:Inventory,index:number,amount=1):Inventory{
   const item=instance(inv,index)
   if(index<bagSize||!item||!usable(inv,item)||item.unbreakable||item.durability==null||!(amount>0))return inv
-  const durability=Math.max(0,Math.min(item.maxDurability!,item.durability-amount*item.wear))
+  const durability=Math.max(0,Math.min(item.maxDurability!,item.durability-amount*item.wear*(active(item)==='CT06'?.8:1)))
   const next={...inv,items:inv.items.map(v=>v===item?{...item,durability}:v)}
   // Wear alone must not invalidate a buffered attack with the same loadout.
   if(durability>0)cache.set(next,equipment(inv))
@@ -200,10 +225,29 @@ export function consume(inv:Inventory,index:number,amount=1):Inventory{
 }
 export function applyWear(inv:Inventory,event:WearEvent){
   if(event==='weapon')return consume(inv,mainSlot)
-  if(event==='shield')return ['shield','big_shield'].includes(instance(inv,offSlot)?.definition??'')?consume(inv,offSlot):inv
+  if(event==='shield')return ['shield','big_shield'].includes(baseKey(instance(inv,offSlot)?.definition??''))?consume(inv,offSlot):inv
   const index=inv.positions.findIndex((_,i)=>{
     const gear=instance(inv,i)
     return i>=bagSize&&gear&&!gear.unbreakable&&usable(inv,gear)&&category(catalog[gear.definition])==='armor'
   })
   return index<0?inv:consume(inv,index)
+}
+export function discover(inv:Inventory){
+ const found=new Set(inv.discovered)
+ const {pieces}=bonuses(inv)
+ for(const s of sets.slice(0,5))if(pieces[s.id]?.length===s.pieces.length)found.add(s.id)
+ return found.size===(inv.discovered?.length??0)?inv:{...inv,discovered:[...found]}
+}
+export function awaken(inv:Inventory,kind:EventKind,n=1){
+ return progress(inv,kind,n,new Set(bonuses(inv).worn.map(it=>it.id)))
+}
+export function repair(inv:Inventory,ms:number){
+ let changed=false
+ const items=inv.items.map(it=>{
+  if(!it.set||inv.positions.indexOf(it.id)<bagSize||it.durability==null||it.durability>=it.maxDurability!)return it
+  changed=true
+  const elapsed=(it.repairMs??0)+ms
+  return {...it,durability:Math.min(it.maxDurability!,it.durability+Math.floor(elapsed/30000)),repairMs:elapsed%30000}
+ })
+ return changed?{...inv,items}:inv
 }

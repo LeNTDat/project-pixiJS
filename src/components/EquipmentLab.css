@@ -1,0 +1,65 @@
+.lab-launch,.equipment-lab {
+ --gold:#ffce83;--mint:#8ae3c3;--line:#34425e;--panel:#182239;
+ color:#edf2ff;background:#10182b;border:1px solid #536686;
+ font:14px/1.45 system-ui,sans-serif;text-align:left;color-scheme:dark;
+}
+.lab-launch {position:absolute;bottom:12px;right:14px;z-index:5;padding:9px 14px;cursor:pointer;border-radius:6px}
+.lab-launch span,.lab-top span {color:var(--mint);font:600 11px monospace;margin-left:12px;text-transform:uppercase;letter-spacing:1px}
+.equipment-lab {margin:auto;padding:0;width:min(950px,96vw);height:min(750px,94dvh);max-width:none;max-height:none;border-radius:10px;box-shadow:0 18px 72px #02051599}
+.equipment-lab[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.equipment-lab::backdrop {background:#050816bf}
+.equipment-lab * {box-sizing:border-box}
+.equipment-lab :is(button,select,input) {min-width:0;font:inherit;border:1px solid #40506e;border-radius:5px;background:#1d2a44;color:inherit;padding:8px 10px}
+.equipment-lab :is(input,select) {width:100%;background:#10192f}
+.equipment-lab :is(button,select) {cursor:pointer}
+.equipment-lab button:hover,.lab-launch:hover {background:#2c405e}
+.equipment-lab :focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+.equipment-lab .primary {background:var(--gold);border-color:var(--gold);color:#21263a;font-weight:700}
+.equipment-lab .primary:hover {background:#ffe1a4}
+.lab-top,.equipment-lab footer,.lab-count {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lab-top,.equipment-lab footer {padding:12px 20px;background:var(--panel)}
+.lab-top strong {font-size:20px}
+.lab-top button {font-size:20px;padding:0 8px;margin-left:16px}
+.equipment-lab nav {display:flex;overflow:auto;border-bottom:1px solid var(--line)}
+.equipment-lab nav button {flex:auto;white-space:nowrap;background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;padding:13px;color:#adbbd6;font-weight:600}
+.equipment-lab nav button[aria-pressed=true] {border-color:var(--gold);color:var(--gold);background:#20283c}
+.lab-body {min-height:0;display:grid;grid-template-columns:1fr 1.05fr;overflow:hidden}
+.lab-body>section {padding:16px;min-width:0;min-height:0}
+.lab-body>section+section {border-left:1px solid var(--line);background:#151e33}
+.lab-browser,.lab-inspection {display:flex;flex-direction:column;gap:10px}
+.lab-scroll {overflow:auto;scrollbar-color:#445574 transparent;scrollbar-width:thin;padding-right:5px}
+.lab-line,.lab-actions {display:flex;align-items:end;gap:8px}
+.lab-line>* {flex:1;min-width:0}
+.lab-line button {white-space:nowrap}
+.lab-actions {padding-top:10px;border-top:1px solid var(--line);margin-top:auto;flex-wrap:wrap}
+.lab-actions select {width:auto}
+.lab-actions button {flex:auto}
+.lab-count,.equipment-lab small {color:#adbcd8;font-size:12px}
+.lab-count button {border:0;background:none;padding:2px 4px;color:var(--mint)}
+.equipment-lab h3 {font:700 12px/1.5 monospace;letter-spacing:.08em;color:var(--gold);margin:10px 0 6px;text-transform:uppercase}
+.equipment-lab .lab-row {display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:5px 10px;border-color:transparent;background:transparent}
+.lab-row img {width:34px;height:34px;image-rendering:pixelated}
+.lab-row small {margin-left:auto;white-space:nowrap}
+.equipment-lab .lab-row[aria-pressed=true] {border-color:#679fb9;background:#213958;color:#bdeaff}
+.lab-form>* {margin:0 0 13px}
+.lab-form label {display:grid;gap:5px;color:#c9d7ef}
+.lab-form .lab-row {margin:0}
+.lab-stage {background:linear-gradient(#11192a 94%,#2c3952 94%);display:grid;place-items:center}
+.lab-portrait {image-rendering:pixelated;width:min(100%,29dvh);display:block}
+.equipment-lab .gear-info {font:14px/1.5 monospace;image-rendering:pixelated}
+.equipment-lab .gear-info header {padding:10px}
+.equipment-lab .gear-info h4 {margin:12px 0 5px}
+.equipment-lab .gear-info strong {color:var(--gold)}
+.equipment-lab footer {color:var(--mint);font-size:13px}
+.equipment-lab output[data-error=true] {color:#ffa699}
+.equipment-lab a {color:#b9caeb;white-space:nowrap}
+@media(max-width:760px){
+ .lab-body {display:block;overflow:auto}
+ .lab-body>section {min-height:fit-content}
+ .lab-browser .lab-scroll {max-height:30dvh}
+ .lab-top {font-size:12px;padding:9px}
+ .lab-top strong {font-size:15px}
+ .lab-top span {display:none}
+ .lab-line {flex-wrap:wrap}
+ .lab-line>* {flex-basis:90px}
+}

@@ -40,3 +40,12 @@
 .gear-icons .stat-line {align-items:center;cursor:help}
 .gear-icons span {display:block;flex:none;width:16px;height:16px}
 .item-menu.inspect button {padding:3px 8px}
+.set-info,.trait-info,.worn {text-align:left;line-height:1.4;text-transform:none}
+.set-info h4 {color:#d699ff}
+.set-info img {vertical-align:middle}
+.set-info [data-on=true],.worn strong {color:#93e9c4}
+.set-info [data-on=false] {color:#99a4bd}
+.pieces {display:grid;grid-template-columns:1fr 1fr;margin:6px 0}
+.power-info {color:#d3c0ff}
+.trait-info progress {width:100%;accent-color:#e9b667}
+.power-hud {position:absolute;left:14px;top:145px;z-index:2;display:flex;gap:8px;align-items:center;image-rendering:pixelated;font:bold 13px/1.35 monospace;color:#f8d784;background:#12152dea;border:1px solid #82649d;padding:5px;pointer-events:none}

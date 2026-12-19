@@ -1,0 +1,81 @@
+# Trait index
+
+- CT01 shared · **Adventurer** — +5% movement speed outside combat.
+- CT02 shared · **Recovery** — +15% HP regeneration after avoiding damage for 5 seconds.
+- CT03 shared · **Meditation** — +15% mana regeneration while stationary.
+- CT04 shared · **Enduring** — -15% running stamina consumption.
+- CT05 shared · **Lightweight** — -25% weight of this equipment instance.
+- CT06 shared · **Reinforced** — -20% durability consumption of this equipment instance.
+- CT07 shared · **Scavenger** — +30% item pickup range.
+- CT08 shared · **Resilience** — -10% negative status duration.
+- UT01 shared · **Last Stand** — Reduce incoming damage by 15% below 30% HP.
+- UT02 shared · **Bloodlust** — Restore 3% maximum HP on enemy kill.
+- UT03 shared · **Soul Drain** — Restore 5% maximum MP on enemy kill.
+- UT04 shared · **Adrenaline** — Restore 15 stamina after a successful dodge. Cooldown: 5 seconds.
+- UT05 shared · **Battle Rhythm** — Gain 2% attack speed per successful hit. Maximum 5 stacks. Expire after 3 seconds without hitting.
+- UT06 shared · **Elemental Guard** — Gain 15 percentage points of resistance against the received element for 5 seconds.
+- UT07 shared · **Purification** — 15% chance to cleanse a newly applied negative status. Cooldown: 20 seconds.
+- LT01 melee_1h · **Phantom Slash** — Final combo hit creates a phantom slash dealing 60% damage.
+- LT02 melee_1h · **Sword Master** — Gain 5% attack speed per hit, maximum 5 stacks, expire after 3 seconds.
+- LT03 hammer · **Armor Breaker** — Reduce target armor by 5% per hit for 5 seconds, maximum 5 stacks.
+- LT04 hammer · **Thunder Strike** — Every fourth successful hit calls down lightning.
+- LT05 mace · **Bone Crusher** — +40% damage against crowd-controlled targets.
+- LT06 mace · **Concussion** — Critical hits create a small shockwave and additional Trembling buildup.
+- LT07 axe · **Executioner** — +50% damage against targets below 25% HP.
+- LT08 axe · **Berserker** — +5% physical damage per 10% missing HP.
+- LT09 dagger · **Backstab** — +75% damage when attacking from behind.
+- LT10 dagger · **Venom Fang** — Apply Poison buildup and deal 25% additional dagger damage against poisoned targets.
+- LT11 fist · **Flow State** — Consecutive hits reduce stamina consumption up to 50%.
+- LT12 fist · **Iron Palm** — Final combo hit creates powerful knockback and terrain collision damage where supported.
+- LT13 cestus · **Hundred Strikes** — Every fifth hit generates 3 phantom punches, each dealing 30% damage.
+- LT14 cestus · **Counter Punch** — Successful dodge or perfect block doubles the next punch damage.
+- LT15 dual_dagger · **Shadow Dance** — Successful dodge creates a clone that repeats the next combo at 50% damage.
+- LT16 dual_dagger · **Twin Fang** — Alternate Poison and Slow buildup. Deal 35% additional damage against targets suffering both effects.
+- LT17 melee_2h · **Moon Cleaver** — Final combo slash launches a piercing sword wave.
+- LT18 melee_2h · **Unstoppable** — During committed swings, prevent Knockback and Overbalance and reduce incoming damage by 30%.
+- LT19 great_hammer · **Earthquake** — Final attack creates ground shockwaves with Overbalance buildup.
+- LT20 great_hammer · **Titan's Judgment** — Additional damage based on target maximum HP. Apply configurable boss damage caps.
+- LT21 great_axe · **Whirlwind** — Final combo performs a 360-degree attack.
+- LT22 great_axe · **Blood Harvest** — Restore 8% HP and 15% stamina on kill.
+- LT23 spear · **Impale** — Thrusts pierce multiple aligned enemies.
+- LT24 spear · **Dragon's Reach** — +60% damage when hitting with the spear tip.
+- LT25 polearm · **Sweeping Death** — Hitting two or more enemies creates a reverse sweep.
+- LT26 polearm · **Guardian's Zone** — Automatically counterattack enemies entering reach. Cooldown: 5 seconds per target.
+- LT27 bow · **Multishot** — Fire two additional arrows at 40% damage each.
+- LT28 bow · **Hawkeye** — Increase arrow damage with travel distance, maximum +100%.
+- LT29 crossbow · **Piercing Bolt** — Pierce up to 3 targets and ignore 30% armor.
+- LT30 crossbow · **Repeater** — Fire 3 shots before reloading.
+- LT31 shuriken · **Ricochet** — Bounce to 3 nearby targets. Reduce damage by 20% per bounce.
+- LT32 shuriken · **Returning Blade** — Return to the player and deal 60% damage during the return path.
+- LT33 wand · **Arcane Echo** — Every third cast repeats without additional mana cost.
+- LT34 wand · **Elemental Roulette** — Add one random existing element per attack.
+- LT35 staff_1h · **Mana Siphon** — Restore 3% maximum MP when hitting a debuffed target. Cooldown: 1 second.
+- LT36 staff_1h · **Spell Chain** — Spell projectiles chain to two additional targets at 60% damage.
+- LT37 staff · **Cataclysm** — Every fifth cast creates an elemental explosion.
+- LT38 staff · **Overcharge** — Hold attack to charge up to +150% damage and +100% mana cost.
+- LT39 orb · **Arcane Satellite** — Summon three orbiting magic spheres that attack nearby enemies.
+- LT40 orb · **Elemental Resonance** — 25% chance to create an explosion matching the damage element.
+- LT41 spellbook · **Mana Barrier** — Below 30% HP, use available mana to absorb up to 50% of incoming damage.
+- LT42 spellbook · **Forbidden Knowledge** — Every sixth spell is free and deals +50% damage.
+- LT43 shield · **Mirror Guard** — Perfect Block reflects incoming projectiles.
+- LT44 shield · **Shield Bash** — Perfect Block creates a frontal shockwave with knockback and Overbalance buildup.
+- LT45 big_shield · **Fortress** — After guarding for 2 seconds, reduce guard stamina cost by 50% and prevent Knockback.
+- LT46 big_shield · **Retribution** — Store 30% of blocked damage and release it when guarding ends. Apply a configurable cap.
+- LT47 arrow_quiver · **Rain of Arrows** — Every sixth successful arrow hit summons arrow rain.
+- LT48 arrow_quiver · **Spirit Arrow** — 25% chance to create a homing spirit arrow.
+- LT49 bolt_quiver · **Explosive Bolt** — Every fourth bolt explodes on impact.
+- LT50 bolt_quiver · **Hunter's Mark** — Consecutive hits against the same target gain 10% damage, maximum 4 stacks.
+- LT51 Head · **Clear Mind** — Immunity to Blind and Confuse.
+- LT52 Head · **Third Eye** — Reveal a weak point every 8 seconds. The next hit against that target deals +60% damage.
+- LT53 Chest · **Second Life** — Survive lethal damage at 1 HP. Gain 2 seconds of invulnerability. Cooldown: 180 seconds.
+- LT54 Chest · **Thorn Armor** — Reflect 20% of received melee damage.
+- LT55 Legs · **Unshakable** — Immunity to Overbalance and 50% less Knockback.
+- LT56 Legs · **Endurance** — Double stamina regeneration below 25% stamina.
+- LT57 Feet · **Ghost Step** — Roll through enemies and increase roll distance by 30%.
+- LT58 Feet · **Wind Walker** — After running for 3 seconds, gain 25% run speed and reduce running stamina consumption by 50%.
+- LT59 Hands · **Quick Hands** — Reduce reload, bow draw and spell preparation duration by 30%.
+- LT60 Hands · **Combo Master** — Completing a melee combo increases the next combo opening hit damage by 50%.
+- LT61 Ring · **Blood Pact** — Substitute missing mana with HP. This effect cannot kill the player.
+- LT62 Ring · **Ring of Momentum** — Gain 5% movement and attack speed on kill for 8 seconds, maximum 5 stacks.
+- LT63 Necklace · **Elemental Adaptation** — Gain 30 percentage points of matching elemental resistance for 5 seconds after taking elemental damage.
+- LT64 Necklace · **Soul Collector** — Collect souls on kill. At 10 souls restore 20% HP, MP and stamina.

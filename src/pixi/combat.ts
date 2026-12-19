@@ -1,3 +1,5 @@
+import knives from '../assets/knives/rig.json' with {type:'json'}
+import sword from '../assets/greatsword/rig.json' with {type:'json'}
 import motions from '../assets/characters/combat/arsenal.json' with { type:'json' }
 import { duration, family, profiles, type Weapon, type guards } from './arsenal.ts'
 export type { Weapon }
@@ -9,6 +11,10 @@ import ranged from '../assets/characters/combat/ranged.json' with { type: 'json'
 import magic from '../assets/characters/combat/magic.json' with { type: 'json' }
 
 export type Equipment = {
+  standard?:{main?:string,off?:string,quiver?:string}
+  sword?:string
+  armor?:Record<string,string>
+  layers?:Record<string,string>
   enabled: boolean
   main: Weapon
   off: 'none' | keyof typeof guards
@@ -26,7 +32,7 @@ export const carry = {
 
 // The reusable slash shares the original heavy frames and clip event names.
 export const heavy_slash = melee.heavy
-export const clips = { ...melee, ...comboClips, ...motions, ...ranged, ...magic }
+export const clips = { ...melee, ...knives.clips, ...sword.clips, ...comboClips, ...motions, ...ranged, ...magic }
 
 export type Guard = 'block_start' | 'block_hold' | 'block_end'
 export function createGuard() {
@@ -65,6 +71,10 @@ export function createGuard() {
 }
 type Clip = keyof typeof clips
 export type Pose = {
+  side?:string
+  second?:number[]
+  joints?:number[][]
+  angle?:number
   ms: number
   main: number[]
   off: number[]
@@ -82,7 +92,7 @@ export type CombatEvent = {
   weapon: Weapon
   clip: Clip
   frame: number
-  comboId?: number
+  final?:boolean,opening?:boolean,comboId?: number
   step?: ComboStep
   origin: number[]
 }
@@ -101,7 +111,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
   let settings: Gameplay = gameplayDefaults
   let ends: number[] = []
   // Scale cumulative boundaries so the final frame ends exactly on the target.
-  function start(clip: Exclude<Clip,keyof typeof comboClips | keyof typeof motions> | 'throw_star') {
+  function start(clip: Exclude<Clip,keyof typeof knives.clips | keyof typeof sword.clips | keyof typeof comboClips | keyof typeof motions> | 'throw_star') {
     const frames: Pose[] = clips[clip].frames
     const total = frames.reduce((sum, pose) => sum + pose.ms, 0)
     const key = clip === 'slash' || clip === 'smash' || clip === 'swing' ? 'oneHanded' : clip
@@ -142,7 +152,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     if (!active) return
     if (type === 'reload_complete') loaded = true
     if(type==='hit_end' && sequence && stepIndex+1<sequence.steps.length) linking=true
-    emit({ type, comboId:sequence ? comboId : undefined, step:sequence?.steps[stepIndex], weapon, clip: active, frame: frame + 1,
+    emit({ type, final:!!sequence&&stepIndex===sequence.steps.length-1,opening:stepIndex===0, comboId:sequence ? comboId : undefined, step:sequence?.steps[stepIndex], weapon, clip: active, frame: frame + 1,
       origin: pose.projectile ?? pose.spell ?? pose.impact ?? pose.main })
   }
   function enter(clip: Clip, index = 0) {
@@ -168,6 +178,8 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     reset() { sequence=undefined; linking=wandPending=false; active = null; elapsed = frame = 0; loaded = true },
     get clip() { return active },
     get frame() { return frame },
+    get elapsedMs(){return elapsed},
+    get boundaries(){return ends as readonly number[]},
     press({ main, motion }: Equipment, gameplay = gameplayDefaults) {
       if (active || (main === 'crossbow' && !loaded)) return
       // Keep the same immutable settings for draw/release and fire/reload.
@@ -190,7 +202,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
       elapsed = 0
       start('bow_release')
     },
-    advance(ms: number) {
+    advance(ms: number,skipReload=false) {
       if (!active || active === 'bow_aim') return
       elapsed += ms
       if (wandPending && elapsed >= duration(weapon,settings) / 2) {
@@ -215,7 +227,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
           break
         } else if (active === 'crossbow_fire') {
           elapsed -= ends[frame]
-          start('crossbow_reload')
+          if(skipReload){loaded=true;finish()}else start('crossbow_reload')
         } else finish()
       }
     },

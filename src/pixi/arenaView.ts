@@ -1,3 +1,4 @@
+import {standardCell} from './standard'
 import { Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js'
 import { body, targetBox, type Encounter, type Fighter, type Projectile } from './encounter'
 import { dodging, shots, type Box, type Owner } from './rules'
@@ -14,7 +15,7 @@ export async function loadShots() {
   })))
 }
 
-export function createArenaView(textures: Record<string, Texture>) {
+export function createArenaView(textures: Record<string, Texture>,gear:Record<string,Texture>={}) {
   const back = new Container()
   const front = new Container()
   const dummy = new Graphics()
@@ -92,15 +93,16 @@ export function createArenaView(textures: Record<string, Texture>) {
       const spec = shots[p.kind]
       let sprite = sprites.get(p)
       if (!sprite) {
-        sprite = new Sprite(textures[spec.image])
-        sprite.anchor.set(p.kind==='shuriken'?.5:spec.cost ? 1-(spec.radius+.5)/sprite.width : 1,.5)
+        sprite = new Sprite(p.kind==='shuriken'&&p.material&&gear['standard/shuriken']?standardCell(gear,'shuriken',p.material):textures[spec.image])
+        sprite.anchor.set(p.kind==='shuriken'?.5:p.gravity&&p.owner==='player'?1-.5/sprite.width:spec.cost ? 1-(spec.radius+.5)/sprite.width : 1,.5)
         sprite.rotation = Math.atan2(p.vy,p.vx)
         sprites.set(p,sprite)
         flying.addChild(sprite)
       }
       if(p.gravity)sprite.rotation=Math.atan2(p.vy,p.vx)
       if(p.kind==='shuriken') sprite.rotation+=ms*.025
-      sprite.position.set(Math.round(p.x), Math.round(p.y))
+      if(p.gravity&&p.owner==='player')sprite.position.set(p.x,p.y)
+      else sprite.position.set(Math.round(p.x), Math.round(p.y))
       if (flags.projectiles) debug.circle(p.x,p.y,spec.radius).stroke({color:0xffcd57,width:1})
     }
     for (const [owner,label] of labels) {

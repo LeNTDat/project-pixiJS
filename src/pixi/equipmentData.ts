@@ -1,3 +1,5 @@
+import {drawTrait,pool,type Trait} from './legend.ts'
+import {sets} from './content.ts'
 import {elements} from './elements.ts'
 import type {ItemDefinition} from './inventory.ts'
 
@@ -33,8 +35,8 @@ export function category(d:ItemDefinition):Category{
 }
 export type Roll={id:string,value:number,standout?:boolean}
 export type ItemInstance={
-  id:string,definition:string,rarity:Rarity,material:Material,grade:Grade,requiredLevel:number,
-  properties:Roll[],durability:number|null,maxDurability:number|null,wear:number,
+  trait?:Trait,repairMs?:number,id:string,definition:string,rarity:Rarity,material:Material,grade:Grade,requiredLevel:number,
+  enchantVersion?:number,enchantments?:Roll[],properties:Roll[],durability:number|null,maxDurability:number|null,wear:number,
   unbreakable:boolean,autoRepair?:boolean,creator?:string,rarityColor?:string,
   special?:{inscription?:string,effects?:string[],[key:string]:unknown},
   set?:{id:string,size:number,thresholds:number[],bonuses?:string[],fullEffect?:string}
@@ -66,7 +68,47 @@ const defs=[
   ...elements.map(k=>property(k,k+' damage',1,2,['weapon'],['magic','melee','ranged'])),
   ...elements.map(k=>property(k+'Res',k+' resistance',2,4,defensive,types,true,3))
 ]
-export const properties=Object.fromEntries(defs.map(d=>[d.id,d]))
+// Separate ranges keep the ordinary rarity tables unchanged.
+const extras=[
+ ['hpRegen','HP regeneration / s',1,2],['mpRegen','MP regeneration / s',1,2],
+ ['stamina','Maximum stamina',2,5],['stRegen','Stamina regeneration',2,5,true],
+ ['resistPush','Knockback resistance',2,5,true],['move','Movement speed',1,3,true],
+ ['guardEfficiency','Block efficiency',1,3,true],['guardSaving','Block stamina reduction',2,5,true],
+ ['manaSaving','Mana cost reduction',2,5,true],['draw','Draw speed',2,5,true],
+ ['reload','Reload speed',2,5,true],['cast','Cast speed',2,5,true]
+] as const
+export const properties=Object.fromEntries([...defs,...extras.map(([id,label,min,max,percent])=>property(id,label,min,max,[],[],!!percent))].map(d=>[d.id,d]))
+const attrs=['STR','DEX','CON','INT','AGI'],crit=['criticalChance','criticalDamage']
+const res=elements.map(k=>k+'Res')
+const pools:Record<string,string[]>={
+ Head:['INT','CON','mana','armor',...res],Chest:['armor','CON','health','hpRegen',...res],
+ Hands:['STR','DEX','speed','armor'],Legs:['AGI','CON','stamina','armor','resistPush'],
+ Feet:['AGI','move','stRegen','armor'],Seal:[...attrs,...elements,...res],
+ accessory:[...attrs,...crit,'physical','magic','speed','armor','health','mana','stamina','hpRegen','mpRegen','stRegen',...res],
+ guard:['armor','guardEfficiency','guardSaving','resistPush'],
+ focus:['magic','INT','mana','mpRegen',...elements],quiver:['accuracy','ranged','velocity'],
+ melee:['physical','melee','speed',...crit,'knockback','buildup',...elements],
+ ranged:['ranged','accuracy','velocity',...crit,'buildup'],
+ magic:['magic',...elements,'cast','manaSaving',...crit,'buildup']
+}
+export function enchantPool(d:ItemDefinition){
+ const k=d.baseKey
+ if(k==='orb'||k==='spellbook')return pools.focus
+ if(d.type==='ranged')return [...pools.ranged,...(k==='bow'?['draw']:k==='crossbow'?['reload']:[])]
+ return pools[d.slot]??pools[d.type??category(d)]
+}
+export function enchant(d:ItemDefinition,rng=Math.random){
+ const pool=enchantPool(d)
+ return Array.from({length:2},()=>{
+  const id=pool[Math.floor(rng()*pool.length)],{min,max}=properties[id]
+  return {id,value:min+Math.floor(rng()*(max-min+1))}
+ })
+}
+export function totals(item:ItemInstance){
+ const result:Modifiers={}
+ for(const {id,value} of [...item.properties,...item.enchantments??[]])result[id]=(result[id]??0)+value
+ return result
+}
 export function eligible(d:ItemDefinition,r:Rarity,id:string){
   const p=properties[id]
   return !!p?.categories?.includes(category(d))&&p.types.includes(d.type??category(d) as ItemType)&&p.rarities.includes(r)&&(!d.allowedProperties||d.allowedProperties.includes(id))
@@ -85,7 +127,14 @@ export function rollProperties(d:ItemDefinition,r:Rarity,rng:()=>number){
     return {id:p.id,value:lo+Math.floor(rng()*(hi-lo+1)),standout:i===star}
   })
 }
-export function createInstance(id:string,key:string,d:ItemDefinition,o:Options={},rng=Math.random):ItemInstance{
+export function createInstance(id:string,key:string,d:ItemDefinition,o:Options={},rng=Math.random,savedRolls?:Roll[]):ItemInstance{
+  if(d.setId){
+    const set=sets[d.setId-1],material=d.setId<=2?'Orichalcum':d.setId<=5?'Mithril':'Platinum'
+    const maxDurability=materials[material].durability*2
+    return {id,definition:key,material,grade:materials[material].grades[0],rarity:'SET',requiredLevel:d.requiredLevel!,
+      enchantVersion:1,enchantments:savedRolls??enchant(d,rng),properties:structuredClone(d.fixed!),maxDurability,durability:maxDurability,wear:1,autoRepair:true,unbreakable:false,
+      creator:rarities.SET.creator,set:{id:String(set.id),size:set.pieces.length,thresholds:Object.keys(set.thresholds).map(Number)}}
+  }
   const material=o.material??'Iron',grade=o.grade??materials[material]?.grades.at(-1),rarity=o.rarity??'COMMON'
   if(!grade||!validGrade(material,grade))throw Error('Invalid material and grade')
   const quality=rarities[rarity]
@@ -93,12 +142,16 @@ export function createInstance(id:string,key:string,d:ItemDefinition,o:Options={
   const m=materials[material],requiredLevel=o.requiredLevel??d.requiredLevel??m.min
   if(!Number.isInteger(requiredLevel)||requiredLevel<m.min||requiredLevel>m.max)throw Error('Invalid required level')
   const maxDurability=m.durability*quality.life
-  return {id,definition:key,material,grade,rarity,requiredLevel,properties:rollProperties(d,rarity,rng),
+  const properties=rollProperties(d,rarity,rng),trait=rarity==='LEGENDARY'?drawTrait(key,rng):undefined
+  return {id,definition:key,material,grade,rarity,requiredLevel,properties,...(trait?{trait}:{}),
     durability:maxDurability,maxDurability,wear:quality.wear,unbreakable:false,...(quality.creator?{creator:quality.creator}:{})}
 }
-// Restore stored rolls verbatim. Legacy items use a neutral grade and never invoke RNG.
+// Legacy sets upgrade once on read. The store persists the upgraded instance immediately.
 export function migrate(item:ItemInstance,d:ItemDefinition):ItemInstance{
-  const fallback=createInstance(item.id,item.definition,{...d,requiredLevel:1})
+  const saved=d.setId&&item.enchantVersion===1&&Array.isArray(item.enchantments)&&item.enchantments.length===2&&
+    item.enchantments.every(p=>p&&enchantPool(d).includes(p.id)&&Number.isFinite(p.value))?structuredClone(item.enchantments):undefined
+  const fallback=createInstance(item.id,item.definition,d.setId?d:{...d,requiredLevel:1},{},Math.random,saved)
+  if(d.setId)return {...fallback,durability:Math.max(0,Math.min(fallback.maxDurability!,item.durability??fallback.maxDurability!)),repairMs:item.repairMs??0}
   const out={...fallback,...structuredClone(item)}
   if(!validGrade(out.material,out.grade)){out.material='Iron';out.grade='C'}
   if(!Object.hasOwn(rarities,out.rarity))out.rarity='COMMON'
@@ -109,6 +162,14 @@ export function migrate(item:ItemInstance,d:ItemDefinition):ItemInstance{
     if(!p||!eligible(d,out.rarity,p.id)||seen.has(p.id)||!Number.isFinite(p.value))return false
     seen.add(p.id);return true
   }).slice(0,q.max).map(p=>({...p})):[]
+  delete out.enchantments;delete out.enchantVersion
+  delete out.set
+  if(out.rarity!=='LEGENDARY'||!out.trait||!pool(item.definition).includes(out.trait.id))delete out.trait
+  else if(!out.trait.id.startsWith('LT'))out.trait.state='ACTIVE'
+  if(out.trait){
+    if(!['SEALED','ACTIVE','AWAKENED'].includes(out.trait.state))delete out.trait
+    else if(!Number.isFinite(out.trait.progress)||out.trait.progress<0)out.trait.progress=0
+  }
   out.wear=q.wear
   out.unbreakable=out.rarity==='RUNES'||!!item.unbreakable
   const maximum=typeof item.maxDurability==='number'&&item.maxDurability>0?item.maxDurability:m.durability*q.life

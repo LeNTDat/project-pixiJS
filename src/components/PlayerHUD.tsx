@@ -60,7 +60,7 @@ function Indicators(){
 export function PlayerHUD(){
   const player=store(s=>s.training.player)
   const inv=store(s=>s.inventory)
-  const max=store(s=>s.gameplay.stMax)
+  const max=store(s=>s.gameplay.stMax)+(bonuses(inv).mods.stamina??0)
   const {maxHealth,maxMana}=derive(player,undefined,bonuses(inv))
   const defeated=store(s=>!s.vitals.health)
   const down=store(s=>!s.vitals.dummyHealth)

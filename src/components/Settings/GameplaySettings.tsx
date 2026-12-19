@@ -1,5 +1,4 @@
-import {materials,type Material,type Grade,type Rarity} from '../../pixi/equipmentData'
-import { addItem,catalog } from '../../pixi/inventory'
+import {lab} from '../../stores/storeData'
 import type { Equipment } from '../../pixi/combat'
 import CombatSettings from './CombatSettings'
 import { useState } from 'react'
@@ -19,7 +18,7 @@ const stamina={
   stHeavy:'Heavy',stPole:'Spear, polearm',stBow:'Bow',stCrossbow:'Crossbow',stThrow:'Throwing',stGuard:'Guard cost per damage prevented'
 }
 const combat = {
-  oneHanded: 'One-handed', heavy: 'Heavy', wand_cast: 'Wand / 1H staff', staff_cast: 'Staff cast',
+  oneHanded: 'One-handed', heavy: 'Heavy', greatSword:'Great Sword combo', wand_cast: 'Wand / 1H staff', staff_cast: 'Staff cast',
   bow_draw: 'Bow draw', bow_release: 'Bow release', crossbow_fire: 'Crossbow fire',
   crossbow_reload: 'Crossbow reload',
   timedBlockMs: 'Timed block window', timedCooldownMs: 'Timed block cooldown',
@@ -49,46 +48,6 @@ function NumericSetting({ id, label }: { id: keyof Gameplay, label: string }) {
   </label>
 }
 
-function ItemLibrary(){
-  const [rarity,setRarity]=useState<Rarity>('COMMON')
-  const [material,setMaterial]=useState<Material>('Iron')
-  const [grade,setGrade]=useState<Grade>('C')
-  const [message,setMessage]=useState('')
-  function add(id:string){
-    const {inventory,setInventory}=useStoreData.getState()
-    const result=addItem(inventory,id,{rarity,material,grade})
-    if(typeof result==='string')return setMessage(result)
-    setInventory(result)
-    setMessage(catalog[id].name+' added to backpack')
-  }
-  const entries=Object.entries(catalog)
-  return <details className="item-library">
-    <summary>Developer Item Library</summary>
-    <div>
-        <select aria-label="Item rarity" value={rarity} onChange={e=>setRarity(e.target.value as Rarity)}>
-          {['COMMON','UNCOMMON','RARE','LEGENDARY'].map(r=><option key={r}>{r}</option>)}
-        </select>
-        <select aria-label="Item material" value={material} onChange={e=>{
-          const m=e.target.value as Material
-          setMaterial(m);setGrade(materials[m].grades.at(-1)!)
-        }}>
-          {Object.keys(materials).map(m=><option key={m}>{m}</option>)}
-        </select>
-        <select aria-label="Item grade" value={grade} onChange={e=>setGrade(e.target.value as Grade)}>
-          {materials[material].grades.map(g=><option key={g}>{g}</option>)}
-        </select>
-        Lv. {materials[material].min}
-      </div>
-      <small>Click to add to the backpack. Equip with I.</small>
-    {[...new Set(entries.map(([,item])=>item.group))].map(group=>
-      <div key={group}><strong>{group}</strong>
-        {entries.filter(([,item])=>item.group===group).map(([id,item])=>
-          <button type="button" key={id} onClick={()=>add(id)}>{item.name}</button>)}
-      </div>)}
-    <output>{message}</output>
-  </details>
-}
-
 export default function GameplaySettings({ kit }: { kit: Equipment }) {
   const update = useStoreData(s => s.setGameplay)
   function fields(labels: typeof stamina | typeof movement | typeof combat | typeof multipliers) {
@@ -98,7 +57,13 @@ export default function GameplaySettings({ kit }: { kit: Equipment }) {
   }
   return <details className="gameplay-settings">
     <summary>Gameplay Settings</summary>
-    <ItemLibrary />
+    {import.meta.env.DEV&&(lab?
+      <button type="button" onClick={e=>{
+        const menu=e.currentTarget.closest('details.display-settings')
+        if(menu instanceof HTMLDetailsElement)menu.open=false
+        window.dispatchEvent(new Event('open-equipment-library'))
+      }}>Developer Item Library</button>:
+      <a href="/dashboard?equipment-lab#library" style={{color:'#92e1ce'}}>Developer Item Library</a>)}
     <CombatSettings kit={kit} />
     <details><summary>Stamina</summary><div className="equipment">{fields(stamina)}</div></details>
     <div className="equipment">

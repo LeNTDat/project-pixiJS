@@ -19,9 +19,9 @@ export function drop({inventory,ground}:World,index:number,id:string,x:number){
   }
   return {inventory:{...inventory,positions,items:inventory.items.filter(v=>v!==item)},ground:[...ground,{item,x,age:0,origin:'player_drop' as const}]}
 }
-export function pickup({inventory,ground}:World,x:number,y:number){
+export function pickup({inventory,ground}:World,x:number,y:number,range=50){
   const slot=inventory.positions.slice(0,bagSize).indexOf(null)
-  const found=ground.filter(g=>(g.origin!=='player_drop'||g.age<lifetimeMs)&&Math.hypot(g.x-x,y)<=50)
+  const found=ground.filter(g=>(g.origin!=='player_drop'||g.age<lifetimeMs)&&Math.hypot(g.x-x,y)<=range)
     .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]
   if(!found||slot<0||inventory.items.some(v=>v.id===found.item.id))return
   const positions=inventory.positions.slice()
