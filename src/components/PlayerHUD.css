@@ -1,0 +1,55 @@
+.resources {
+  position:absolute; top:14px; left:14px; z-index:1;
+  pointer-events:none; user-select:none; text-align:left;
+  font:bold 13px/16px monospace; font-variant-numeric:tabular-nums;
+  color:#fff0d2; image-rendering:pixelated;
+}
+.hud-frame {
+  position:relative; padding:8px 12px; background:#181d30;
+  border:2px solid #916037; box-shadow:0 0 0 2px #0c0d19,inset 0 0 0 1px #edb76e,inset 0 0 0 4px #292f46;
+}
+.hud-frame::before,.hud-frame::after {
+  content:''; position:absolute; top:-2px; bottom:-2px; width:8px;
+  background:linear-gradient(90deg,transparent 25%,#fff1b9 25% 75%,transparent 75%) center 2px/100% 4px no-repeat,
+    linear-gradient(90deg,transparent 25%,#fff1b9 25% 75%,transparent 75%) center bottom 2px/100% 4px no-repeat,
+    linear-gradient(#d99a4e 8px,transparent 8px calc(100% - 8px),#d99a4e calc(100% - 8px));
+}
+.hud-frame::before {left:-2px}
+.hud-frame::after {right:-2px}
+.gauge {
+  display:grid; grid-template-columns:18px 26px var(--track) 86px;
+  align-items:center; column-gap:6px; min-height:22px;
+}
+.gauge svg {width:16px;height:16px;shape-rendering:crispEdges}
+.gauge b {text-align:right;white-space:nowrap}
+.gauge.HP {color:#ff9990}
+.gauge.MP {color:#8ad8ff}
+.gauge.Stamina {color:#92ed9d}
+.gauge .track {position:relative;background:#090d1c;box-shadow:0 0 0 2px #080b16,0 0 0 3px #434b62}
+.gauge i {position:absolute;left:0;top:0;bottom:0;display:block}
+.gauge .damage-trail {background:#ffcd89}
+.gauge .fill {background:var(--base);box-shadow:inset 0 2px var(--hi),inset 0 -2px var(--low)}
+.HP .fill {--hi:#ff9080;--base:#e94350;--low:#99283e}
+.MP .fill {--hi:#93e2ff;--base:#4394e6;--low:#304da9}
+.Stamina .fill {--hi:#89ec86;--base:#45bc6a;--low:#1e774c}
+.hud-effects {display:flex;flex-wrap:wrap;gap:4px;max-width:320px;margin-top:6px}
+.hud-effects>* {background:#181d30;padding:3px 6px}
+.respawn {position:absolute;top:16%;left:50%;transform:translateX(-50%);z-index:1;cursor:pointer;background:#181d30;color:#ffde96;border:2px solid #cc9251;padding:8px;font:bold 14px monospace}
+@media (max-width:480px){.resources{zoom:.75;top:68px}}
+@media (max-width:660px){.character-scene:has(.display-settings[open]) .resources{visibility:hidden}}
+
+.enemy-hud{position:absolute;z-index:1;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;color:#ffdb91;text-align:left;font:bold 14px/18px monospace;user-select:none}
+.enemy-hud .hud-frame{width:280px;height:38px;box-sizing:content-box}
+.enemy-hud b{float:right;color:#ffaaa2}
+.enemy-track{position:relative;width:280px;height:10px;margin-top:7px;background:#120e1e;box-shadow:0 0 0 2px #080b16,0 0 0 3px #434b62}
+.enemy-track i{position:absolute;inset:0 auto 0 0;background:#ffc275}
+.enemy-track i+i{background:#db414b;box-shadow:inset 0 2px #ff887c,inset 0 -2px #922436}
+@media(max-width:1030px){.enemy-hud{top:164px}}
+
+.hud-effects {display:grid;grid-template-columns:repeat(7,40px);gap:4px;font:bold 10px/14px monospace}
+.hud-effects>div {position:relative;display:grid;justify-items:center;padding:2px 0;border:1px solid #9f5960;color:#ffd2c0}
+.hud-effects i {width:24px;height:24px;background-size:312px 24px;image-rendering:pixelated}
+.hud-effects .buff {border-color:#84db85;color:#99ffbb}
+.hud-effects .dim {filter:grayscale(1);opacity:.48}
+.hud-effects .tip:after {content:attr(data-tip);position:absolute;top:100%;left:0;background:#101623;color:#ffdfa6;white-space:nowrap;padding:5px;z-index:2}
+.enemy-hud .hud-effects {position:absolute}

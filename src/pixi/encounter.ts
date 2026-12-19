@@ -1,12 +1,19 @@
+import {launch,fly} from './trajectory.ts'
+import {ballistics} from './balance.ts'
+import {Stamina} from './stamina.ts'
+import {Effects,type Command} from './status.ts'
+import {profile,spells} from './elements.ts'
+import {effectiveAttributes} from './equipmentData.ts'
+import type {WearEvent} from './inventory.ts'
 import { profiles, weighted, type Weapon } from './arsenal.ts'
 import { shieldCovers, unit } from './aim.ts'
 import { knockback, gameplayDefaults } from './balance.ts'
-import { offense, attributes, clamp, derive, dodging, melee, resolve, shots, contactFraction, sweptBlade } from './rules.ts'
+import { withProfile, offense, attributes, clamp, derive, dodging, melee, resolve, shots, sweptBlade } from './rules.ts'
 import type { Attack, Blade, Box, GuardItem, Owner, Point, Shot, Stats } from './rules.ts'
 
 export const trainingDefaults = {
   player: { ...attributes }, dummy: { ...attributes },
-  hp: null as number | null, physical: null as number | null, magical: null as number | null,
+  hp: null as number | null, physical: null as number | null, profiles:{player:profile(),dummy:profile()},
   position: 110, interval: 2400, warning: 700, mode: 'passive' as 'passive' | Shot,
 }
 export type Training = typeof trainingDefaults
@@ -14,7 +21,7 @@ export function dummyStats(config: Training) {
   const stats = derive(config.dummy)
   return { ...stats, maxHealth: config.hp ?? stats.maxHealth,
     physicalDefense: config.physical ?? stats.physicalDefense,
-    magicalDefense: config.magical ?? stats.magicalDefense }
+    ...config.profiles.dummy }
 }
 export class GuardWindow {
   start = -Infinity
@@ -31,7 +38,7 @@ export class GuardWindow {
   active(time: number) { return time >= this.start && time < this.end }
 }
 export type Fighter = Point & { aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
-export type Projectile = Attack & Point & { kind: Shot, vx: number, vy: number, lifetime: number }
+export type Projectile = Attack & Point & { kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
 export type Feedback = { id: number, target: Owner, message: string }
 export const initialVitals = (config: Training) => ({
   health: derive(config.player).maxHealth, mana: derive(config.player).maxMana,
@@ -45,6 +52,15 @@ export function targetBox(x: number): Box {
 }
 
 export class Encounter {
+  stamina=new Stamina()
+  effects={player:new Effects(),dummy:new Effects()}
+  command({side,key,action}:Command){
+    const fx=this.effects[side]
+    if(action==='clear')fx.clear()
+    else if(side==='player'?this.vitals.health:this.vitals.dummyHealth)fx.build(key,100,action==='activate')
+  }
+  private hpDelay=0
+  private manaDelay=0
   config: Training
   stats: Stats
   target: Stats
@@ -64,7 +80,8 @@ export class Encounter {
   private displacement=0
   setBonuses(bonus:typeof this.bonus) {
     this.bonus=bonus
-    this.stats=derive(this.config.player,undefined,bonus)
+    this.stats=withProfile(derive(this.config.player,undefined,bonus),this.config.profiles.player,bonus.resistances,bonus.mods)
+    this.vitals.health=Math.min(this.stats.maxHealth,this.vitals.health)
     this.vitals.mana=Math.min(this.stats.maxMana,this.vitals.mana)
   }
   // Integrate the difference of a finite ease-out curve, including partial final ticks.
@@ -95,7 +112,7 @@ export class Encounter {
 
   constructor(config: Training, notify: (result: Feedback) => void, rng = Math.random) {
     this.config = config
-    this.stats = derive(config.player)
+    this.stats = {...derive(config.player),...config.profiles.player}
     this.target = dummyStats(config)
     this.vitals = initialVitals(config)
     this.notify = notify
@@ -109,7 +126,7 @@ export class Encounter {
       this.clock = this.warning = 0
     }
     this.config = config
-    this.stats = derive(config.player,undefined,this.bonus)
+    this.stats = withProfile(derive(config.player,undefined,this.bonus),config.profiles.player,this.bonus.resistances,this.bonus.mods)
     this.target = dummyStats(config)
     this.vitals.health = clamp(this.vitals.health, 0, this.stats.maxHealth)
     this.vitals.mana = clamp(this.vitals.mana, 0, this.stats.maxMana)
@@ -117,9 +134,13 @@ export class Encounter {
   }
 
   reset() {
+    this.stamina.reset()
+    this.effects.player.clear();this.effects.dummy.clear()
+    this.hpDelay=this.manaDelay=0
     this.displacement=0
     this.impulses.length=0
     this.vitals = initialVitals(this.config)
+    this.vitals.health=this.stats.maxHealth
     this.vitals.mana=this.stats.maxMana
     this.shots.length = 0
     this.clock = this.warning = 0
@@ -128,6 +149,7 @@ export class Encounter {
   }
 
   resetDummy() {
+    this.effects.dummy.clear()
     this.displacement=0
     this.impulses=this.impulses.filter(p=>p.target!=='dummy')
     this.vitals.dummyHealth = this.target.maxHealth
@@ -135,7 +157,13 @@ export class Encounter {
     this.shots.length = 0
   }
 
-  begin() {
+  onWear:(event:WearEvent)=>void=()=>{}
+  private comboId?:number
+  private connected=false
+  get attackSpeed(){return 1+(this.bonus.mods?.speed??0)/100}
+  begin(comboId?:number) {
+    if(comboId===undefined||comboId!==this.comboId)this.connected=false
+    this.comboId=comboId
     this.stop()
     this.fired = false
     this.attack = ++this.sequence
@@ -158,24 +186,33 @@ export class Encounter {
     if (!this.attack || this.fired || !this.vitals.health) return
     this.fired = true
     if (!this.canCast(kind)) return
+    if(shots[kind].cost)this.manaDelay=1500
     this.vitals.mana -= shots[kind].cost
     this.spawn(kind, origin, facing, 'player', this.attack, target)
+    this.onWear('weapon')
   }
 
   private spawn(kind: Shot, origin: Point, facing: number, owner: Owner, id: number, target?: Point) {
     const stats = owner === 'player' ? this.stats : this.target
-    const { speed, cost, base } = shots[kind]
+    const {cost,base}=shots[kind]
+    const m=owner==='player'?this.bonus.mods??{}:{}
+    const a=effectiveAttributes(this.config[owner],m)
+    const speed=shots[kind].speed*(1+(m.velocity??0)/100)
+    const attack=offense(stats,a,kind)
     const dir = unit(target ? target.x-origin.x : facing, target ? target.y-origin.y : 0, facing)
-    this.shots.push({ ...offense(stats,this.config[owner],kind), ...origin, kind, id, owner, hit: new Set(), lifetime: 5, vx: dir.x * speed, vy: dir.y * speed,
-      type: cost ? 'magical' : 'physical', accuracy: cost ? undefined : stats.rangedAccuracy,
-      raw: base + weighted(kind,this.config[owner]) + (cost && owner==='player' ? this.bonus.guard?.magic??0 : 0) })
+    const gravity=kind==='bow'||kind==='crossbow'?ballistics[kind].gravity:0
+    const velocity=gravity&&target?launch(target.x-origin.x,target.y-origin.y,speed,gravity,facing):{vx:dir.x*speed,vy:dir.y*speed}
+    this.shots.push({ ...attack,power:attack.power+(m.knockback??0),buildup:m.buildup, ...origin, kind, id, owner, hit: new Set(), lifetime: 5, ...velocity, gravity,
+      type: cost ? spells[kind] : 'physical', channels:stats.extra, accuracy: cost ? undefined : stats.rangedAccuracy,
+      raw: base*(m.baseScale??1)+weighted(kind,a)+(cost?m.magic??0:(m.physical??0)+(m.ranged??0)) + (cost && owner==='player' ? this.bonus.guard?.magic??0 : 0) })
   }
 
   openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1, weapon?:Weapon) {
     if (!this.attack || this.strike || !this.vitals.health) return
-    const attack=offense(this.stats,this.config.player,weapon??motion)
-    this.strike = { ...attack, power:attack.power*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',
-      raw: (weapon ? profiles[weapon].base+weighted(weapon,this.config.player) : melee[motion] + this.stats.meleeDamageBonus)*damageScale }
+    const m=this.bonus.mods??{},a=effectiveAttributes(this.config.player,m)
+    const attack=offense(this.stats,a,weapon??motion)
+    this.strike = { ...attack, buildup:m.buildup,power:(attack.power+(m.knockback??0))*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',channels:this.stats.extra,
+      raw: (weapon ? profiles[weapon].base*(m.baseScale??1)+weighted(weapon,a)+(m.physical??0)+(m.melee??0) : melee[motion] + this.stats.meleeDamageBonus)*damageScale }
   }
 
   closeWindow() {
@@ -206,10 +243,27 @@ export class Encounter {
     const time = (defense?.now ?? 0) - ago
     const timed = defense?.window.active(time)
     const item = defense ? (timed || time >= defense.holdAt ? defense.item : 'none') : player?.guard
-    const hit = resolve(attack, target, stats, !!player && dodging(player.rollMs, stats),
-      item ?? 'none', !!front, this.rng, timed)
+    const fx=this.effects[target]
+    const defenseStats=fx.active('wet')?{...stats,res:{...stats.res,electric:stats.res.electric-20}}:stats
+    const attempt=this.effects[attack.owner].active('blind')?{...attack,accuracy:(attack.accuracy??100)-40}:attack
+    const hit = resolve(attempt, target, defenseStats, !!player && dodging(player.rollMs, stats),
+      item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard,player?this.bonus.mods?.guardScale:1)
     if (!hit) return
+    if(hit.spent)this.stamina.spend(hit.spent)
+    if(hit.damage&&hit.channels){
+      const previous=fx.meters.filter(m=>m.left).map(m=>m.key)
+      fx.hit(hit.channels,attack.buildup)
+      for(const m of fx.meters)if(m.left&&!previous.includes(m.key))
+        this.notify({target,id:attack.id,message:m.key.toUpperCase()})
+    }
+    if(player&&hit.damage)this.hpDelay=5000
     this.vitals[key] = Math.max(0, this.vitals[key] - hit.damage)
+    if(attack===this.strike&&hit.damage&&!this.connected){
+      this.connected=true
+      this.onWear('weapon')
+    }
+    if(player&&hit.result==='GUARD'&&hit.spent)this.onWear('shield')
+    if(player&&hit.damage)this.onWear('armor')
     if(hit.push && this.vitals[key]){
       const x=player?.x??this.dummyX
       const sign=Math.sign(origin ? x-origin.x : 'vx' in attack ? Number(attack.vx) : 0)
@@ -218,34 +272,58 @@ export class Encounter {
     const message = (hit.critical?'CRIT ':'')+hit.result + (hit.damage ? ' −' + hit.damage : '') + (!this.vitals[key] ? ' · KO' : '')
     this.notify({ target, id: attack.id, message })
     if (!this.vitals[key]) {
+      fx.clear()
       this.warning = 0
       if (player) this.stop()
     }
   }
 
   step(ms: number, player: Fighter, halfWidth: number, top: number) {
+    const burn=this.effects.player.remaining('burn')
+    const trembling=this.effects.dummy.remaining('trembling')
+    const blocked=!this.effects.dummy.canAttack
+    for(const side of ['player','dummy'] as const){
+      const key=side==='player'?'health':'dummyHealth'
+      const fx=this.effects[side]
+      // Count the full delay from the last damaging instant, even across a long frame.
+      const dotTime=Math.min(ms,Math.max(fx.remaining('poison'),fx.fire?fx.remaining('ignite'):0))
+      const damage=fx.tick(ms)
+      if(damage){
+        this.vitals[key]=Math.max(0,this.vitals[key]-damage)
+        if(side==='player')this.hpDelay=5000+dotTime
+        if(!this.vitals[key]){
+          fx.clear()
+          if(side==='player')this.stop()
+          this.warning=0
+          this.notify({target:side,id:++this.sequence,message:'DOT · KO'})
+        }
+      }
+    }
+    if(this.vitals.health){
+      const v=this.vitals,s=this.stats
+      v.health=Math.min(s.maxHealth,v.health+s.hpRegenPerSecond*(Math.max(0,ms-this.hpDelay)-.5*Math.max(0,Math.min(ms,burn)-this.hpDelay))/1000)
+      v.mana=Math.min(s.maxMana,v.mana+s.manaRegenPerSecond*Math.max(0,ms-this.manaDelay)/1000)
+      this.hpDelay=Math.max(0,this.hpDelay-ms)
+      this.manaDelay=Math.max(0,this.manaDelay-ms)
+    }
     const cfg = this.config
     this.dummyX = clamp(cfg.position+this.displacement, 25 - halfWidth, halfWidth - 25)
     const box = body(player)
     const dt = ms / 1000
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const p = this.shots[i]
-      const next = { x: p.x + p.vx * Math.min(dt, p.lifetime), y: p.y + p.vy * Math.min(dt, p.lifetime) }
-      const incoming = p.owner === 'dummy'
-      const bounds = incoming ? box : targetBox(this.dummyX)
-      // Relative displacement includes movement of the player during this step.
-      const start = incoming && this.previous
-        ? { x: p.x + player.x - this.previous.x, y: p.y + player.y - this.previous.y } : p
-      const hit = contactFraction(start, next, bounds, shots[p.kind].radius)
+      const incoming=p.owner==='dummy'
+      const bounds=incoming?box:targetBox(this.dummyX)
+      const offset=incoming&&this.previous?{x:player.x-this.previous.x,y:player.y-this.previous.y}:undefined
+      const hit=fly(p,Math.min(dt,p.lifetime),bounds,shots[p.kind].radius,offset)
       if (hit !== false) this.contact(p, incoming ? 'player' : 'dummy', incoming ? player : undefined, ms - hit * Math.min(ms,p.lifetime*1000))
-      p.x = next.x
-      p.y = next.y
       p.lifetime -= dt
-      if (hit !== false || p.lifetime <= 0 || Math.abs(p.x) > halfWidth || p.y < top || p.y > 0) this.shots.splice(i, 1)
+      if (hit !== false || p.lifetime <= 0 || Math.abs(p.x) > halfWidth || (p.y < top && !p.gravity) || p.y > 0) this.shots.splice(i, 1)
     }
     this.previous = { x: player.x, y: player.y }
     if (!this.vitals.dummyHealth || !this.vitals.health || cfg.mode === 'passive') return
-    this.clock += ms
+    if(blocked){this.clock=this.warning=0;return}
+    this.clock += ms-.25*Math.min(trembling,ms)
     const warning = Math.min(cfg.warning, cfg.interval)
     if (this.clock >= cfg.interval - warning) {
       if (!this.warning) this.aim = player.x < this.dummyX ? -1 : 1

@@ -98,6 +98,7 @@ export function createArenaView(textures: Record<string, Texture>) {
         sprites.set(p,sprite)
         flying.addChild(sprite)
       }
+      if(p.gravity)sprite.rotation=Math.atan2(p.vy,p.vx)
       if(p.kind==='shuriken') sprite.rotation+=ms*.025
       sprite.position.set(Math.round(p.x), Math.round(p.y))
       if (flags.projectiles) debug.circle(p.x,p.y,spec.radius).stroke({color:0xffcd57,width:1})

@@ -1,3 +1,10 @@
+import {CombatFocus} from './target'
+import {cost} from './stamina'
+import {qualityOf} from './equipmentData'
+import {catalog,applyWear} from './inventory'
+import {Sprite,Text} from 'pixi.js'
+import {drop,pickup,tickGround,groundVisible} from './ground'
+const icons=import.meta.glob<string>('../assets/inventory/item-*.png',{eager:true,query:'?url',import:'default'})
 import { family,guards } from './arsenal'
 import { attachment } from './attachment'
 import { bagSize, bonuses } from './inventory'
@@ -60,8 +67,28 @@ async function loadFrames() {
   return Object.fromEntries(entries)
 }
 
+// Ignore transparent padding when sizing world sprites. Never mutate cached UI textures.
+function visibleBounds(tex:Texture){
+  const canvas=document.createElement('canvas')
+  canvas.width=tex.width;canvas.height=tex.height
+  const ctx=canvas.getContext('2d')!
+  ctx.drawImage(tex.source.resource as CanvasImageSource,0,0)
+  const pixels=ctx.getImageData(0,0,tex.width,tex.height).data
+  let left=tex.width,top=tex.height,right=0,bottom=0
+  for(let y=0;y<tex.height;y++)for(let x=0;x<tex.width;x++)if(pixels[(x+y*tex.width)*4+3]){
+    left=Math.min(left,x);right=Math.max(right,x+1)
+    top=Math.min(top,y);bottom=Math.max(bottom,y+1)
+  }
+  return new Rectangle(left,top,right-left,bottom-top)
+}
+export const groundStyle={fraction:.32,labelMargin:10}
 export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   equipment: () => Equipment, busy: (locked: boolean) => void) {
+  const items=Object.fromEntries(await Promise.all(Object.entries(icons).map(async ([path,url])=>{
+    const tex=await Assets.load<Texture>(url)
+    tex.source.scaleMode='nearest'
+    return [path.split('item-')[1].slice(0,-4),new Texture({source:tex.source,frame:visibleBounds(tex)})] as const
+  })))
   const [frames, gear, projectiles, sheet, aim] = await Promise.all([loadFrames(), loadEquipment(), loadShots(), loadTexture(smokeUrl,512,384), loadTexture(aimSheet,800,1300)])
   if (signal.aborted) return
   const app = new Application()
@@ -71,20 +98,42 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   if (signal.aborted) return destroy()
   signal.addEventListener('abort', destroy, { once: true })
 
+  const standing=visibleBounds(frames.idle[0].texture).height
   const actor = new AnimatedSprite({ textures: frames.idle, autoUpdate: false })
   actor.anchor.set(clips.origin[0] / clips.size, clips.origin[1] / clips.size)
   gear.aim = aim
   const view = createEquipmentView(gear)
   const scene = createArenaView(projectiles)
   const store = useStoreData
+  const focus=new CombatFocus()
   const arena = new Encounter(store.getState().training, feedback => {
+    if(feedback.target==='dummy'&&!feedback.message.startsWith('DOT'))focus.attack('dummy')
     scene.feedback(feedback.target, feedback.message)
     store.setState(s => ({ log: [feedback, ...s.log].slice(0, 30) }))
   })
+  const stamina=arena.stamina
+  stamina.configure(store.getState().gameplay)
+  stamina.reset()
   arena.setBonuses(bonuses(store.getState().inventory))
+  arena.onWear=event=>{
+    const state=store.getState(),next=applyWear(state.inventory,event)
+    if(next!==state.inventory){
+      state.setInventory(next)
+      if(event==='shield'&&equipment().off==='none'){
+        guard.clear();guardHeld=false;timing.release();busy(false)
+      }
+    }
+  }
   function publish() {
     const { health, mana, dummyHealth } = arena.vitals
-    const old = store.getState().vitals
+    if(store.getState().combatTarget!==focus.id)store.setState({combatTarget:focus.id})
+    const meters=store.getState().meters
+    if(fx.meters.length||arena.effects.dummy.meters.length||meters.player.length||meters.dummy.length)
+      store.setState({meters:{player:structuredClone(fx.meters),dummy:structuredClone(arena.effects.dummy.meters)}})
+    const s=store.getState()
+    if(s.energy!==stamina.value||s.regen!==stamina.rate||s.running!==stamina.running)
+      store.setState({energy:stamina.value,regen:stamina.rate,running:stamina.running})
+    const old = s.vitals
     if (old.health !== health || old.mana !== mana || old.dummyHealth !== dummyHealth)
       store.setState({ vitals: { health, mana, dummyHealth } })
   }
@@ -141,23 +190,32 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   let rollTime = 0
   let rollFrame = -1
   let cooldown = 0
-  const directionInput = () => Number(keys.has('KeyD') || keys.has('ArrowRight'))
-    - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
-  const supported = new Set(['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'Space', 'KeyF'])
+  const fx=arena.effects.player
+  const directionInput = () => fx.direction(Number(keys.has('KeyD') || keys.has('ArrowRight'))
+    - Number(keys.has('KeyA') || keys.has('ArrowLeft')))
+  const supported = new Set(['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'ShiftLeft', 'ShiftRight', 'Space', 'KeyR','KeyE'])
   const options = { signal }
   window.addEventListener('keydown', event => {
     if (!arena.vitals.health || !supported.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
+    if(event.target instanceof HTMLElement&&event.target!==document.body&&!host.parentElement?.contains(event.target))return
     if (event.target instanceof HTMLElement && !event.target.closest('.inventory-panel .item-cell') && event.target.closest('input, textarea, select, button, summary, [contenteditable]')) return
     // A repeat after focus changes cannot start a new press.
-    if (event.repeat && !keys.has(event.code)) return
     if (event.code === 'Space' || event.code.startsWith('Arrow')) event.preventDefault()
     if (event.repeat || keys.has(event.code)) return
     const now = performance.now()
-    if (event.code === 'KeyF') {
+    if(fx.disabled||document.querySelector('.world-atlas'))return
+    if(event.code==='KeyE'){
+      const s=store.getState()
+      if(!s.exchange(pickup(s,worldX(),elevation))&&s.ground.some(g=>Math.hypot(g.x-worldX(),elevation)<=50))
+        scene.feedback('player','Cannot pick up')
+    }
+    if(document.querySelector('.inventory-panel,.status-panel')&&event.code!=='KeyE')return
+    if(event.code==='KeyR'&&stamina.value>0)stamina.running=!stamina.running
+    if (event.code.startsWith('Shift')&&!fx.rooted) {
       rollUntil = now + 100
       acceptActions(now)
     }
-    if (event.code === 'Space') {
+    if (event.code === 'Space'&&!fx.rooted) {
       if (!airborne && !windup && rollFrame<0) windup = jump.anticipation
       else jumpUntil = now + 100
     }
@@ -169,11 +227,14 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     combat.release(true)
     if (guard.phase) { guard.clear(); busy(false) }
     keys.clear()
+    stamina.running=false
+    windup=0
     pointer = pendingTarget = undefined
     jumpUntil = rollUntil = attackUntil = 0
     guardHeld = attackHeld = false
     timing.release()
   }
+  window.addEventListener('game-panel',clearInput,options)
   window.addEventListener('blur', clearInput, options)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearInput()
@@ -240,13 +301,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   function wantsDefense() {
     const kit=equipment()
-    return (rollUntil>performance.now() && !cooldown && !windup && !airborne) ||
+    return (stamina.value>=stamina.settings.stRoll && rollUntil>performance.now() && !cooldown && !windup && !airborne) ||
       (guardHeld && freeHand(kit.main) && kit.off!=='none')
   }
   const combat = createCombat(event => {
     if (event.type==='combo_step') {
       facing=desiredFacing
-      attackId=arena.begin()
+      attackId=arena.begin(event.comboId)
     }
     let [px, py] = event.origin
     const [dx, dy] = view.offset(event.clip, event.frame - 1, state, actor.currentFrame)
@@ -275,16 +336,19 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   let lastTime = 0
   const advance = () => {
     const now = performance.now()
-    combat.advance(now - lastTime)
+    if(!equipment().enabled&&combat.combo)combat.cancel()
+    combat.advance((now - lastTime)*fx.attackSpeed*arena.attackSpeed)
     lastTime = now
   }
   host.addEventListener('contextmenu', event => event.preventDefault(), options)
   function acceptActions(now: number) {
-    if (!arena.vitals.health || rollFrame>=0) return
+    if (fx.disabled || !arena.vitals.health || rollFrame>=0) return
     const kit = equipment()
+    if(stamina.value<stamina.settings.stRoll)rollUntil=0
     if (combat.canDefend && wantsDefense()) combat.cancel()
     if (combat.clip) return
-    if (rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
+    if (!fx.rooted && rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
+      if(!stamina.spend(stamina.settings.stRoll))return
       rollUntil = attackUntil = jumpUntil = 0
       rollDirection = directionInput() || facing
       play('idle')
@@ -304,18 +368,23 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       }
       return
     }
-    if (attackUntil<=now || !kit.enabled || pendingKit!==kit || guard.phase) return
+    if (!fx.canAttack || attackUntil<=now || !kit.enabled || pendingKit!==kit || guard.phase) return
     attackUntil = 0
     if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
+    const required=cost(kit.main,stamina.settings)
+    if(required>stamina.value)return
     attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
     if (kit.main in shots) attackId = arena.begin()
     lastTime = now
     combat.press(kit,store.getState().gameplay)
+    if(combat.clip)stamina.spend(required)
     busy(!combat.combo)
   }
   // Mouse down/up report each button in a chord, unlike pointer down/up.
   function press(button: number) {
+    if(document.querySelector('.world-atlas'))return
+    if(fx.disabled||(!fx.canAttack&&button===0))return
     if (!arena.vitals.health) return
     const now = performance.now()
     if (button===2 && !guardHeld) {
@@ -429,10 +498,12 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   observer.observe(host)
   window.addEventListener('resize', resize, options)
   const unsubscribe = useStoreData.subscribe((next, prev) => {
+    if(next.command&&next.command!==prev.command)arena.command(next.command)
     if (next.inventory!==prev.inventory) {
       arena.setBonuses(bonuses(next.inventory))
       publish()
       const changed=next.inventory.positions.slice(bagSize).some((id,i)=>id!==prev.inventory.positions[bagSize+i])
+      if(changed)clearInput()
       if (changed && combat.combo) {
         combat.cancel()
         attackUntil=0
@@ -441,11 +512,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
         position()
       }
     }
+    if(next.gameplay!==prev.gameplay)stamina.configure(next.gameplay)
     if (next.display !== prev.display) resize()
     if (next.training !== prev.training) {
       arena.configure(next.training)
       publish()
     }
+    if(next.reset!==prev.reset||next.resetDummy!==prev.resetDummy)focus.clear()
     if (next.resetDummy !== prev.resetDummy) {
       arena.resetDummy()
       scene.clear()
@@ -518,12 +591,71 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (Math.abs(velocity) <= jump.apexSpeed) return 'jump_air'
     return velocity > 0 ? 'jump_up' : 'jump_fall'
   }
-  app.ticker.add(ticker => {
+  const worldX=()=>(x-app.screen.width/2)/scale
+  const sprites=new Map<string,{sprite:Sprite,label:Text}>()
+  store.setState({dropItem:(index,id)=>{
+    const s=store.getState()
+    if(!arena.vitals.health||!items[s.inventory.items.find(it=>it.id===id)?.definition??''])return false
+    return s.exchange(drop(s,index,id,worldX()+facing*12))
+  }})
+  signal.addEventListener('abort',()=>store.setState({dropItem:()=>false}),{once:true})
+  function drawGround(ms:number){
+    const current=store.getState().ground
+    if(!current.length&&!sprites.size)return
+    const ground=tickGround(current,ms)
+    if(ground.length||sprites.size)store.setState({ground})
+    for(const [id,{sprite,label}] of sprites)if(!ground.some(g=>g.item.id===id)){
+      label.destroy()
+      sprite.destroy()
+      sprites.delete(id)
+    }
+    const occupied:{x:number,y:number,w:number}[]=[]
+    for(const {item,x,age} of ground){
+      let visual=sprites.get(item.id)
+      if(!visual){
+        const sprite=new Sprite(items[item.definition])
+        const def=catalog[item.definition]
+        const label=new Text({text:def.name,style:{fontFamily:'monospace',fontWeight:'bold',fontSize:16,
+          fill:qualityOf(item).color||item.rarityColor||def.rarityColor||'#ffefd0',stroke:{color:'#101223',width:3}}})
+        label.anchor.set(.5,1)
+        sprite.anchor.set(.5,1)
+        visual={sprite,label}
+        sprites.set(item.id,visual)
+        app.stage.addChild(sprite,label)
+      }
+      const {sprite,label}=visual
+      sprite.scale.set(Math.ceil(standing*groundStyle.fraction*scale)/sprite.texture.height)
+      sprite.position.set(app.screen.width/2+x*scale,groundY-scale*8*Math.sin(Math.PI*Math.min(1,age/320)))
+      sprite.visible=groundVisible(age)
+      label.scale.set(Math.ceil(Math.max(1,scale*.5,app.screen.width/app.canvas.clientWidth*.75)))
+      const w=label.width/2
+      const lx=Math.min(app.screen.width-w,Math.max(w,sprite.x))
+      let ly=groundY-(standing+groundStyle.labelMargin)*scale
+      while(occupied.some(b=>Math.abs(b.x-lx)<b.w+w+4&&Math.abs(b.y-ly)<label.height+2))ly-=label.height+2
+      occupied.push({x:lx,y:ly,w})
+      label.position.set(Math.round(lx),Math.round(Math.max(label.height,ly)))
+    }
+  }
+  let moving=false, staminaAction=false
+  function advancePlayer(ticker:import('pixi.js').Ticker){
+    moving=staminaAction=false
+    if(arena.vitals.health)drawGround(ticker.deltaMS)
     if (!arena.vitals.health) return
+    if(fx.rooted){
+      windup=jumpUntil=rollUntil=0
+      if(rollFrame>=0){rollFrame=-1;busy(false)}
+    }
+    if(!fx.canAttack){
+      if(combat.clip){combat.reset();arena.stop()}
+      attackHeld=false;attackUntil=0
+      if(fx.disabled){guardHeld=false;guard.clear();timing.release()}
+      busy(!!guard.phase)
+    }
     x += scale*arena.advancePush(ticker.deltaMS,(x-app.screen.width/2)/scale,app.screen.width/(2*scale),elevation<87)
     cooldown = Math.max(0, cooldown - ticker.deltaMS)
     acceptActions(performance.now())
     if (rollFrame >= 0) {
+      staminaAction=true
       const elapsed = Math.min(ticker.deltaMS, rollDuration - rollTime)
       x += rollDirection * scale * roll.distance * elapsed / rollDuration
       rollTime += elapsed
@@ -537,7 +669,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       busy(false)
       // Resume locomotion without spending the final roll tick twice.
       const dir = directionInput()
-      play(!dir ? 'idle' : keys.has('ShiftLeft') || keys.has('ShiftRight') ? 'run' : 'walk')
+      play(!dir ? 'idle' : stamina.running ? 'run' : 'walk')
       return position()
     }
     if (guard.phase) {
@@ -548,17 +680,20 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const speeds = useStoreData.getState().gameplay
     const {main,off}=equipment()
     const blockSpeed=off==='none'?speeds.block:Math.min(1,speeds.block*guards[off].move/.7)
-    const multiplier = arena.stats.movementMultiplier * (guard.phase ? blockSpeed : combat.clip ? speeds[family(main)] : 1)
+    const multiplier = fx.speed * arena.stats.movementMultiplier * (guard.phase ? blockSpeed : combat.clip ? speeds[family(main)] : 1)
     if (actor.playing) actor.update(ticker)
     const direction = directionInput()
-    const running = keys.has('ShiftLeft') || keys.has('ShiftRight')
+    const running = stamina.running
     const dt = ticker.deltaMS / 1000
     const jumping = updateJump(dt)
     play(jumping ?? (!direction ? 'idle' : running ? 'run' : 'walk'))
     const speed = airborne ? (running ? speeds.airRun : speeds.airWalk)
       : (running ? speeds.run : speeds.walk)
+    const before=Math.max(50*scale,Math.min(app.screen.width-50*scale,x))
     x += direction * speed * multiplier * scale * dt
     syncPosition()
+    moving=before!==x
+    staminaAction=!!combat.clip&&cost(main,stamina.settings)>0
     if (state==='walk' || state==='run') {
       // Reverse a continuous stride phase without restarting the clip on a flip.
       const times = clips.states[state].ms
@@ -575,8 +710,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if (!combat.clip) acceptActions(performance.now())
     }
     drawPose()
-  })
+  }
   app.ticker.add(ticker => {
+    if(document.hidden)return
+    advancePlayer(ticker)
     const kit = equipment()
     portrait(kit)
     const now = performance.now()
@@ -591,7 +728,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
     const alive = arena.vitals.health > 0
     if (combat.clip && arena.blade) sweep(combat.clip,combat.frame)
+    focus.tick(ticker.deltaMS,arena.vitals.dummyHealth>0)
+    const beforeGuard=stamina.value
     arena.step(ticker.deltaMS,player,app.screen.width/(2*scale),-groundY/scale)
+    if(!arena.vitals.dummyHealth)focus.clear()
+    if(arena.vitals.health)stamina.tick(ticker.deltaMS,moving,staminaAction||stamina.value<beforeGuard)
     if (alive && !arena.vitals.health) {
       combat.reset()
       attackTarget = undefined

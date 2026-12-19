@@ -1,6 +1,8 @@
+import {qualityOf} from '../pixi/equipmentData'
+import {ItemStats} from './ItemStats'
 import { describe } from '../pixi/itemDetails'
 import { useEffect, useState, useRef } from 'react'
-import { equipment, bagSize, bonuses, definition, fits, fullMessage, instance, lockedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
+import { equipment, bagSize, bonuses, definition, fits, fullMessage, instance, reservedOff, offSlot, slots, transfer, weights } from '../pixi/inventory'
 import { derive } from '../pixi/rules'
 import { useStoreData } from '../stores/storeData'
 import './Inventory.css'
@@ -16,7 +18,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   const save=useStoreData(s=>s.setInventory)
   const player=useStoreData(s=>s.training.player)
   const gameplay=useStoreData(s=>s.gameplay)
-  const details=(i:number)=>describe(instance(inv,i)?.definition??'',player,gameplay,equipment(inv))
+  const details=(i:number)=>describe(instance(inv,i)?.definition??'',player,gameplay,equipment(inv),instance(inv,i))
   const load=weights(inv,derive(player,undefined,bonuses(inv)))
   const gesture=useRef<{pointer:number,x:number,y:number,moved:boolean}|null>(null)
   const ghost=useRef<HTMLImageElement>(null)
@@ -24,10 +26,32 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   const [focus,setFocus]=useState<number|null>(null)
   const [menu,setMenu]=useState<number|null>(null)
   const [mode,setMode]=useState<'actions'|'choose'|'details'|'ring'>('actions')
+  const [compare,setCompare]=useState(false)
+  useEffect(()=>{
+    const held=new Set<string>()
+    const reset=()=>{held.clear();setCompare(false)}
+    const key=(e:KeyboardEvent)=>{
+      if(e.code!=='AltLeft'&&e.code!=='AltRight')return
+      e.preventDefault()
+      if(e.type==='keyup')held.delete(e.code)
+      else if(!e.repeat)held.add(e.code)
+      setCompare(held.size>0)
+    }
+    reset()
+    const control=new AbortController()
+    const opts={capture:true,signal:control.signal}
+    window.addEventListener('keydown',key,opts)
+    window.addEventListener('keyup',key,opts)
+    window.addEventListener('blur',reset,opts)
+    document.addEventListener('visibilitychange',reset,opts)
+    return ()=>control.abort()
+  },[inv])
   const [notice,setNotice]=useState('')
   const entries=inv.positions.map((_,i)=>i)
   const used=inv.positions.slice(0,bagSize).filter(Boolean).length
   const selected=menu??focus
+  const selectedItem=selected===null?undefined:instance(inv,selected)
+  const color=selectedItem?qualityOf(selectedItem).color:undefined
   const info=selected===null?undefined:definition(inv,selected)
   const point=menu===null?[0,0]:locationOf(menu)
   useEffect(()=>{
@@ -45,23 +69,29 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     setFocus(to)
     save(result)
   }
+  function discard(index:number){
+    setMenu(null)
+    if((locked&&index>=bagSize)||!useStoreData.getState().dropItem(index,inv.positions[index]!))setNotice('Cannot drop now')
+    else setNotice('Dropped · E to recover')
+  }
   function open(i:number) {
     if(drag!==null)return
     setNotice('')
     setMenu(instance(inv,i)?i:null)
-    setMode('actions')
+    if(mode!=='details'||menu===null)setMode('actions')
   }
   function cell(i:number) {
     const [x,y]=locationOf(i)
     const item=instance(inv,i), def=definition(inv,i)
-    const reserved=i===offSlot && lockedOff(inv)
+    const q=item&&qualityOf(item)
+    const reserved=i===offSlot && reservedOff(inv)
     const hint=reserved?'Reserved by two-handed weapon':def?def.name+' / '+def.weight+' wt':'Empty'
     const name=i<bagSize?'Inventory '+(i+1):slots[i-bagSize]
     const invalid=drag!==null && ((locked && (drag>=bagSize||i>=bagSize)) || typeof transfer(inv,drag,i)==='string')
     const tile=drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
     const icon=reserved?'lock':item?'item-'+item.definition:i>=bagSize?'placeholder-'+(i-bagSize+1):null
     return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={details(i)||hint}
-      style={{...xy(x,y),width:(i<bagSize?42:34)/5.04+'%',backgroundImage:'url('+image(tile)+')'}}
+      style={{...xy(x,y),width:(i<bagSize?42:34)/5.04+'%',boxShadow:q?.color?'inset 0 0 0 2px '+q.color:undefined,backgroundImage:(q?.tint?'linear-gradient('+q.tint+','+q.tint+'),':'')+'url('+image(tile)+')'}}
       data-slot={i} draggable={false}
       onPointerDown={e=>{
         if(!item || e.button!==0 || !e.isPrimary)return
@@ -89,6 +119,13 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
         setDrag(null)
         if(!g.moved){open(i);return}
         const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-slot]')
+        const target=document.elementFromPoint(e.clientX,e.clientY)
+        if(target?.classList.contains('status-overlay')){
+          const below=document.elementsFromPoint(e.clientX,e.clientY).find(n=>!n.closest('.status-overlay'))
+          const hud=document.querySelector('.resources')?.getBoundingClientRect()
+          if(hud&&e.clientX>=hud.left&&e.clientX<=hud.right&&e.clientY>=hud.top&&e.clientY<=hud.bottom)return
+          if(below?.matches('.character-stage canvas'))discard(i)
+        }
         if(cell && cell!==e.currentTarget)move(i,Number(cell.dataset.slot))
       }}
       onLostPointerCapture={()=>{gesture.current=null;setDrag(null)}}
@@ -100,7 +137,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   }
   const compatible=menu===null?[]:entries.slice(0,bagSize).filter(i=>{
     const def=definition(inv,i)
-    return def && fits(def,menu)
+    return def && typeof transfer(inv,i,menu)!=='string'
   })
   return <div className="status-overlay" onContextMenu={e=>e.preventDefault()} onMouseDown={e=>{if(!(e.target as HTMLElement).closest('.item-menu,.item-cell'))setMenu(null)}}>
     <section className="inventory-panel" role="dialog" aria-label="Inventory">
@@ -112,23 +149,23 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
         {load.total} / {load.capacity} WT · {load.category}
       </div>
       <div className="bag-info" role="status">
-        <strong>{notice || (info?info.name:'Select an item')}</strong>
+        <strong style={{color:notice?undefined:color}}>{notice || (info?info.name:'Select an item')}</strong>
         <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+info.weight+' WT':'Drag to move · Right-click for options'}</div>
       </div>
-      {menu!==null && info && <div className="item-menu" style={xy(Math.min(341,point[0]+32),mode==='details'?28:Math.min(194,point[1]))}>
-        <strong>{info.name}</strong>
-        {mode==='actions' && (menu<bagSize?
+      {menu!==null && info && <div className={mode==="details"?"item-menu inspect":"item-menu"} style={mode==="details"?undefined:xy(Math.min(341,point[0]+32),Math.min(165,point[1]))}>
+        {mode==='details'?<ItemStats index={menu} compare={compare} icon={image('item-'+selectedItem!.definition)}/>:<strong style={{color}}>{info.name}</strong>}
+        {(mode==='actions'||mode==='details') && (menu<bagSize?
           <button onClick={()=>info.slot==='Ring'?setMode('ring'):move(menu,entries.find(i=>i>=bagSize && fits(info,i))!)}>Equip</button>:
           <><button onClick={()=>move(menu,inv.positions.slice(0,bagSize).indexOf(null))}>Unequip</button>
             <button onClick={()=>setMode('choose')}>Change Equipment</button></>)}
         {mode==='actions' && <button onClick={()=>setMode('details')}>View Details</button>}
-        {mode==='details' && <div>{details(menu)}<br/>{menu<bagSize?'In backpack':'Equipped'}</div>}
+        {(mode==='actions'||mode==='details')&&<button onClick={()=>discard(menu)}>Drop</button>}
         {mode==='ring' && slots.map((slot,i)=>fits(info,i+bagSize)&&<button key={slot} onClick={()=>move(menu,i+bagSize)}>{slot}</button>)}
         {mode==='choose' && <select aria-label="Compatible items" value="" onChange={e=>move(Number(e.target.value),menu)}>
           <option value="" disabled>{compatible.length?'Choose item':'No compatible items'}</option>
           {compatible.map(i=><option value={i} key={i}>{definition(inv,i)!.name}</option>)}
         </select>}
-        <button onClick={()=>setMenu(null)}>Cancel</button>
+        <button onClick={()=>setMenu(null)}>Close</button>
       </div>}
     </section>
     <img ref={ghost} hidden={drag===null} alt="" className="bag-ghost" />

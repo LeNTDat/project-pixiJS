@@ -15,7 +15,7 @@ function setup(extra={},random=.5) {
   return {arena,step,events}
 }
 test('attributes, health and mana limits',()=>{
-  assert.deepEqual(stats,{criticalChance:10,criticalDamage:150,knockbackResistance:15,maxHealth:100,physicalDefense:20,magicalDefense:20,meleeDamageBonus:15,carryWeight:40,movementMultiplier:1,dodgeInvulnerabilityMs:240,rangedAccuracy:85,rangedDamageBonus:12,magicalDamageBonus:15,maxMana:50})
+  assert.deepEqual(stats,{criticalChance:10,criticalDamage:150,knockbackResistance:15,maxHealth:100,physicalDefense:20,hpRegenPerSecond:.7,manaRegenPerSecond:2,affinity:'neutral',extra:{},res:{fire:0,earth:0,electric:0,wind:0,ice:0,water:0},meleeDamageBonus:15,carryWeight:40,movementMultiplier:1,dodgeInvulnerabilityMs:240,rangedAccuracy:85,rangedDamageBonus:12,magicalDamageBonus:15,maxMana:50})
   const {arena}=setup()
   arena.configure({...trainingDefaults,player:{...attributes,CON:0,INT:0,AGI:150}})
   assert.deepEqual(arena.vitals,{health:50,mana:20,dummyHealth:100})
@@ -31,7 +31,7 @@ test('every projectile sweeps at low FPS, snapshots offense and charges once',()
     assert.equal(arena.vitals.mana,50-spec.cost)
     arena.configure({...arena.config,player:{...attributes,DEX:0,INT:0}})
     step(1000)
-    assert.equal(arena.vitals.dummyHealth,100-Math.round((spec.base+(kind==='staff'?17:kind==='shuriken'?10:spec.cost?15:12))/1.2))
+    assert.equal(arena.vitals.dummyHealth,100-Math.round((spec.base+(kind==='staff'?17:kind==='shuriken'?10:spec.cost?15:12))/(spec.cost?1:1.2)))
     assert.equal(events.length,1)
     assert.equal(arena.shots.length,0)
   }
@@ -62,7 +62,7 @@ test('dodge boundaries and front/rear active reductions for both types',()=>{
     const {arena,step,events}=setup({mode:kind})
     step(1900);assert(arena.warning>0);step(500);step(500,{...player,guard,facing})
     const reduction=facing<0&&guard==='shield'?0:(kind==='bow')===(guard==='shield')?.7:.35
-    assert.equal(arena.vitals.health,100-Math.round((kind==='bow'?24:39)*(1-reduction)/1.2))
+    assert.equal(arena.vitals.health,100-Math.round((kind==='bow'?24:39)*(1-reduction)/(kind==='bow'?1.2:1)))
     assert.match(events[0].message,facing===1||guard==='spellbook'?/GUARD/:/HIT/)
   }
   const {step,events}=setup({mode:'bow'},.99)
@@ -127,16 +127,23 @@ test('stationary pointer, crossing and three-pixel hysteresis',()=>{
   assert.deepEqual([8,3,1,0,-3,-4,2,-1,3,4].map(dx=>facing=cursorFacing(dx,facing,3)),
     [1,1,1,1,1,-1,-1,-1,-1,1])
 })
-test('all projectile directions retain speed, swept contact and immutable velocity',()=>{
+test('all projectile directions preserve launch speed and follow configured gravity',()=>{
   for(const kind of Object.keys(shots)) for(const [x,y] of [[0,0],[0,1],[0,-1],[3,-4],[-5,-2],[-1,0]]) {
     const {arena,step}=setup()
     const target={x,y:y-50}
     arena.begin();arena.release(kind,{x:0,y:-50},-1,target)
     const shot=arena.shots[0]
+    const {vx,vy,gravity}=shot
     target.x=99
     step(10)
     const d=unit(x,y,-1)
     step(10)
+    if(gravity){
+      assert(Math.abs(Math.hypot(vx,vy)-shots[kind].speed)<1e-6)
+      assert(Math.abs(shot.y+50-vy*.02-gravity*.0002)<1e-6)
+      assert(Math.abs(shot.vy-vy-gravity*.02)<1e-6)
+      continue
+    }
     assert(Math.abs(shot.y+50-d.y*shots[kind].speed*.02)<1e-6)
     assert(Math.abs(shot.x-d.x*shots[kind].speed*.02)<1e-6)
     assert.equal(shot.vx,d.x*shots[kind].speed)
@@ -156,7 +163,7 @@ test('guard arcs, rear constraint and omnidirectional normal and timed spellbook
     assert.equal(covered,Math.abs(degrees)<=60)
     assert.equal(shieldCovers(facing,from,from,120),Math.abs(degrees)<=90)
     for(const item of ['shield','spellbook']) for(const timed of [true,false]) {
-      const attack={owner:'dummy',raw:40,hit:new Set(),type:'magical'}
+      const attack={owner:'dummy',raw:40,hit:new Set(),type:'fire'}
       const hit=resolve(attack,'player',stats,false,item,covered,()=>0,timed)
       assert.equal(hit.result,covered||item==='spellbook'?(timed?'BLOCK':'GUARD'):'HIT')
     }

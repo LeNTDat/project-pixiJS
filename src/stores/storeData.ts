@@ -1,3 +1,6 @@
+import {elements} from '../pixi/elements'
+import type {Command,Meter} from '../pixi/status'
+import type {Ground} from '../pixi/ground'
 import { restore, starter, type Inventory } from '../pixi/inventory'
 import { initialVitals, trainingDefaults, type Training, type Feedback } from '../pixi/encounter'
 import {create} from 'zustand';
@@ -21,8 +24,8 @@ export type Display = {
 }
 
 const storageKey = 'pixi.display.v1'
+export const defaults: Display = { resolution: '1920', scale: 1, pixelPerfect: true, fullscreen: false }
 function readDisplay(): Display {
-    const defaults: Display = { resolution: '1920', scale: 4, pixelPerfect: true, fullscreen: false }
     try {
         const value = JSON.parse(localStorage.getItem(storageKey) || 'null')
         if (value && typeof value.resolution === 'string' &&
@@ -56,13 +59,20 @@ function readTraining(): Training {
     try {
         const data = JSON.parse(localStorage.getItem(trainingKey) || '{}')
         for (const side of ['player','dummy'] as const) {
+            const v=data.profiles?.[side], out=config.profiles[side]
+            if(elements.includes(v?.affinity))out.affinity=v.affinity
+            for(const key of ['physical',...elements] as const){
+                const n=v?.extra?.[key]
+                if(Number.isFinite(n)&&n>=0&&n<=99999)out.extra[key]=n
+                if(key!=='physical'&&Number.isFinite(v?.res?.[key]))out.res[key]=Math.max(-50,Math.min(80,v.res[key]))
+            }
             for (const key of Object.keys(config[side]) as (keyof Training['player'])[]) {
                 const n = data[side]?.[key]
                 if (Number.isSafeInteger(n) && n >= 0 && n <= 999) config[side][key] = n
             }
         }
-        for (const key of ['hp','physical','magical','interval','position','warning'] as const) {
-            const min = { hp: 1, physical: 0, magical: 0, interval: 500, position: -1920, warning: 100 }[key]
+        for (const key of ['hp','physical','interval','position','warning'] as const) {
+            const min = { hp: 1, physical: 0, interval: 500, position: -1920, warning: 100 }[key]
             if (Number.isSafeInteger(data[key]) && data[key] >= min && data[key] <= 99999) config[key] = data[key]
         }
         if (['passive','bow','crossbow','wand','staff'].includes(data.mode)) config.mode = data.mode
@@ -81,7 +91,13 @@ function readInventory() {
 const training = readTraining()
 const initialState = {
     inventory: readInventory(),
+    command: null as Command|null,
+    combatTarget:null as string|null,
+    meters:{player:[] as Meter[],dummy:[] as Meter[]},
+    ground: [] as Ground[],
+    dropItem: (_index:number,_id:string):boolean=>false,
     training,
+    energy:100,regen:0,running:false,
     vitals: initialVitals(training),
     debug: { hits: false, bodies: false, projectiles: false, guard: false },
     log: [] as Feedback[],
@@ -98,6 +114,7 @@ type State = typeof initialState & {
 }
 
 type Actions = {
+    exchange: (next?:{inventory:Inventory,ground:Ground[]})=>boolean
     setInventory: (inventory:Inventory) => void
     setTraining: (patch: Partial<Training>) => void
     setGameplay: (patch: Partial<Gameplay>) => void
@@ -108,6 +125,12 @@ type Actions = {
 
 export const useStoreData = create<State & Actions>()((set) => ({
     ...initialState,
+    exchange: next=>{
+        if(!next)return false
+        try {localStorage.setItem(inventoryKey,JSON.stringify(next.inventory))} catch {return false}
+        set(next)
+        return true
+    },
     setInventory: inventory=>{
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         set({inventory})

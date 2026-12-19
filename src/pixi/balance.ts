@@ -3,7 +3,12 @@ export const actionMovement = {
   melee_1h: 0.85, melee_2h: 0.55, bow: 0.65, crossbow: 0.60, wand: 0.90, staff: 0.60, block: 0.70,
 }
 export const roll = { distance: 90, cooldownMs: 300 }
+export const staminaDefaults={
+  stMax:100,stIdle:15,stWalk:10,stDelay:750,stRun:8,stRoll:20,
+  stLight:5,stMelee:10,stHeavy:20,stPole:14,stBow:8,stCrossbow:10,stThrow:5,stGuard:.5
+}
 export const gameplayDefaults = {
+  ...staminaDefaults,
   facingZone: 3, shieldArc: 120,
   ...actionMovement, timedBlockMs: 150, timedCooldownMs: 500,
   walk: 60, run: 150, airWalk: 60, airRun: 150,
@@ -12,6 +17,7 @@ export const gameplayDefaults = {
 }
 export type Gameplay = typeof gameplayDefaults
 export function validGameplayValue(key: keyof Gameplay, value: number) {
+  if(Object.hasOwn(staminaDefaults,key))return Number.isFinite(value)&&(key==='stMax'||key==='stGuard'?value>0:value>=0)
   if (key==='shieldArc') return Number.isInteger(value) && value>0 && value<=180
   if (key==='facingZone') return Number.isFinite(value) && value>=0
   return Object.hasOwn(actionMovement, key)
@@ -20,6 +26,8 @@ export function validGameplayValue(key: keyof Gameplay, value: number) {
 }
 
 export const projectileSpeeds = { arrow: 420, bolt: 600, wand: 320, staff: 250 } as const
+
+export const ballistics={bow:{speed:projectileSpeeds.arrow,gravity:350},crossbow:{speed:projectileSpeeds.bolt,gravity:250}}
 
 export const knockback = {
   base:{slash:5,swing:8,smash:12,heavy:18,heavy_smash:28,bow:4,crossbow:10,wand:3,staff:15},

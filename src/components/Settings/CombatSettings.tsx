@@ -1,3 +1,6 @@
+import {MeterView} from '../Glyph'
+import {elements,type Affinity} from '../../pixi/elements'
+import {config,statuses,type Status} from '../../pixi/status'
 import { weights, bonuses } from '../../pixi/inventory'
 import { equippedPower } from '../../pixi/rules'
 import { useState } from 'react'
@@ -28,20 +31,6 @@ export function resetResources() {
   store.setState(s=>({ reset:s.reset+1, log:[] }))
 }
 
-export function ResourceBar() {
-  const v=store(s=>s.vitals)
-  const config=store(s=>s.training)
-  const stats=derive(config.player,undefined,bonuses(store(s=>s.inventory)))
-  return <div className="resources">
-    <span>HP <b>{v.health} / {stats.maxHealth}</b></span>
-    <span>MP <b>{v.mana} / {stats.maxMana}</b></span>
-    <span>Dummy <b>{v.dummyHealth} / {dummyStats(config).maxHealth}</b></span>
-    {(!v.health || !v.dummyHealth) && <button onClick={resetResources}>
-      {!v.health ? 'Defeated' : 'Dummy down'} · Reset
-    </button>}
-  </div>
-}
-
 export default function CombatSettings({ kit }: { kit: Equipment }) {
   const cfg=store(s=>s.training)
   const update=store(s=>s.setTraining)
@@ -51,6 +40,7 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
   const stats=derive(cfg.player,undefined,bonuses(inv))
   const load=weights(inv,stats)
   const target=derive(cfg.dummy)
+  const dummyHP=store(s=>Math.round(s.vitals.dummyHealth))
   function fields(side: 'player'|'dummy') {
     return (Object.keys(names) as (keyof Attributes)[]).map(key=>
       <Field key={key} label={(side==='dummy'?'Dummy ':'')+names[key]} value={cfg[side][key]}
@@ -61,20 +51,21 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
       {fields('player')}
       <small>Enter or leave a field to apply.</small>
       <div className="stats">
-        <span>Physical / magic defense</span><b>{stats.physicalDefense} / {stats.magicalDefense}</b>
+        <span>Armor</span><b>{stats.physicalDefense}</b>
         <span>Melee bonus</span><b>+{stats.meleeDamageBonus}</b>
         <span>Ranged bonus</span><b>+{+stats.rangedDamageBonus.toFixed(1)}</b>
         <span>Magic bonus</span><b>+{stats.magicalDamageBonus}</b>
         <span>Accuracy</span><b>{stats.rangedAccuracy}%</b>
-        <span>Movement</span><b>{stats.movementMultiplier.toFixed(2)}×</b>
-        <span>Invulnerability</span><b>{stats.dodgeInvulnerabilityMs} ms</b>
-        <span>Weight / capacity</span><b>{load.total} / {stats.carryWeight}</b>
+        <span>Movement Speed Modifier</span><b>{stats.movementMultiplier.toFixed(2)}×</b>
+        <span>Dodge Duration</span><b>{stats.dodgeInvulnerabilityMs/1000} s</b>
+        <span>Weight / Max Carry Weight</span><b>{load.total} / {stats.carryWeight}</b>
         <span>Equipped / bag</span><b>{load.equipped} / {load.bag}</b>
         <span>Knockback / resistance</span><b>{equippedPower(kit,cfg.player)} / {stats.knockbackResistance}</b>
       </div>
       <button onClick={resetResources}>Reset resources</button>
     </div></details>
     <details><summary>Training dummy</summary><div className="equipment">
+      <strong>Dummy HP {dummyHP} / {dummyStats(cfg).maxHealth}</strong>
       <label>Test attack<select value={cfg.mode} onChange={e=>{
         update({mode:e.target.value as typeof cfg.mode});e.target.blur()
       }}>
@@ -88,11 +79,12 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
       {fields('dummy')}
       <strong>Overrides</strong>
       <Field label="Max HP" value={cfg.hp} hint={target.maxHealth} min={1} max={99999} save={hp=>update({hp})}/>
-      <Field label="Physical defense" value={cfg.physical} hint={target.physicalDefense} max={99999} save={physical=>update({physical})}/>
-      <Field label="Magic defense" value={cfg.magical} hint={target.magicalDefense} max={99999} save={magical=>update({magical})}/>
-      <button onClick={()=>update({hp:null,physical:null,magical:null})}>Use derived stats</button>
+      <Field label="Armor" value={cfg.physical} hint={target.physicalDefense} max={99999} save={physical=>update({physical})}/>
+
+      <button onClick={()=>update({hp:null,physical:null})}>Use derived stats</button>
       <button onClick={()=>{update({position:110});store.setState(s=>({resetDummy:s.resetDummy+1}))}}>Reset dummy HP and position</button>
     </div></details>
+    <ElementLab/>
     <details><summary>Combat debug</summary><div className="equipment">
       {(['hits','bodies','projectiles','guard'] as const).map((key,i)=>
         <label key={key} className="pixel-toggle"><input type="checkbox" checked={flags[key]}
@@ -106,3 +98,26 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
   </>
 }
 
+
+function ElementLab(){
+  const [side,select]=useState<'player'|'dummy'>('dummy')
+  const [key,choose]=useState<Status>('poison')
+  const meters=store(s=>s.meters[side])
+  const profiles=store(s=>s.training.profiles)
+  const p=profiles[side]
+  function save(change:Partial<typeof p>){
+    store.getState().setTraining({profiles:{...profiles,[side]:{...p,...change}}})
+  }
+  return <details><summary>Elements & effects</summary><div className="equipment">
+    <label>Actor<select value={side} onChange={e=>select(e.target.value as typeof side)}><option>dummy</option><option>player</option></select></label>
+    <label>Affinity<select value={p.affinity} onChange={e=>save({affinity:e.target.value as Affinity})}>
+      {['neutral',...elements].map(v=><option key={v}>{v}</option>)}</select></label>
+    {elements.map(v=><Field key={side+v} label={v+' RES %'} min={-50} max={80} value={p.res[v]} save={n=>save({res:{...p.res,[v]:n}})}/>)}
+    <strong>Added outgoing damage</strong>
+    {(['physical',...elements] as const).map(v=><Field key={side+v+'atk'} label={v} value={p.extra[v]??0} save={n=>save({extra:{...p.extra,[v]:n}})}/>)}
+    <label>Status<select value={key} onChange={e=>choose(e.target.value as Status)}>
+      {statuses.map(v=><option key={v} value={v}>{config[v].name}</option>)}</select></label>
+    {(['build','activate','clear'] as const).map(action=><button key={action} onClick={()=>store.setState({command:{side,key,action}})}>{action==='clear'?'Clear all':action}</button>)}
+    {meters.map(m=><MeterView meter={m} key={m.key}/>)}
+  </div></details>
+}

@@ -20,3 +20,23 @@
 
 .inventory-panel .item-cell {touch-action:none}
 .bag-ghost {position:fixed;transform:translate(-50%,-50%);width:min(6vw,64px);pointer-events:none;image-rendering:pixelated;opacity:.85}
+
+.item-menu {max-height:58cqw;overflow:auto}
+.item-menu.inspect {left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,400px);max-height:94%;font-size:clamp(12px,1.65cqw,17px);border:2px solid #daac67}
+.stat-line {display:flex;justify-content:space-between;border-bottom:1px solid #35384c;text-transform:capitalize}
+.stat-line b {color:#c4dcff}
+.inspect small {color:#ceb791}
+
+.inspect>img {justify-self:center}
+.item-menu.inspect {width:min(94%,448px);padding:12px;font-size:clamp(12px,1.45cqw,14px);line-height:1.23;gap:4px;display:flex;flex-direction:column}
+.gear-info {overflow-wrap:anywhere}
+.gear-info header {padding:6px;border:1px solid;margin-bottom:5px;min-height:46px}
+.gear-info header img {float:left;margin-right:10px}
+.gear-info strong {font-size:1.18em}
+.gear-info h4 {margin:6px 0 2px;color:#edbc79;font-size:.88em;text-transform:uppercase;letter-spacing:.07em}
+.gear-info small,.gear-info i {color:#abbcd6}
+.gear-info .standout,.gear-info .standout b {color:#ffd578}
+.gear-icons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
+.gear-icons .stat-line {align-items:center;cursor:help}
+.gear-icons span {display:block;flex:none;width:16px;height:16px}
+.item-menu.inspect button {padding:3px 8px}

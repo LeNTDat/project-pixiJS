@@ -1,47 +1,82 @@
+import {effectiveAttributes} from '../pixi/equipmentData'
+import {useState} from 'react'
+import {Glyph,MeterView} from './Glyph'
+import {elements,spells} from '../pixi/elements'
+import {profiles} from '../pixi/arsenal'
 import { describe } from '../pixi/itemDetails'
-import { bonuses, equipment, weights } from '../pixi/inventory'
+import { instance,mainSlot,offSlot,bonuses, equipment, weights } from '../pixi/inventory'
 import { useStoreData } from '../stores/storeData'
-import { derive, equippedPower } from '../pixi/rules'
+import { clamp,withProfile,derive, equippedPower } from '../pixi/rules'
 import plate from '../assets/inventory/status-extended.png'
 import hp from '../assets/status/health-fill.png'
 import mp from '../assets/status/mana-fill.png'
 import track from '../assets/status/bar-track.png'
 
 export default function CharacterStatus({ close }: { close: () => void }) {
-  const player = useStoreData(s => s.training.player)
+  const original = useStoreData(s => s.training.player)
   const { health, mana } = useStoreData(s => s.vitals)
   const speeds = useStoreData(s => s.gameplay)
   const inv=useStoreData(s=>s.inventory)
-  const stats = derive(player,undefined,bonuses(inv))
+  const bonus=bonuses(inv)
+  const player=effectiveAttributes(original,bonus.mods)
   const kit=equipment(inv)
-  const load=weights(inv,stats)
   const num = (n: number) => +n.toFixed(2)
-  const rows = [
-    stats.physicalDefense, stats.magicalDefense, '+' + num(stats.meleeDamageBonus),
-    '+' + num(stats.rangedDamageBonus), '+' + num(stats.magicalDamageBonus),
-    stats.rangedAccuracy + '%', stats.dodgeInvulnerabilityMs + 'MS', load.total+' / '+load.capacity,
-    num(speeds.walk * stats.movementMultiplier) + 'PX/S', num(speeds.run * stats.movementMultiplier) + 'PX/S',
-  ]
-  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [0, 100, '']] as const
+  const [tab,setTab]=useState('Overview')
+  const meters=useStoreData(s=>s.meters.player)
+  const profile=useStoreData(s=>s.training.profiles.player)
+  const stats=withProfile(derive(original,undefined,bonus),profile,bonus.resistances,bonus.mods)
+  const load=weights(inv,stats)
+  const active=(key:string)=>meters.some(m=>m.key===key&&m.left)
+  const weapon=profiles[kit.main]
+  const base=!kit.enabled?0:weapon.base*(bonus.mods.baseScale??1)+(weapon.cost?stats.magicalDamageBonus:weapon.speed?stats.rangedDamageBonus:stats.meleeDamageBonus)
+  const speed=['bind','paralyze','frozen','overbalance'].some(active)?0:stats.movementMultiplier*(active('slow')?.7:1)
+  const energy=useStoreData(s=>s.energy)
+  const regen=useStoreData(s=>s.regen)
+  const overview={
+    EXP:<span className="exp-placeholder"><progress value={0} max={100}/>0 / 100</span>,
+    'HP Regen':num(stats.hpRegenPerSecond*(active('burn')?.5:1)),
+    'MP Regen':num(stats.manaRegenPerSecond),
+    'Stamina Regen':regen,'Max Carry Weight':load.capacity+' ('+load.total+' carried)',
+    'Walk Speed':num(speeds.walk*speed),'Run Speed':num(speeds.run*speed),
+    'Dodge Duration':stats.dodgeInvulnerabilityMs/1000+' s','Affinity':profile.affinity
+  }
+  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax, hp]] as const
   return <div className="status-overlay" onContextMenu={e => e.preventDefault()}>
     <section role="dialog" aria-label="Character status" className="status-panel">
       <img src={plate} alt="Character status" />
       <canvas width="100" height="100" aria-label="Equipped character" />
       <button aria-label="Close character status" onClick={close} />
-      <span style={{top:'13.7cqw',right:'57.5cqw',color:'#f6c475'}}>1</span>
+      <span style={{top:'13.7cqw',right:'57.5cqw',color:'#f6c475'}}>{inv.level}</span>
+      {['CRITICAL RATE','CRITICAL DAMAGE','KNOCKBACK','KNOCKBACK RES'].map((name,i)=>
+        <span key={name} className="stat-caption" style={{left:(20+i*120)/5.04+'cqw'}}>{name}</span>)}
+      <span className="stamina-caption">STAMINA</span>
       {bars.map(([current,max,fill],i) => <div key={i}>
-        <span style={{top:(88+i*28)/5.04+'cqw',right:'57.3cqw'}}>{current}/{max}</span>
+        <span style={{top:(88+i*28)/5.04+'cqw',right:'57.3cqw'}}>{num(current)}/{max}</span>
         <img alt="" src={track} style={{left:'17.66%',top:(99+i*28)/3.76+'%',width:'25%'}} />
         {fill && <img alt="" src={fill} style={{left:'18.06%',top:(101+i*28)/3.76+'%',width:122/5.04+'%',
-          clipPath:'inset(0 '+(100-current/max*100)+'% 0 0)'}} />}
+          filter:i===2?'hue-rotate(130deg) brightness(1.45)':undefined,clipPath:'inset(0 '+(100-current/max*100)+'% 0 0)'}} />}
       </div>)}
       {[player.CON,player.STR,player.AGI,player.DEX,player.INT].map((v,i) =>
         <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{v}</span>)}
-      {rows.map((v,i) => <span key={i} style={{top:(89+i*23)/5.04+'cqw',right:'5.16%',color:'#81e0c2'}}>{v}</span>)}
-      {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(kit,player),stats.knockbackResistance].map((v,i)=>
+      <section className="stat-book">
+        <nav>{['Overview','Combat','Resistance','Active Effects'].map(v=>
+          <button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{v}</button>)}</nav>
+        {tab==='Overview'&&Object.entries(overview).map(([name,v])=><div key={name}>{name}<b>{v}</b></div>)}
+        {tab==='Combat'&&<>
+          <div>Accuracy<b>{stats.rangedAccuracy-(active('blind')?40:0)}%</b></div>
+          {(['physical',...elements] as const).map(k=><div key={k}><Glyph id={k}/> {k}<b>{num((stats.extra[k]??0)+((spells[kit.main]??'physical')===k?base:0))}</b></div>)}
+          <div>Melee / ranged / spell bonus<b>{num(stats.meleeDamageBonus)} / {num(stats.rangedDamageBonus)} / {num(stats.magicalDamageBonus)}</b></div>
+        </>}
+        {tab==='Resistance'&&<>
+          <div>Armor<b>{stats.physicalDefense}</b></div>
+          {elements.map(k=><div key={k}><Glyph id={k}/> {k}<b>{clamp(stats.res[k]-(k==='electric'&&active('wet')?20:0),-50,80)}%</b></div>)}
+        </>}
+        {tab==='Active Effects'&&(meters.length?meters.map(m=><MeterView key={m.key} meter={m}/>):'No active effects')}
+      </section>
+      {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(kit,player)+(bonus.mods.knockback??0),stats.knockbackResistance].map((v,i)=>
         <span key={i} style={{top:'68.5cqw',left:(23+i*120)/5.04+'cqw',color:'#81e0c2'}}>{v}</span>)}
-      <div className="loadout"><div>{describe(kit.main,player,speeds,kit)}</div>
-        {kit.off!=='none' && <div>{describe(kit.off,player,speeds,kit)}</div>}</div>
+      <div className="loadout"><div>{kit.enabled?describe(kit.main,player,speeds,kit,instance(inv,mainSlot)):'Weapon unavailable'}</div>
+        {kit.off!=='none' && <div>{describe(kit.off,player,speeds,kit,instance(inv,offSlot))}</div>}</div>
     </section>
   </div>
 }

@@ -1,4 +1,4 @@
-import { gameplayDefaults, type Gameplay } from './balance.ts'
+import { ballistics,gameplayDefaults, type Gameplay } from './balance.ts'
 import type { Attributes } from './rules'
 
 type Scaling = [number,number,number,number]
@@ -21,8 +21,8 @@ export const profiles = {
   dagger: weapon('Dagger','Close combat',6,750,25,2,1,15,40,[0,1.2,0,0]),
   fist: weapon('Fist','Close combat',3,850,20,4,0,2,0,[.5,0,.3,0]),
   cestus: weapon('Cestus','Close combat',8,900,23,9,2,8,15,[.8,0,.4,0],true),
-  bow: weapon('Bow','Ranged',12,700,0,4,2,5,15,[0,1.2,0,0],true,420),
-  crossbow: weapon('Crossbow','Ranged',20,1070,0,10,4,8,25,[0,1.2,0,0],true,600),
+  bow: weapon('Bow','Ranged',12,700,0,4,2,5,15,[0,1.2,0,0],true,ballistics.bow.speed),
+  crossbow: weapon('Crossbow','Ranged',20,1070,0,10,4,8,25,[0,1.2,0,0],true,ballistics.crossbow.speed),
   wand: weapon('Wand','Magic',10,480,0,3,1,5,10,[0,0,0,1.5],false,320,5),
   staff_1h: weapon('Staff 1H','Magic',15,650,0,6,2.5,3,15,[0,0,0,1.5],false,290,7),
   staff: weapon('Staff 2H','Magic',22,850,0,15,3,0,30,[0,0,0,1.7],true,250,10),
@@ -30,10 +30,10 @@ export const profiles = {
 }
 export type Weapon = keyof typeof profiles
 export const guards = {
-  orb:{name:'Orb',physical:.15,magical:.4,magic:8,mana:10,resist:0,arc:360,move:.9,weight:.5},
-  spellbook:{name:'Spellbook',physical:.35,magical:.7,magic:3,mana:20,resist:5,arc:360,move:.7,weight:1.5},
-  shield:{name:'Shield',physical:.7,magical:.35,magic:0,mana:0,resist:15,arc:120,move:.7,weight:5},
-  big_shield:{name:'Big Shield',physical:.85,magical:.5,magic:0,mana:0,resist:35,arc:160,move:.4,weight:9},
+  orb:{name:'Orb',physical:.15,elemental:.4,magic:8,mana:10,resist:0,arc:360,move:.9,weight:.5},
+  spellbook:{name:'Spellbook',physical:.35,elemental:.7,magic:3,mana:20,resist:5,arc:360,move:.7,weight:1.5},
+  shield:{name:'Shield',physical:.7,elemental:.35,magic:0,mana:0,resist:15,arc:120,move:.7,weight:5},
+  big_shield:{name:'Big Shield',physical:.85,elemental:.5,magic:0,mana:0,resist:35,arc:160,move:.4,weight:9},
 }
 export function weighted(id:Weapon,a:Attributes) {
   const [s,d,g,i]=profiles[id].scaling

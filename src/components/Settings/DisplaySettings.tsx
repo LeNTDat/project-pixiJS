@@ -1,6 +1,6 @@
 import type { Equipment } from '../../pixi/combat'
 import { useEffect, useState } from 'react'
-import { resolutions, useStoreData, type Display } from '../../stores/storeData'
+import { defaults, resolutions, useStoreData, type Display } from '../../stores/storeData'
 import GameplaySettings from './GameplaySettings'
 
 export default function DisplaySettings({ kit }: { kit: Equipment }) {
@@ -58,6 +58,7 @@ export default function DisplaySettings({ kit }: { kit: Equipment }) {
       <button type="button" onClick={e => { e.currentTarget.blur(); void toggle() }}>
         {full ? 'Windowed' : display.fullscreen ? 'Resume fullscreen' : 'Fullscreen'}
       </button>
+      <button type="button" onClick={()=>{update(defaults);if(document.fullscreenElement) void document.exitFullscreen()}}>Reset display</button>
       {error && <span role="alert">Fullscreen unavailable in this browser.</span>}
     </div>
     </details>
