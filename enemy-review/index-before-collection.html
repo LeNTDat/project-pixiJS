@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enemy asset review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e151f;color:#edf4fe;font:14px/1.5 system-ui}main{max-width:1240px;padding:24px;margin:auto}header,nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1px;font-size:28px}small,label,dt{color:#9eb3c9;font-size:12px}a,small,b{color:#81ded0}a{margin-right:12px}button,select{background:#233347;color:#edf4fe;border:1px solid #354862;padding:8px 11px;border-radius:6px;font:inherit;cursor:pointer}select{display:block;width:100%}button:hover,select:hover{border-color:#81ded0}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],#play{background:#81ded0;color:#10212b}nav{margin:14px 0}.note{color:#ffcb83}section,aside,.stage{border:1px solid #2d4055;background:#161f2c;border-radius:10px;padding:16px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:14px}.stage{padding:0;overflow:auto;max-height:75vh;display:grid;min-height:340px;place-items:safe center}canvas,img{image-rendering:pixelated}.check{background:repeating-conic-gradient(#2a3748 0 25%,#202b3a 0 50%) 0/24px 24px}.light{background:#f5f2ea}.dark{background:#101620}.stage p{max-width:340px;text-align:center;background:#111e2e;padding:24px;border-radius:10px}dt{margin-top:7px}dd{margin:0;overflow-wrap:anywhere}dl{margin:0}input{accent-color:#81ded0}#seek{flex:1;min-width:80px}.transport{margin-top:12px}section+section,footer{margin-top:16px}img{max-width:100%}summary{cursor:pointer}footer{color:#9eb3c9} [hidden]{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr}main{padding:12px}}
+</style>
+<main><header><div><small>ART REVIEW &nbsp; / &nbsp; LOCAL SNAPSHOT</small><h1>Enemy asset review</h1></div><div><a href="audit.md">Audit report</a><a href="inventory.json">Inventory</a></div></header>
+<p class="note">0 of 4 active enemy families located · 0 of 10 Slime variants · Player reference and unclassified legacy exports available</p>
+<nav><button id="inspect" aria-pressed="true">Frame inspector</button><button id="compare" aria-pressed="false">Size comparison</button><button id="sheets" aria-pressed="false">Sheets & GIFs</button></nav>
+<section id="inspector">
+<div class="bar"><label>Character<select id="enemy"><option>Player</option><optgroup label="Active · missing"><option>Goblin</option><option>Orc</option><option>Slime</option><option>Dragon</option></optgroup><optgroup label="Separate · identity unverified"><option value="Legacy">Legacy soldier</option></optgroup></select></label>
+<label>Slime variant<select id="variant"></select></label><label>Animation<select id="clip"></select></label>
+<label>Facing<select id="face"><option>Right</option><option>Left</option></select></label>
+<label>Speed<select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+<label>Scale<select id="zoom"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+<label>Background<select id="bg"><option value="check">Checkerboard</option><option value="dark">Dark</option><option value="light">Light</option></select></label></div>
+<div class="layout"><div><div id="stage" class="stage check"><canvas id="screen"></canvas><p id="missing" hidden></p></div>
+<div class="bar transport"><button id="play">Play</button><button id="pause">Pause</button><button id="restart">Restart</button><button id="prev" aria-label="Previous frame">◀</button><input type="range" id="seek" min="1" aria-label="Frame"><button id="next" aria-label="Next frame">▶</button><output id="index"></output></div></div>
+<aside><h2 id="name"></h2><div class="bar"><label><input type="checkbox" id="baseline" checked>Baseline</label><label><input type="checkbox" id="anchor" checked>Anchor</label><label><input type="checkbox" id="bounds">Bounds</label><label><input type="checkbox" id="grid">Grid</label></div><dl id="stats"></dl><p id="warning" class="note"></p></aside></div></section>
+<section hidden id="sizes"><h2>Shared ground · one logical pixel scale</h2><p>Player idle 01 measures 89 px high. Enemy labels show design targets only. No enemy ratios or deviations can be measured.</p><img src="comparison.png" alt="Player at native scale beside four missing exports"><p><a href="comparison-4x.png">Open 4× comparison</a></p></section>
+<section hidden id="downloads"><h2>Review files</h2><p>Missing-asset sheets contain text only. The legacy sequences use an illustrative 100 ms per frame and repeat for inspection.</p><div id="links"></div></section>
+<footer>Local checkouts only · Pixel_art_agent 20eb923 &nbsp; / &nbsp; project-pixiJS 4abeba5 · No artwork corrections</footer></main>
+<script src="assets.js"></script><script>
+const $=id=>document.getElementById(id),value=id=>$(id).value,yes=id=>$(id).checked
+const ctx=$('screen').getContext('2d'),images=new Map()
+let track,i=0,playing=false,last=0,elapsed=0
+for(const [id,page] of Object.entries({inspect:'inspector',compare:'sizes',sheets:'downloads'}))$(id).onclick=()=>{
+ pause();for(const n of ['inspect','compare','sheets'])$(n).setAttribute('aria-pressed',String(n===id))
+ for(const n of ['inspector','sizes','downloads'])$(n).hidden=n!==page
+}
+function options(id,names){$(id).replaceChildren(...names.map(n=>new Option(n,n)))}
+options('variant',audit.variants)
+function choose(){
+ const name=value('enemy')
+ $('variant').disabled=name!=='Slime'
+ options('clip',audit.targets[name]?['idle','walk','run','attack','hit','death','jump','flying','special']:Object.keys(audit.data).filter(k=>k.startsWith(name+' / ')).map(k=>k.split(' / ')[1]))
+ load()
+}
+function load(){
+ pause();i=elapsed=0
+ const n=value('enemy'),c=value('clip')
+ track=audit.data[n+' / '+c]
+ $('name').textContent=(n==='Slime'?value('variant')+' ':'')+(n==='Legacy'?'Legacy soldier':n)
+ $('screen').hidden=!track;$('missing').hidden=!!track
+ for(const id of ['play','pause','restart','prev','next','seek'])$(id).disabled=!track
+ if(!track){
+ const expected=audit.targets[n][['idle','walk','run'].indexOf(c)]
+ $('stats').textContent=c+' · 0 frames found'+(expected?' / '+expected+' expected':'')
+ $('missing').textContent=$('name').textContent+' · '+c+' — No source or runtime export located.'
+ $('warning').textContent='Size, anchor, duration and loop unknown.';$('index').textContent='—';$('seek').max=1;return
+ }
+ $('seek').max=track.frames.length
+ $('warning').textContent=track.anchor?'':'Legacy only. No anchor or timing metadata. Preview uses 100 ms and repeats. File order may span multiple actions.'
+ draw()
+}
+function draw(){
+ if(!track)return
+ const f=track.frames[i],s=+value('zoom'),flip=value('face')==='Left',w=f.w*s,h=f.h*s
+ const cv=$('screen');cv.width=w;cv.height=h;ctx.imageSmoothingEnabled=false
+ let img=images.get(f)
+ if(!img){img=new Image();images.set(f,img);img.onload=()=>{if(track?.frames[i]===f)draw()};img.src=f.url}
+ if(img.complete&&img.naturalWidth){ctx.save();if(flip){ctx.translate(w,0);ctx.scale(-1,1)}ctx.drawImage(img,0,0,w,h);ctx.restore()}
+ if(yes('grid')&&s>1){ctx.fillStyle='#8096bb55';for(let x=0;x<w;x+=s)ctx.fillRect(x,0,1,h);for(let y=0;y<h;y+=s)ctx.fillRect(0,y,w,1)}
+ if(yes('bounds')&&f.width){ctx.strokeStyle='#ffb35a';ctx.strokeRect((flip?f.w-f.x-f.width:f.x)*s+.5,f.y*s+.5,f.width*s-1,f.height*s-1)}
+ if(track.anchor){const x=(flip?f.w-track.anchor[0]:track.anchor[0])*s,y=track.anchor[1]*s
+ if(yes('baseline')){ctx.fillStyle='#68e5cc';ctx.fillRect(0,y,w,1)}
+ if(yes('anchor')){ctx.fillStyle='#ff5375';ctx.fillRect(x-5,y-1,11,3);ctx.fillRect(x-1,y-5,3,11)}}
+ $('seek').value=i+1;$('index').textContent=(i+1)+' / '+track.frames.length
+ const info={'Source':track.source+'/'+f.file,'Canvas · visible':f.w+' × '+f.h+' · '+(f.width?f.width+' × '+f.height:'empty'),'Animation':value('clip')+' · '+track.unique+' unique frames','Frame · total':f.ms?f.ms+' ms · '+track.frames.reduce((a,b)=>a+b.ms,0)+' ms':'Unknown','Loop':track.loop===null?'Unknown':track.loop?'Yes':'No','Ground anchor':track.anchor?.join(', ')??'Unknown'}
+ $('stats').innerHTML=Object.entries(info).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')
+}
+function pause(){playing=false;$('play').textContent='Play'}
+function play(){if(!track||playing)return;playing=true;last=performance.now();$('play').textContent='Playing'}
+function step(j){pause();elapsed=0;i=(j+track.frames.length)%track.frames.length;draw()}
+function tick(t){
+ if(playing){elapsed+=(t-last)*Number(value('speed'));last=t
+ while(elapsed>=(track.frames[i].ms??100)){elapsed-=track.frames[i].ms??100
+ if(i===track.frames.length-1&&track.loop===false){pause();elapsed=0;break}
+ i=(i+1)%track.frames.length;draw()}}
+ requestAnimationFrame(tick)
+}
+$('play').onclick=play;$('pause').onclick=pause;$('restart').onclick=()=>{step(0);play()}
+$('next').onclick=()=>step(i+1);$('prev').onclick=()=>step(i-1);$('seek').oninput=()=>step(+value('seek')-1)
+$('enemy').onchange=choose;$('variant').onchange=$('clip').onchange=load
+for(const id of ['zoom','face','bounds','anchor','grid','baseline'])$(id).onchange=draw
+$('bg').onchange=()=>$('stage').className='stage '+value('bg')
+$('links').innerHTML=['active','comparison','slimes','Goblin','Orc','Slime','Dragon','legacy'].map(k=>'<p>'+k+' &nbsp; <a href="'+k+'.png">Native</a><a href="'+k+'-4x.png">4×</a></p>').join('')+'<h3>Animated previews</h3>'+['player-idle','player-walk','player-run','player-turn_left','player-turn_right','Legacy-Unclassified','Legacy-Attack-1','Legacy-Attack-2','Legacy-Attack-3','Legacy-Hurt'].map(n=>'<a href="'+n+'.gif">'+n+'</a> ').join('')
+choose();requestAnimationFrame(tick)
+</script></html>

@@ -1,0 +1,4610 @@
+{
+  "Goblin / idle": {
+    "source": "assets/enemies/goblin/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 18,
+        "width": 48,
+        "height": 62,
+        "bottom": 80,
+        "count": 1606,
+        "groups": [
+          1606
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 18,
+        "width": 48,
+        "height": 62,
+        "bottom": 80,
+        "count": 1608,
+        "groups": [
+          1608
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 19,
+        "width": 48,
+        "height": 61,
+        "bottom": 80,
+        "count": 1595,
+        "groups": [
+          1595
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 20,
+        "width": 48,
+        "height": 60,
+        "bottom": 80,
+        "count": 1577,
+        "groups": [
+          1577
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 20,
+        "width": 48,
+        "height": 60,
+        "bottom": 80,
+        "count": 1570,
+        "groups": [
+          1570
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 18,
+        "width": 48,
+        "height": 62,
+        "bottom": 80,
+        "count": 1601,
+        "groups": [
+          1601
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      45,
+      80
+    ],
+    "loop": true,
+    "gif": "collection/Goblin-idle.gif"
+  },
+  "Goblin / walk": {
+    "source": "assets/enemies/goblin/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 19,
+        "width": 48,
+        "height": 61,
+        "bottom": 80,
+        "count": 1606,
+        "groups": [
+          1606
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_002.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 20,
+        "width": 48,
+        "height": 60,
+        "bottom": 80,
+        "count": 1537,
+        "groups": [
+          1537
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_003.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 17,
+        "width": 48,
+        "height": 63,
+        "bottom": 80,
+        "count": 1503,
+        "groups": [
+          1503
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_004.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 16,
+        "width": 52,
+        "height": 64,
+        "bottom": 80,
+        "count": 1616,
+        "groups": [
+          1616
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_005.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 19,
+        "width": 54,
+        "height": 61,
+        "bottom": 80,
+        "count": 1629,
+        "groups": [
+          1629
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_006.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 20,
+        "width": 50,
+        "height": 60,
+        "bottom": 80,
+        "count": 1551,
+        "groups": [
+          1551
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_007.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 17,
+        "width": 48,
+        "height": 63,
+        "bottom": 80,
+        "count": 1510,
+        "groups": [
+          1510
+        ],
+        "ms": 95
+      },
+      {
+        "file": "frame_008.png",
+        "w": 112,
+        "h": 88,
+        "x": 25,
+        "y": 16,
+        "width": 48,
+        "height": 64,
+        "bottom": 80,
+        "count": 1601,
+        "groups": [
+          1601
+        ],
+        "ms": 95
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      45,
+      80
+    ],
+    "loop": true,
+    "gif": "collection/Goblin-walk.gif"
+  },
+  "Goblin / run": {
+    "source": "assets/enemies/goblin/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 112,
+        "h": 88,
+        "x": 26,
+        "y": 20,
+        "width": 51,
+        "height": 60,
+        "bottom": 80,
+        "count": 1651,
+        "groups": [
+          1651
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_002.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 21,
+        "width": 48,
+        "height": 59,
+        "bottom": 80,
+        "count": 1546,
+        "groups": [
+          1546
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_003.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 16,
+        "width": 48,
+        "height": 64,
+        "bottom": 80,
+        "count": 1539,
+        "groups": [
+          1539
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_004.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 15,
+        "width": 54,
+        "height": 65,
+        "bottom": 80,
+        "count": 1673,
+        "groups": [
+          1673
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_005.png",
+        "w": 112,
+        "h": 88,
+        "x": 26,
+        "y": 20,
+        "width": 57,
+        "height": 60,
+        "bottom": 80,
+        "count": 1671,
+        "groups": [
+          1671
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_006.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 21,
+        "width": 52,
+        "height": 59,
+        "bottom": 80,
+        "count": 1583,
+        "groups": [
+          1583
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_007.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 16,
+        "width": 48,
+        "height": 64,
+        "bottom": 80,
+        "count": 1552,
+        "groups": [
+          1552
+        ],
+        "ms": 67
+      },
+      {
+        "file": "frame_008.png",
+        "w": 112,
+        "h": 88,
+        "x": 28,
+        "y": 15,
+        "width": 48,
+        "height": 65,
+        "bottom": 80,
+        "count": 1632,
+        "groups": [
+          1632
+        ],
+        "ms": 67
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      45,
+      80
+    ],
+    "loop": true,
+    "gif": "collection/Goblin-run.gif"
+  },
+  "Orc / idle": {
+    "source": "assets/enemies/orc/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 25,
+        "width": 107,
+        "height": 111,
+        "bottom": 136,
+        "count": 6943,
+        "groups": [
+          6943
+        ],
+        "ms": 195
+      },
+      {
+        "file": "frame_002.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 26,
+        "width": 108,
+        "height": 110,
+        "bottom": 136,
+        "count": 6914,
+        "groups": [
+          6914
+        ],
+        "ms": 195
+      },
+      {
+        "file": "frame_003.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 28,
+        "width": 108,
+        "height": 108,
+        "bottom": 136,
+        "count": 6829,
+        "groups": [
+          6829
+        ],
+        "ms": 195
+      },
+      {
+        "file": "frame_004.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 29,
+        "width": 107,
+        "height": 107,
+        "bottom": 136,
+        "count": 6811,
+        "groups": [
+          6811
+        ],
+        "ms": 195
+      },
+      {
+        "file": "frame_005.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 25,
+        "width": 106,
+        "height": 111,
+        "bottom": 136,
+        "count": 6851,
+        "groups": [
+          6851
+        ],
+        "ms": 195
+      },
+      {
+        "file": "frame_006.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 23,
+        "width": 106,
+        "height": 113,
+        "bottom": 136,
+        "count": 6912,
+        "groups": [
+          6912
+        ],
+        "ms": 195
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      80,
+      136
+    ],
+    "loop": true,
+    "gif": "collection/Orc-idle.gif"
+  },
+  "Orc / walk": {
+    "source": "assets/enemies/orc/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 26,
+        "width": 99,
+        "height": 110,
+        "bottom": 136,
+        "count": 6843,
+        "groups": [
+          6843
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_002.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 27,
+        "width": 102,
+        "height": 109,
+        "bottom": 136,
+        "count": 6545,
+        "groups": [
+          6545
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_003.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 24,
+        "width": 107,
+        "height": 112,
+        "bottom": 136,
+        "count": 6362,
+        "groups": [
+          6362
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_004.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 23,
+        "width": 112,
+        "height": 113,
+        "bottom": 136,
+        "count": 6757,
+        "groups": [
+          6757
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_005.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 26,
+        "width": 115,
+        "height": 110,
+        "bottom": 136,
+        "count": 6841,
+        "groups": [
+          6841
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_006.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 23,
+        "width": 112,
+        "height": 113,
+        "bottom": 136,
+        "count": 6582,
+        "groups": [
+          6582
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_007.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 18,
+        "width": 107,
+        "height": 118,
+        "bottom": 136,
+        "count": 6435,
+        "groups": [
+          6435
+        ],
+        "ms": 148
+      },
+      {
+        "file": "frame_008.png",
+        "w": 192,
+        "h": 148,
+        "x": 48,
+        "y": 19,
+        "width": 102,
+        "height": 117,
+        "bottom": 136,
+        "count": 6848,
+        "groups": [
+          6848
+        ],
+        "ms": 148
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      80,
+      136
+    ],
+    "loop": true,
+    "gif": "collection/Orc-walk.gif"
+  },
+  "Orc / run": {
+    "source": "assets/enemies/orc/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 192,
+        "h": 148,
+        "x": 40,
+        "y": 27,
+        "width": 112,
+        "height": 109,
+        "bottom": 136,
+        "count": 6942,
+        "groups": [
+          6942
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_002.png",
+        "w": 192,
+        "h": 148,
+        "x": 49,
+        "y": 28,
+        "width": 106,
+        "height": 108,
+        "bottom": 136,
+        "count": 6526,
+        "groups": [
+          6526
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_003.png",
+        "w": 192,
+        "h": 148,
+        "x": 56,
+        "y": 23,
+        "width": 107,
+        "height": 113,
+        "bottom": 136,
+        "count": 6487,
+        "groups": [
+          6487
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_004.png",
+        "w": 192,
+        "h": 148,
+        "x": 49,
+        "y": 22,
+        "width": 122,
+        "height": 114,
+        "bottom": 136,
+        "count": 6894,
+        "groups": [
+          6894
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_005.png",
+        "w": 192,
+        "h": 148,
+        "x": 40,
+        "y": 27,
+        "width": 134,
+        "height": 109,
+        "bottom": 136,
+        "count": 7093,
+        "groups": [
+          7093
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_006.png",
+        "w": 192,
+        "h": 148,
+        "x": 49,
+        "y": 24,
+        "width": 122,
+        "height": 112,
+        "bottom": 136,
+        "count": 6633,
+        "groups": [
+          6633
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_007.png",
+        "w": 192,
+        "h": 148,
+        "x": 56,
+        "y": 17,
+        "width": 107,
+        "height": 119,
+        "bottom": 136,
+        "count": 6557,
+        "groups": [
+          6557
+        ],
+        "ms": 100
+      },
+      {
+        "file": "frame_008.png",
+        "w": 192,
+        "h": 148,
+        "x": 49,
+        "y": 18,
+        "width": 106,
+        "height": 118,
+        "bottom": 136,
+        "count": 6898,
+        "groups": [
+          6898
+        ],
+        "ms": 100
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      80,
+      136
+    ],
+    "loop": true,
+    "gif": "collection/Orc-run.gif"
+  },
+  "Green Slime / idle": {
+    "source": "assets/enemies/slime/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Green-Slime-idle.gif"
+  },
+  "Green Slime / walk": {
+    "source": "assets/enemies/slime/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Green-Slime-walk.gif"
+  },
+  "Green Slime / run": {
+    "source": "assets/enemies/slime/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Green-Slime-run.gif"
+  },
+  "Blue Slime / idle": {
+    "source": "assets/enemies/slime/blue/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Blue-Slime-idle.gif"
+  },
+  "Blue Slime / walk": {
+    "source": "assets/enemies/slime/blue/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Blue-Slime-walk.gif"
+  },
+  "Blue Slime / run": {
+    "source": "assets/enemies/slime/blue/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Blue-Slime-run.gif"
+  },
+  "Red Slime / idle": {
+    "source": "assets/enemies/slime/red/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Red-Slime-idle.gif"
+  },
+  "Red Slime / walk": {
+    "source": "assets/enemies/slime/red/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Red-Slime-walk.gif"
+  },
+  "Red Slime / run": {
+    "source": "assets/enemies/slime/red/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Red-Slime-run.gif"
+  },
+  "Yellow Slime / idle": {
+    "source": "assets/enemies/slime/yellow/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Yellow-Slime-idle.gif"
+  },
+  "Yellow Slime / walk": {
+    "source": "assets/enemies/slime/yellow/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Yellow-Slime-walk.gif"
+  },
+  "Yellow Slime / run": {
+    "source": "assets/enemies/slime/yellow/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Yellow-Slime-run.gif"
+  },
+  "Purple Slime / idle": {
+    "source": "assets/enemies/slime/purple/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Purple-Slime-idle.gif"
+  },
+  "Purple Slime / walk": {
+    "source": "assets/enemies/slime/purple/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Purple-Slime-walk.gif"
+  },
+  "Purple Slime / run": {
+    "source": "assets/enemies/slime/purple/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Purple-Slime-run.gif"
+  },
+  "Cyan Slime / idle": {
+    "source": "assets/enemies/slime/cyan/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Cyan-Slime-idle.gif"
+  },
+  "Cyan Slime / walk": {
+    "source": "assets/enemies/slime/cyan/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Cyan-Slime-walk.gif"
+  },
+  "Cyan Slime / run": {
+    "source": "assets/enemies/slime/cyan/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Cyan-Slime-run.gif"
+  },
+  "Pink Slime / idle": {
+    "source": "assets/enemies/slime/pink/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Pink-Slime-idle.gif"
+  },
+  "Pink Slime / walk": {
+    "source": "assets/enemies/slime/pink/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Pink-Slime-walk.gif"
+  },
+  "Pink Slime / run": {
+    "source": "assets/enemies/slime/pink/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Pink-Slime-run.gif"
+  },
+  "Black Slime / idle": {
+    "source": "assets/enemies/slime/black/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Black-Slime-idle.gif"
+  },
+  "Black Slime / walk": {
+    "source": "assets/enemies/slime/black/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Black-Slime-walk.gif"
+  },
+  "Black Slime / run": {
+    "source": "assets/enemies/slime/black/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Black-Slime-run.gif"
+  },
+  "White Slime / idle": {
+    "source": "assets/enemies/slime/white/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/White-Slime-idle.gif"
+  },
+  "White Slime / walk": {
+    "source": "assets/enemies/slime/white/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/White-Slime-walk.gif"
+  },
+  "White Slime / run": {
+    "source": "assets/enemies/slime/white/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/White-Slime-run.gif"
+  },
+  "Orange Slime / idle": {
+    "source": "assets/enemies/slime/orange/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 35,
+        "width": 43,
+        "height": 37,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 34,
+        "width": 43,
+        "height": 38,
+        "bottom": 72,
+        "count": 1322,
+        "groups": [
+          1322
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 155
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 37,
+        "width": 47,
+        "height": 35,
+        "bottom": 72,
+        "count": 1329,
+        "groups": [
+          1329
+        ],
+        "ms": 155
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Orange-Slime-idle.gif"
+  },
+  "Orange Slime / walk": {
+    "source": "assets/enemies/slime/orange/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 26,
+        "y": 36,
+        "width": 45,
+        "height": 36,
+        "bottom": 72,
+        "count": 1308,
+        "groups": [
+          1308
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 23,
+        "y": 42,
+        "width": 53,
+        "height": 30,
+        "bottom": 72,
+        "count": 1278,
+        "groups": [
+          1278
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 29,
+        "y": 28,
+        "width": 41,
+        "height": 40,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 28,
+        "width": 43,
+        "height": 37,
+        "bottom": 65,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 30,
+        "width": 42,
+        "height": 39,
+        "bottom": 69,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 115
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 43,
+        "width": 56,
+        "height": 29,
+        "bottom": 72,
+        "count": 1287,
+        "groups": [
+          1287
+        ],
+        "ms": 115
+      }
+    ],
+    "unique": 6,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Orange-Slime-walk.gif"
+  },
+  "Orange Slime / run": {
+    "source": "assets/enemies/slime/orange/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 96,
+        "h": 80,
+        "x": 25,
+        "y": 38,
+        "width": 47,
+        "height": 34,
+        "bottom": 72,
+        "count": 1292,
+        "groups": [
+          1292
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_002.png",
+        "w": 96,
+        "h": 80,
+        "x": 20,
+        "y": 45,
+        "width": 59,
+        "height": 27,
+        "bottom": 72,
+        "count": 1277,
+        "groups": [
+          1277
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_003.png",
+        "w": 96,
+        "h": 80,
+        "x": 30,
+        "y": 24,
+        "width": 40,
+        "height": 41,
+        "bottom": 65,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_004.png",
+        "w": 96,
+        "h": 80,
+        "x": 31,
+        "y": 12,
+        "width": 37,
+        "height": 44,
+        "bottom": 56,
+        "count": 1320,
+        "groups": [
+          1320
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_005.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 14,
+        "width": 41,
+        "height": 39,
+        "bottom": 53,
+        "count": 1293,
+        "groups": [
+          1293
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_006.png",
+        "w": 96,
+        "h": 80,
+        "x": 28,
+        "y": 19,
+        "width": 39,
+        "height": 41,
+        "bottom": 60,
+        "count": 1295,
+        "groups": [
+          1295
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_007.png",
+        "w": 96,
+        "h": 80,
+        "x": 27,
+        "y": 26,
+        "width": 40,
+        "height": 42,
+        "bottom": 68,
+        "count": 1328,
+        "groups": [
+          1328
+        ],
+        "ms": 72
+      },
+      {
+        "file": "frame_008.png",
+        "w": 96,
+        "h": 80,
+        "x": 17,
+        "y": 46,
+        "width": 61,
+        "height": 26,
+        "bottom": 72,
+        "count": 1272,
+        "groups": [
+          1272
+        ],
+        "ms": 72
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      48,
+      72
+    ],
+    "loop": true,
+    "gif": "collection/Orange-Slime-run.gif"
+  },
+  "Dragon / idle": {
+    "source": "assets/enemies/dragon/idle",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 31,
+        "width": 384,
+        "height": 223,
+        "bottom": 254,
+        "count": 45051,
+        "groups": [
+          45051
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_002.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 386,
+        "height": 222,
+        "bottom": 254,
+        "count": 45136,
+        "groups": [
+          45136
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_003.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 30,
+        "width": 387,
+        "height": 224,
+        "bottom": 254,
+        "count": 45165,
+        "groups": [
+          45165
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_004.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 30,
+        "width": 386,
+        "height": 224,
+        "bottom": 254,
+        "count": 45026,
+        "groups": [
+          45026
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_005.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 384,
+        "height": 222,
+        "bottom": 254,
+        "count": 44832,
+        "groups": [
+          44832
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_006.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 34,
+        "width": 382,
+        "height": 220,
+        "bottom": 254,
+        "count": 44652,
+        "groups": [
+          44652
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_007.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 33,
+        "width": 381,
+        "height": 221,
+        "bottom": 254,
+        "count": 44623,
+        "groups": [
+          44623
+        ],
+        "ms": 190
+      },
+      {
+        "file": "frame_008.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 382,
+        "height": 222,
+        "bottom": 254,
+        "count": 44823,
+        "groups": [
+          44823
+        ],
+        "ms": 190
+      }
+    ],
+    "unique": 8,
+    "anchor": [
+      220,
+      254
+    ],
+    "loop": true,
+    "gif": "collection/Dragon-idle.gif"
+  },
+  "Dragon / walk": {
+    "source": "assets/enemies/dragon/walk",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 34,
+        "width": 384,
+        "height": 220,
+        "bottom": 254,
+        "count": 44448,
+        "groups": [
+          44448
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_002.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 33,
+        "width": 385,
+        "height": 221,
+        "bottom": 254,
+        "count": 44802,
+        "groups": [
+          44802
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_003.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 30,
+        "width": 387,
+        "height": 224,
+        "bottom": 254,
+        "count": 44762,
+        "groups": [
+          44762
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_004.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 28,
+        "width": 387,
+        "height": 226,
+        "bottom": 254,
+        "count": 44511,
+        "groups": [
+          44511
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_005.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 27,
+        "width": 387,
+        "height": 227,
+        "bottom": 254,
+        "count": 44558,
+        "groups": [
+          44558
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_006.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 28,
+        "width": 385,
+        "height": 226,
+        "bottom": 254,
+        "count": 44102,
+        "groups": [
+          44102
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_007.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 30,
+        "width": 384,
+        "height": 224,
+        "bottom": 254,
+        "count": 44284,
+        "groups": [
+          44284
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_008.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 33,
+        "width": 382,
+        "height": 221,
+        "bottom": 254,
+        "count": 44426,
+        "groups": [
+          44426
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_009.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 34,
+        "width": 381,
+        "height": 220,
+        "bottom": 254,
+        "count": 44057,
+        "groups": [
+          44057
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_010.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 381,
+        "height": 222,
+        "bottom": 254,
+        "count": 43846,
+        "groups": [
+          43846
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_011.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 31,
+        "width": 381,
+        "height": 223,
+        "bottom": 254,
+        "count": 44021,
+        "groups": [
+          44021
+        ],
+        "ms": 132
+      },
+      {
+        "file": "frame_012.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 382,
+        "height": 222,
+        "bottom": 254,
+        "count": 43965,
+        "groups": [
+          43965
+        ],
+        "ms": 132
+      }
+    ],
+    "unique": 12,
+    "anchor": [
+      220,
+      254
+    ],
+    "loop": true,
+    "gif": "collection/Dragon-walk.gif"
+  },
+  "Dragon / run": {
+    "source": "assets/enemies/dragon/run",
+    "frames": [
+      {
+        "file": "frame_001.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 32,
+        "width": 390,
+        "height": 222,
+        "bottom": 254,
+        "count": 46035,
+        "groups": [
+          46035
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_002.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 33,
+        "width": 391,
+        "height": 221,
+        "bottom": 254,
+        "count": 44974,
+        "groups": [
+          44974
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_003.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 27,
+        "width": 393,
+        "height": 227,
+        "bottom": 254,
+        "count": 44078,
+        "groups": [
+          44078
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_004.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 23,
+        "width": 393,
+        "height": 231,
+        "bottom": 254,
+        "count": 43713,
+        "groups": [
+          43713
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_005.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 22,
+        "width": 393,
+        "height": 232,
+        "bottom": 254,
+        "count": 44735,
+        "groups": [
+          44735
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_006.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 24,
+        "width": 391,
+        "height": 230,
+        "bottom": 254,
+        "count": 45486,
+        "groups": [
+          45486
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_007.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 28,
+        "width": 390,
+        "height": 226,
+        "bottom": 254,
+        "count": 46160,
+        "groups": [
+          46160
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_008.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 33,
+        "width": 388,
+        "height": 221,
+        "bottom": 254,
+        "count": 44699,
+        "groups": [
+          44699
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_009.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 31,
+        "width": 387,
+        "height": 223,
+        "bottom": 254,
+        "count": 43078,
+        "groups": [
+          43078
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_010.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 27,
+        "width": 387,
+        "height": 227,
+        "bottom": 254,
+        "count": 42476,
+        "groups": [
+          42476
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_011.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 26,
+        "width": 387,
+        "height": 228,
+        "bottom": 254,
+        "count": 43724,
+        "groups": [
+          43724
+        ],
+        "ms": 87
+      },
+      {
+        "file": "frame_012.png",
+        "w": 432,
+        "h": 272,
+        "x": 15,
+        "y": 28,
+        "width": 388,
+        "height": 226,
+        "bottom": 254,
+        "count": 44927,
+        "groups": [
+          44927
+        ],
+        "ms": 87
+      }
+    ],
+    "unique": 12,
+    "anchor": [
+      220,
+      254
+    ],
+    "loop": true,
+    "gif": "collection/Dragon-run.gif"
+  }
+}
