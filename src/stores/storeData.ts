@@ -23,8 +23,10 @@ export type Display = {
     fullscreen: boolean
 }
 
+import type {EnemyManager} from '../pixi/enemies'
+export const enemyLab=import.meta.env.DEV&&new URLSearchParams(location.search).has('enemy-lab')
 export const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('equipment-lab')
-const storageKey = lab?'pixi.lab.display.v1':'pixi.display.v1'
+const storageKey = enemyLab?'pixi.lab.enemy.display.v1':lab?'pixi.lab.display.v1':'pixi.display.v1'
 export const defaults: Display = { resolution: '1920', scale: 1, pixelPerfect: true, fullscreen: false }
 function readDisplay(): Display {
     try {
@@ -38,7 +40,7 @@ function readDisplay(): Display {
     return defaults
 }
 
-const gameplayKey = lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
+const gameplayKey = enemyLab?'pixi.lab.enemy.gameplay.v1':lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
 function validatedGameplay(input: unknown, base = gameplayDefaults): Gameplay {
     const result = { ...base }
     if (!input || typeof input !== 'object') return result
@@ -54,7 +56,7 @@ function readGameplay() {
     catch { return { ...gameplayDefaults } }
 }
 
-const trainingKey = lab?'pixi.lab.training.v1':'pixi.training.v1'
+const trainingKey = enemyLab?'pixi.lab.enemy.training.v1':lab?'pixi.lab.training.v1':'pixi.training.v1'
 function readTraining(): Training {
     const config = structuredClone(trainingDefaults)
     try {
@@ -81,10 +83,10 @@ function readTraining(): Training {
     return config
 }
 import {discover} from '../pixi/inventory'
-const inventoryKey=lab?'pixi.lab.inventory.v1':'pixi.inventory.v1'
+const inventoryKey=enemyLab?'pixi.lab.enemy.inventory.v1':lab?'pixi.lab.inventory.v1':'pixi.inventory.v1'
 function readInventory() {
     try {
-        const saved=localStorage.getItem(inventoryKey) ?? (lab?null:localStorage.getItem('pixi.equipment.v1'))
+        const saved=localStorage.getItem(inventoryKey) ?? (lab||enemyLab?null:localStorage.getItem('pixi.equipment.v1'))
         const inventory=discover(restore(JSON.parse(saved || 'null')))
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         return inventory
@@ -93,6 +95,9 @@ function readInventory() {
 const training = readTraining()
 const initialState = {
     inventory: readInventory(),
+    enemies:null as EnemyManager|null,
+    enemyTick:0,
+    autoSpawn:false,
     command: null as Command|null,
     combatTarget:null as string|null,
     meters:{player:[] as Meter[],dummy:[] as Meter[]},

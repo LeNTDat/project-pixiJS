@@ -354,7 +354,14 @@ export class PowerState{
    if(!this.v.health)break
    this.marks.push({x:e.x,source:e.source,end:this.time+300,type:e.type})
    const dy=e.source.startsWith('Genesis')?this.center.y+40:0
-   if(Math.hypot(this.a.dummyX-e.x,dy)<=e.radius)this.emit(e)
+   if(Number.isFinite(e.radius)){
+    for(const target of this.a.enemies.list){
+     if(!target.alive||Math.hypot(target.x-e.x,dy)>e.radius)continue
+     this.a.enemies.damage(target,{id:0,owner:'player',type:e.type,raw:e.amount,power:e.push,secondary:e.source,hit:new Set()},'fist',e.x)
+     if(target.alive&&e.status&&this.a.enemies.incoming)target.effects.build(e.status)
+    }
+   }
+   if(this.a.enemies.dummy&&Math.hypot(this.a.dummyX-e.x,dy)<=e.radius)this.emit(e)
   }
  }
 }

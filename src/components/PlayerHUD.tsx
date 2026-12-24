@@ -97,10 +97,22 @@ export function EnemyHUD({name,hp,max,children}:{name:string,hp:number,max:numbe
   </aside>
 }
 function TargetPanel(){
+  "use no memo"
   const id=store(s=>s.combatTarget)
   const health=store(s=>s.vitals.dummyHealth)
   const training=store(s=>s.training)
   const meters=store(s=>s.meters.dummy)
-  if(id!=='dummy'||health<=0)return null
+  store(s=>s.enemyTick)
+  const manager=store(s=>s.enemies)
+  const enemy=manager?.focus()
+  if(enemy&&manager)return <EnemyHUD key={enemy.id} name={enemy.name} hp={enemy.hp} max={enemy.stats.maxHealth}>
+    <div style={{background:'#12182aea',padding:'4px 10px',fontSize:12}}>
+      Lv {enemy.config.level} · {enemy.config.rank}
+      {manager.showState&&<div>{enemy.state} · {enemy.action} · {enemy.target?'Player':'–'}</div>}
+      {manager.showResources&&<div>MP {Math.ceil(enemy.mp)} · ST {Math.ceil(enemy.stamina)}</div>}
+    </div>
+    <HudEffects meters={enemy.effects.meters}/>
+  </EnemyHUD>
+  if(id!=='dummy'||health<=0||manager?.dummy===false)return null
   return <EnemyHUD key={id} name="Training Dummy" hp={health} max={dummyStats(training).maxHealth}><HudEffects meters={meters}/></EnemyHUD>
 }

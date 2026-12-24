@@ -26,7 +26,8 @@ import { createArenaView, loadShots } from './arenaView'
 import { shots, type Shot } from './rules'
 import { roll } from './balance'
 import actions from '../assets/characters/combat/actions.json'
-import { lab,useStoreData } from '../stores/storeData'
+import {loadEnemy} from './enemyView'
+import { lab,enemyLab,useStoreData } from '../stores/storeData'
 import { createCombat, createGuard, freeHand, clips as attacks, type Pose, type Equipment } from './combat'
 import { createEquipmentView } from './equipmentView'
 import { AnimatedSprite, Application, Assets, Rectangle, Texture } from 'pixi.js'
@@ -127,6 +128,12 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if(feedback.message!=='LOW MANA')scene.feedback(feedback.target, feedback.message)
     store.setState(s => ({ log: [feedback, ...s.log].slice(0, 30) }))
   })
+  arena.enemies.prepare=loadEnemy
+  store.setState({enemies:arena.enemies})
+  signal.addEventListener('abort',()=>{
+    arena.enemies.clear()
+    if(store.getState().enemies===arena.enemies)store.setState({enemies:null,autoSpawn:false})
+  },{once:true})
   const quote=new ResourceQuote()
   const label=new Text({text:'',style:{fontFamily:'monospace',fontSize:11,fontWeight:'bold',stroke:{color:0x101523,width:2}}})
   label.anchor.set(.5,1)
@@ -140,6 +147,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const powers=arena.powers
   let repairClock=0,uiClock=0,chargeStart=0,rounds=0
   powers.progress=(kind,n)=>{
+    if(enemyLab)return
     const state=store.getState()
     if(!state.inventory.items.some(it=>it.trait?.state==='SEALED'))return
     const next=awaken(state.inventory,kind,n)
@@ -352,7 +360,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       const paired=id==='dual_dagger'
       if(clip==='knife_drive'&&index===3&&!paired&&!lunged){
         lunged=true
-        const gap=(arena.dummyX-(x-app.screen.width/2)/scale)*facing
+        const gap=((arena.enemies.focus()?.x??arena.dummyX)-(x-app.screen.width/2)/scale)*facing
         const advance=swordEdge*(1-profiles.dagger.reach/profiles.melee_1h.reach)
         x+=facing*scale*Math.min(advance,Math.max(0,gap-32))
         syncPosition()
@@ -913,6 +921,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     uiClock+=ticker.deltaMS
     if(uiClock>=100){
       uiClock=0
+      if(arena.enemies.list.length||enemyLab||store.getState().enemyTick)store.setState({enemyTick:arena.enemies.list.length||enemyLab?arena.enemies.time:0})
       const id=powers.power,key='R'+id
       window.dispatchEvent(new CustomEvent('resonance',{detail:{id,seconds:Math.ceil(Math.max(0,(powers.cooldown[key]??0)-powers.time)/1000),active:powers.mode===id,armor:powers.defend(arena.stats).physicalDefense,res:powers.defend(arena.stats).res,move:powers.move,attack:arena.attackSpeed,mpRate:powers.mpRate,hpRate:powers.hpRate}}))
     }
@@ -932,9 +941,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (combat.clip && arena.blade) sweep(combat.clip,combat.frame)
     focus.tick(ticker.deltaMS,arena.vitals.dummyHealth>0)
     const beforeGuard=stamina.value
+    arena.enemies.autoSpawn=store.getState().autoSpawn
     arena.step(ticker.deltaMS,player,app.screen.width/(2*scale),-groundY/scale)
     resonance.draw(app.screen.width,groundY,scale)
-    if(!arena.vitals.dummyHealth)focus.clear()
+    if(!arena.vitals.dummyHealth||!arena.enemies.dummy)focus.clear()
     if(arena.vitals.health)stamina.tick(ticker.deltaMS,moving,staminaAction||stamina.value<beforeGuard)
     if (alive && !arena.vitals.health) {
       combat.reset()

@@ -1,0 +1,3448 @@
+{
+  "version": 1,
+  "map": "world-map-v1.png",
+  "size": [
+    960,
+    544
+  ],
+  "sheet": "point-icons.png",
+  "atlas": {
+    "city": [
+      114,
+      3,
+      24,
+      24
+    ],
+    "enemy-camp": [
+      42,
+      33,
+      24,
+      24
+    ],
+    "enemy-village": [
+      6,
+      63,
+      24,
+      24
+    ],
+    "forest": [
+      78,
+      33,
+      24,
+      24
+    ],
+    "forest-camp": [
+      114,
+      33,
+      24,
+      24
+    ],
+    "grassland": [
+      42,
+      3,
+      24,
+      24
+    ],
+    "horde": [
+      42,
+      93,
+      24,
+      24
+    ],
+    "hostile-camp": [
+      114,
+      63,
+      24,
+      24
+    ],
+    "rest-camp": [
+      6,
+      33,
+      24,
+      24
+    ],
+    "stronghold": [
+      42,
+      63,
+      24,
+      24
+    ],
+    "swamp": [
+      6,
+      93,
+      24,
+      24
+    ],
+    "trade-fair": [
+      78,
+      3,
+      24,
+      24
+    ],
+    "valley": [
+      78,
+      63,
+      24,
+      24
+    ],
+    "village": [
+      6,
+      3,
+      24,
+      24
+    ]
+  },
+  "points": [
+    {
+      "bounds": [
+        808,
+        68,
+        46,
+        40
+      ],
+      "icon": "village",
+      "id": "gold-barley",
+      "label": [
+        795,
+        110,
+        72,
+        14
+      ],
+      "layer": "Gold Barley",
+      "name": "Gold Barley",
+      "type": "Village",
+      "x": 831,
+      "y": 93,
+      "region": "Sun Meadow",
+      "category": "Safe Zone",
+      "environment": "Grassland",
+      "connected": [
+        "golden-fields",
+        "silk-fair",
+        "highcourt"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        848,
+        28,
+        23,
+        21
+      ],
+      "icon": "grassland",
+      "id": "golden-fields",
+      "label": [
+        813,
+        51,
+        84,
+        14
+      ],
+      "layer": "Golden Fields",
+      "name": "Golden Fields",
+      "type": "Grassland",
+      "x": 859,
+      "y": 38,
+      "region": "Sun Meadow",
+      "category": "Hunting Zone",
+      "environment": "Grassland",
+      "connected": [
+        "gold-barley"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        1,
+        10
+      ],
+      "danger": "Low",
+      "species": [
+        "Slime"
+      ],
+      "classes": {
+        "Slime": [
+          "SL01",
+          "SL02"
+        ]
+      },
+      "ranks": [
+        "Normal"
+      ],
+      "ai": [
+        1
+      ],
+      "spawn": "spawn-golden-fields",
+      "factions": [
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        808,
+        189,
+        47,
+        46
+      ],
+      "icon": "trade-fair",
+      "id": "silk-fair",
+      "label": [
+        799,
+        237,
+        66,
+        14
+      ],
+      "layer": "Silk Fair",
+      "name": "Silk Fair",
+      "type": "Trade Fair",
+      "x": 832,
+      "y": 217,
+      "region": "Sun Meadow",
+      "category": "Safe Zone",
+      "environment": "Grassland",
+      "connected": [
+        "gold-barley",
+        "silk-plains",
+        "highcourt",
+        "fox-hollow"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        862,
+        187,
+        23,
+        21
+      ],
+      "icon": "grassland",
+      "id": "silk-plains",
+      "label": [
+        824,
+        174,
+        72,
+        14
+      ],
+      "layer": "Silk Plains",
+      "name": "Silk Plains",
+      "type": "Grassland",
+      "x": 873,
+      "y": 197,
+      "region": "Sun Meadow",
+      "category": "Hunting Zone",
+      "environment": "Grassland",
+      "connected": [
+        "silk-fair"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        10,
+        15
+      ],
+      "danger": "Moderate",
+      "species": [
+        "Slime"
+      ],
+      "classes": {
+        "Slime": [
+          "SL01",
+          "SL02",
+          "SL03",
+          "SL04"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran"
+      ],
+      "ai": [
+        1,
+        2
+      ],
+      "spawn": "spawn-silk-plains",
+      "factions": [
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        626,
+        81,
+        79,
+        74
+      ],
+      "icon": "city",
+      "id": "highcourt",
+      "label": [
+        632,
+        160,
+        66,
+        14
+      ],
+      "layer": "Highcourt",
+      "name": "Highcourt",
+      "type": "City",
+      "x": 666,
+      "y": 126,
+      "region": "Sun Meadow",
+      "category": "Safe Zone",
+      "environment": "Grassland",
+      "connected": [
+        "gold-barley",
+        "silk-fair",
+        "highcourt-plains",
+        "sunrest"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        515,
+        16,
+        23,
+        21
+      ],
+      "icon": "grassland",
+      "id": "highcourt-plains",
+      "label": [
+        457,
+        39,
+        102,
+        14
+      ],
+      "layer": "Highcourt Plains",
+      "name": "Highcourt Plains",
+      "type": "Grassland",
+      "x": 526,
+      "y": 26,
+      "region": "Sun Meadow",
+      "category": "Hunting Zone",
+      "environment": "Grassland",
+      "connected": [
+        "highcourt"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        15,
+        18
+      ],
+      "danger": "Moderate",
+      "species": [
+        "Goblin",
+        "Slime"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Spearman",
+          "Rogue",
+          "Archer"
+        ],
+        "Slime": [
+          "SL01",
+          "SL02",
+          "SL03",
+          "SL04",
+          "SL07"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran"
+      ],
+      "ai": [
+        1,
+        2
+      ],
+      "spawn": "spawn-highcourt-plains",
+      "factions": [
+        "Goblin",
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        526,
+        191,
+        37,
+        27
+      ],
+      "icon": "rest-camp",
+      "id": "sunrest",
+      "label": [
+        518,
+        219,
+        54,
+        14
+      ],
+      "layer": "Sunrest",
+      "name": "Sunrest",
+      "type": "Rest Camp",
+      "x": 545,
+      "y": 206,
+      "region": "Sun Meadow",
+      "category": "Safe Zone",
+      "environment": "Grassland",
+      "connected": [
+        "highcourt",
+        "western-grassland"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        500,
+        248,
+        23,
+        21
+      ],
+      "icon": "grassland",
+      "id": "western-grassland",
+      "label": [
+        457,
+        271,
+        108,
+        14
+      ],
+      "layer": "Western Grassland",
+      "name": "Western Grassland",
+      "type": "Grassland",
+      "x": 511,
+      "y": 258,
+      "region": "Sun Meadow",
+      "category": "Hunting Zone",
+      "environment": "Grassland",
+      "connected": [
+        "sunrest",
+        "goblin-camp",
+        "forest-edge"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        18,
+        20
+      ],
+      "danger": "High",
+      "species": [
+        "Goblin",
+        "Slime"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Spearman",
+          "Rogue",
+          "Archer"
+        ],
+        "Slime": [
+          "SL01",
+          "SL02",
+          "SL03",
+          "SL04",
+          "SL07"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-western-grassland",
+      "factions": [
+        "Goblin",
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        473,
+        299,
+        23,
+        21
+      ],
+      "icon": "enemy-camp",
+      "id": "goblin-camp",
+      "label": [
+        448,
+        322,
+        72,
+        14
+      ],
+      "layer": "Goblin Camp",
+      "name": "Goblin Camp",
+      "type": "Enemy Camp",
+      "x": 484,
+      "y": 309,
+      "region": "Sun Meadow",
+      "category": "Enemy Territory",
+      "environment": "Grassland",
+      "connected": [
+        "western-grassland",
+        "forest-edge",
+        "mist-camp"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        20,
+        20
+      ],
+      "danger": "High",
+      "species": [
+        "Goblin"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Spearman",
+          "Rogue",
+          "Archer"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite"
+      ],
+      "ai": [
+        2,
+        3
+      ],
+      "spawn": "spawn-goblin-camp",
+      "factions": [
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        603,
+        341,
+        47,
+        41
+      ],
+      "icon": "village",
+      "id": "elderholt",
+      "label": [
+        593,
+        384,
+        66,
+        14
+      ],
+      "layer": "Elderholt",
+      "name": "Elderholt",
+      "type": "Village",
+      "x": 626,
+      "y": 363,
+      "region": "Elderwood",
+      "category": "Safe Zone",
+      "environment": "Forest",
+      "connected": [
+        "forest-edge",
+        "deep-forest",
+        "orc-hunting-ground",
+        "thorn-keep"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        550,
+        301,
+        23,
+        21
+      ],
+      "icon": "forest",
+      "id": "forest-edge",
+      "label": [
+        533,
+        327,
+        72,
+        14
+      ],
+      "layer": "Forest Edge",
+      "name": "Forest Edge",
+      "type": "Forest",
+      "x": 561,
+      "y": 311,
+      "region": "Elderwood",
+      "category": "Hunting Zone",
+      "environment": "Forest",
+      "connected": [
+        "western-grassland",
+        "goblin-camp",
+        "elderholt"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        21,
+        22
+      ],
+      "danger": "Moderate",
+      "species": [
+        "Goblin",
+        "Slime"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ],
+        "Slime": [
+          "SL01",
+          "SL03",
+          "SL04",
+          "SL05",
+          "SL07",
+          "SL09"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite"
+      ],
+      "ai": [
+        1,
+        2,
+        3
+      ],
+      "spawn": "spawn-forest-edge",
+      "factions": [
+        "Goblin",
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        815,
+        329,
+        35,
+        22
+      ],
+      "icon": "forest-camp",
+      "id": "fox-hollow",
+      "label": [
+        799,
+        353,
+        66,
+        14
+      ],
+      "layer": "Fox Hollow",
+      "name": "Fox Hollow",
+      "type": "Forest Camp",
+      "x": 828,
+      "y": 341,
+      "region": "Elderwood",
+      "category": "Hunting Zone",
+      "environment": "Forest",
+      "connected": [
+        "deep-forest",
+        "orc-encampment",
+        "silk-fair"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        22,
+        24
+      ],
+      "danger": "High",
+      "species": [
+        "Goblin",
+        "Orc",
+        "Slime"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ],
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ],
+        "Slime": [
+          "SL01",
+          "SL03",
+          "SL04",
+          "SL05",
+          "SL07",
+          "SL09",
+          "SL10"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-fox-hollow",
+      "factions": [
+        "Goblin",
+        "Orc",
+        "Slime"
+      ]
+    },
+    {
+      "bounds": [
+        766,
+        300,
+        23,
+        21
+      ],
+      "icon": "forest",
+      "id": "deep-forest",
+      "label": [
+        744,
+        323,
+        72,
+        14
+      ],
+      "layer": "Deep Forest",
+      "name": "Deep Forest",
+      "type": "Forest",
+      "x": 777,
+      "y": 310,
+      "region": "Elderwood",
+      "category": "Hunting Zone",
+      "environment": "Forest",
+      "connected": [
+        "elderholt",
+        "fox-hollow"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        23,
+        24
+      ],
+      "danger": "High",
+      "species": [
+        "Goblin",
+        "Orc"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ],
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-deep-forest",
+      "factions": [
+        "Goblin",
+        "Orc"
+      ]
+    },
+    {
+      "bounds": [
+        531,
+        455,
+        34,
+        31
+      ],
+      "icon": "enemy-village",
+      "id": "night-claw",
+      "label": [
+        512,
+        486,
+        72,
+        14
+      ],
+      "layer": "Night Claw",
+      "name": "Night Claw",
+      "type": "Enemy Village",
+      "x": 548,
+      "y": 472,
+      "region": "Elderwood",
+      "category": "Enemy Territory",
+      "environment": "Forest",
+      "connected": [
+        "orc-hunting-ground"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        25,
+        25
+      ],
+      "danger": "Extreme",
+      "species": [
+        "Goblin"
+      ],
+      "classes": {
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion",
+        "Mini Boss"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-night-claw",
+      "factions": [
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        591,
+        407,
+        23,
+        21
+      ],
+      "icon": "forest",
+      "id": "orc-hunting-ground",
+      "label": [
+        546,
+        433,
+        114,
+        14
+      ],
+      "layer": "Orc Hunting Ground",
+      "name": "Orc Hunting Ground",
+      "type": "Forest",
+      "x": 602,
+      "y": 417,
+      "region": "Elderwood",
+      "category": "Hunting Zone",
+      "environment": "Forest",
+      "connected": [
+        "elderholt",
+        "night-claw"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        26,
+        27
+      ],
+      "danger": "High",
+      "species": [
+        "Orc",
+        "Goblin"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ],
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-orc-hunting-ground",
+      "factions": [
+        "Orc",
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        773,
+        398,
+        23,
+        21
+      ],
+      "icon": "enemy-camp",
+      "id": "orc-encampment",
+      "label": [
+        742,
+        423,
+        90,
+        14
+      ],
+      "layer": "Orc Encampment",
+      "name": "Orc Encampment",
+      "type": "Enemy Camp",
+      "x": 784,
+      "y": 408,
+      "region": "Elderwood",
+      "category": "Enemy Territory",
+      "environment": "Forest",
+      "connected": [
+        "fox-hollow",
+        "thorn-keep"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        28,
+        29
+      ],
+      "danger": "High",
+      "species": [
+        "Orc"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3
+      ],
+      "spawn": "spawn-orc-encampment",
+      "factions": [
+        "Orc"
+      ]
+    },
+    {
+      "bounds": [
+        789,
+        440,
+        51,
+        48
+      ],
+      "icon": "stronghold",
+      "id": "thorn-keep",
+      "label": [
+        777,
+        489,
+        72,
+        14
+      ],
+      "layer": "Thorn Keep",
+      "name": "Thorn Keep",
+      "type": "Stronghold",
+      "x": 813,
+      "y": 469,
+      "region": "Elderwood",
+      "category": "Enemy Territory",
+      "environment": "Forest",
+      "connected": [
+        "elderholt",
+        "orc-encampment"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        30,
+        30
+      ],
+      "danger": "Extreme",
+      "species": [
+        "Orc"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion",
+        "Mini Boss"
+      ],
+      "ai": [
+        3,
+        4,
+        5
+      ],
+      "spawn": "spawn-thorn-keep",
+      "factions": [
+        "Orc"
+      ]
+    },
+    {
+      "bounds": [
+        113,
+        349,
+        46,
+        41
+      ],
+      "icon": "village",
+      "id": "millbrook",
+      "label": [
+        104,
+        392,
+        66,
+        14
+      ],
+      "layer": "Millbrook",
+      "name": "Millbrook",
+      "type": "Village",
+      "x": 136,
+      "y": 373,
+      "region": "Mist Vale",
+      "category": "Safe Zone",
+      "environment": "Riverside",
+      "connected": [
+        "misty-fields",
+        "flooded-forest"
+      ],
+      "safe": true,
+      "status": "available",
+      "level": null,
+      "danger": "Safe",
+      "species": [],
+      "classes": {},
+      "ranks": [],
+      "ai": [],
+      "spawn": null,
+      "factions": []
+    },
+    {
+      "bounds": [
+        154,
+        408,
+        23,
+        21
+      ],
+      "icon": "valley",
+      "id": "misty-fields",
+      "label": [
+        100,
+        431,
+        78,
+        14
+      ],
+      "layer": "Misty Fields",
+      "name": "Misty Fields",
+      "type": "Valley",
+      "x": 165,
+      "y": 418,
+      "region": "Mist Vale",
+      "category": "Hunting Zone",
+      "environment": "Valley",
+      "connected": [
+        "millbrook"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        31,
+        32
+      ],
+      "danger": "Moderate",
+      "species": [
+        "Slime",
+        "Goblin"
+      ],
+      "classes": {
+        "Slime": [
+          "SL02",
+          "SL05",
+          "SL06",
+          "SL07",
+          "SL09",
+          "SL10"
+        ],
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        1,
+        2,
+        3
+      ],
+      "spawn": "spawn-misty-fields",
+      "factions": [
+        "Slime",
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        318,
+        339,
+        34,
+        24
+      ],
+      "icon": "hostile-camp",
+      "id": "mist-camp",
+      "label": [
+        304,
+        363,
+        66,
+        14
+      ],
+      "layer": "Mist Camp",
+      "name": "Mist Camp",
+      "type": "Hostile Camp",
+      "x": 335,
+      "y": 351,
+      "region": "Mist Vale",
+      "category": "Enemy Territory",
+      "environment": "Swamp",
+      "connected": [
+        "goblin-camp",
+        "flooded-forest",
+        "poison-marsh"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        32,
+        35
+      ],
+      "danger": "High",
+      "species": [
+        "Slime",
+        "Goblin"
+      ],
+      "classes": {
+        "Slime": [
+          "SL02",
+          "SL05",
+          "SL06",
+          "SL07",
+          "SL08",
+          "SL09",
+          "SL10"
+        ],
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3
+      ],
+      "spawn": "spawn-mist-camp",
+      "factions": [
+        "Slime",
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        296,
+        387,
+        23,
+        21
+      ],
+      "icon": "forest",
+      "id": "flooded-forest",
+      "label": [
+        265,
+        410,
+        90,
+        14
+      ],
+      "layer": "Flooded Forest",
+      "name": "Flooded Forest",
+      "type": "Forest",
+      "x": 307,
+      "y": 397,
+      "region": "Mist Vale",
+      "category": "Hunting Zone",
+      "environment": "Forest",
+      "connected": [
+        "millbrook",
+        "mist-camp",
+        "poison-marsh"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        34,
+        35
+      ],
+      "danger": "High",
+      "species": [
+        "Slime",
+        "Goblin"
+      ],
+      "classes": {
+        "Slime": [
+          "SL02",
+          "SL05",
+          "SL06",
+          "SL07",
+          "SL08",
+          "SL09",
+          "SL10"
+        ],
+        "Goblin": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-flooded-forest",
+      "factions": [
+        "Slime",
+        "Goblin"
+      ]
+    },
+    {
+      "bounds": [
+        326,
+        445,
+        23,
+        21
+      ],
+      "icon": "swamp",
+      "id": "poison-marsh",
+      "label": [
+        300,
+        429,
+        78,
+        14
+      ],
+      "layer": "Poison Marsh",
+      "name": "Poison Marsh",
+      "type": "Swamp",
+      "x": 337,
+      "y": 455,
+      "region": "Mist Vale",
+      "category": "Hunting Zone",
+      "environment": "Swamp",
+      "connected": [
+        "mist-camp",
+        "flooded-forest",
+        "bog-outskirts",
+        "bog-teeth"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        36,
+        37
+      ],
+      "danger": "High",
+      "species": [
+        "Orc"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-poison-marsh",
+      "factions": [
+        "Orc"
+      ]
+    },
+    {
+      "bounds": [
+        416,
+        434,
+        23,
+        21
+      ],
+      "icon": "swamp",
+      "id": "bog-outskirts",
+      "label": [
+        394,
+        458,
+        84,
+        14
+      ],
+      "layer": "Bog Outskirts",
+      "name": "Bog Outskirts",
+      "type": "Swamp",
+      "x": 427,
+      "y": 444,
+      "region": "Mist Vale",
+      "category": "Hunting Zone",
+      "environment": "Swamp",
+      "connected": [
+        "poison-marsh",
+        "bog-teeth"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        37,
+        38
+      ],
+      "danger": "High",
+      "species": [
+        "Orc"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-bog-outskirts",
+      "factions": [
+        "Orc"
+      ]
+    },
+    {
+      "bounds": [
+        354,
+        456,
+        34,
+        32
+      ],
+      "icon": "horde",
+      "id": "bog-teeth",
+      "label": [
+        339,
+        489,
+        66,
+        14
+      ],
+      "layer": "Bog Teeth",
+      "name": "Bog Teeth",
+      "type": "Horde",
+      "x": 371,
+      "y": 473,
+      "region": "Mist Vale",
+      "category": "Enemy Territory",
+      "environment": "Swamp",
+      "connected": [
+        "poison-marsh",
+        "bog-outskirts"
+      ],
+      "safe": false,
+      "status": "available",
+      "level": [
+        39,
+        40
+      ],
+      "danger": "Extreme",
+      "species": [
+        "Orc"
+      ],
+      "classes": {
+        "Orc": [
+          "Warrior",
+          "Defender",
+          "Berserker",
+          "Knight",
+          "Spearman",
+          "Rogue",
+          "Assassin",
+          "Brawler",
+          "Archer",
+          "Marksman",
+          "Mage",
+          "Shaman"
+        ]
+      },
+      "ranks": [
+        "Normal",
+        "Veteran",
+        "Elite",
+        "Champion"
+      ],
+      "ai": [
+        2,
+        3,
+        4
+      ],
+      "spawn": "spawn-bog-teeth",
+      "factions": [
+        "Orc"
+      ]
+    }
+  ],
+  "spawns": {
+    "spawn-golden-fields": {
+      "fixed": [],
+      "zone": "Outskirts",
+      "population": [
+        2,
+        4
+      ],
+      "max": 4,
+      "active": 2,
+      "attackers": 1,
+      "patrols": 1,
+      "patrolSize": 2,
+      "reinforcementGroups": 0,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 100,
+      "pursuit": 180,
+      "territory": "golden-fields",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Slime": 100
+      },
+      "slimeWeights": {
+        "SL01": 90,
+        "SL02": 10
+      },
+      "rankWeights": {
+        "Normal": 100
+      },
+      "tiers": {
+        "Slime": {
+          "SL01": [
+            1
+          ],
+          "SL02": [
+            1
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-silk-plains": {
+      "fixed": [],
+      "zone": "Wilderness",
+      "population": [
+        3,
+        6
+      ],
+      "max": 6,
+      "active": 4,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 0,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 130,
+      "pursuit": 230,
+      "territory": "silk-plains",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Slime": 100
+      },
+      "slimeWeights": {
+        "SL01": 55,
+        "SL02": 25,
+        "SL03": 15,
+        "SL04": 5
+      },
+      "rankWeights": {
+        "Normal": 77.78,
+        "Veteran": 22.22
+      },
+      "tiers": {
+        "Slime": {
+          "SL01": [
+            1,
+            2
+          ],
+          "SL02": [
+            1,
+            2
+          ],
+          "SL03": [
+            1,
+            2
+          ],
+          "SL04": [
+            1,
+            2
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-highcourt-plains": {
+      "fixed": [],
+      "zone": "Wilderness",
+      "population": [
+        3,
+        6
+      ],
+      "max": 6,
+      "active": 4,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 0,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 130,
+      "pursuit": 230,
+      "territory": "highcourt-plains",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 40,
+        "Slime": 60
+      },
+      "slimeWeights": {
+        "SL01": 40,
+        "SL02": 20,
+        "SL03": 20,
+        "SL04": 15,
+        "SL07": 5
+      },
+      "rankWeights": {
+        "Normal": 77.78,
+        "Veteran": 22.22
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2
+          ],
+          "Spearman": [
+            2
+          ],
+          "Rogue": [
+            2
+          ],
+          "Archer": [
+            2
+          ]
+        },
+        "Slime": {
+          "SL01": [
+            1,
+            2
+          ],
+          "SL02": [
+            1,
+            2
+          ],
+          "SL03": [
+            1,
+            2
+          ],
+          "SL04": [
+            1,
+            2
+          ],
+          "SL07": [
+            1,
+            2
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-western-grassland": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "western-grassland",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 65,
+        "Slime": 35
+      },
+      "slimeWeights": {
+        "SL01": 30,
+        "SL02": 25,
+        "SL03": 20,
+        "SL04": 20,
+        "SL07": 5
+      },
+      "rankWeights": {
+        "Normal": 71.43,
+        "Veteran": 20.41,
+        "Elite": 8.16
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ]
+        },
+        "Slime": {
+          "SL01": [
+            2
+          ],
+          "SL02": [
+            2
+          ],
+          "SL03": [
+            2
+          ],
+          "SL04": [
+            2
+          ],
+          "SL07": [
+            2
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-goblin-camp": {
+      "fixed": [],
+      "zone": "Camp",
+      "population": [
+        4,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 1,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 140,
+      "pursuit": 240,
+      "territory": "goblin-camp",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 71.43,
+        "Veteran": 20.41,
+        "Elite": 8.16
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-forest-edge": {
+      "fixed": [],
+      "zone": "Wilderness",
+      "population": [
+        3,
+        6
+      ],
+      "max": 6,
+      "active": 4,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 0,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 130,
+      "pursuit": 230,
+      "territory": "forest-edge",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 60,
+        "Slime": 40
+      },
+      "slimeWeights": {
+        "SL01": 40,
+        "SL03": 15,
+        "SL04": 15,
+        "SL05": 15,
+        "SL07": 5,
+        "SL09": 10
+      },
+      "rankWeights": {
+        "Normal": 71.43,
+        "Veteran": 20.41,
+        "Elite": 8.16
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3
+          ],
+          "Berserker": [
+            2,
+            3
+          ],
+          "Knight": [
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3
+          ],
+          "Brawler": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3
+          ],
+          "Marksman": [
+            2,
+            3
+          ],
+          "Mage": [
+            2,
+            3
+          ],
+          "Shaman": [
+            3
+          ]
+        },
+        "Slime": {
+          "SL01": [
+            1,
+            2
+          ],
+          "SL03": [
+            1,
+            2
+          ],
+          "SL04": [
+            1,
+            2
+          ],
+          "SL05": [
+            1,
+            2
+          ],
+          "SL07": [
+            1,
+            2
+          ],
+          "SL09": [
+            1,
+            2
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-fox-hollow": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "fox-hollow",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 45,
+        "Orc": 20,
+        "Slime": 35
+      },
+      "slimeWeights": {
+        "SL01": 20,
+        "SL03": 10,
+        "SL04": 15,
+        "SL05": 20,
+        "SL07": 5,
+        "SL09": 15,
+        "SL10": 15
+      },
+      "rankWeights": {
+        "Normal": 71.43,
+        "Veteran": 20.41,
+        "Elite": 8.16
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        },
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        },
+        "Slime": {
+          "SL01": [
+            2
+          ],
+          "SL03": [
+            2
+          ],
+          "SL04": [
+            2
+          ],
+          "SL05": [
+            2
+          ],
+          "SL07": [
+            2
+          ],
+          "SL09": [
+            2
+          ],
+          "SL10": [
+            2
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-deep-forest": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "deep-forest",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 55,
+        "Orc": 45
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 71.43,
+        "Veteran": 20.41,
+        "Elite": 8.16
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        },
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-night-claw": {
+      "fixed": [],
+      "zone": "Village",
+      "population": [
+        10,
+        18
+      ],
+      "max": 18,
+      "active": 7,
+      "attackers": 3,
+      "patrols": 3,
+      "patrolSize": 2,
+      "reinforcementGroups": 2,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 160,
+      "pursuit": 280,
+      "territory": "night-claw",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Goblin": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": {
+        "rank": "Mini Boss",
+        "name": "Goblin Chieftain",
+        "species": "Goblin",
+        "class": "Defender",
+        "tier": 4,
+        "enabled": true,
+        "count": 1
+      }
+    },
+    "spawn-orc-hunting-ground": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "orc-hunting-ground",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 70,
+        "Goblin": 30
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        },
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-orc-encampment": {
+      "fixed": [],
+      "zone": "Camp",
+      "population": [
+        4,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 1,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 140,
+      "pursuit": 240,
+      "territory": "orc-encampment",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3
+          ],
+          "Berserker": [
+            2,
+            3
+          ],
+          "Knight": [
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3
+          ],
+          "Brawler": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3
+          ],
+          "Marksman": [
+            2,
+            3
+          ],
+          "Mage": [
+            2,
+            3
+          ],
+          "Shaman": [
+            3
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-thorn-keep": {
+      "fixed": [
+        {
+          "species": "Orc",
+          "class": "Defender",
+          "rank": "Elite",
+          "tier": 3,
+          "count": 1
+        }
+      ],
+      "zone": "Stronghold",
+      "population": [
+        12,
+        20
+      ],
+      "max": 20,
+      "active": 8,
+      "attackers": 3,
+      "patrols": 3,
+      "patrolSize": 2,
+      "reinforcementGroups": 3,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 180,
+      "pursuit": 300,
+      "territory": "thorn-keep",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            3
+          ],
+          "Defender": [
+            3,
+            4
+          ],
+          "Berserker": [
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            3
+          ],
+          "Rogue": [
+            3
+          ],
+          "Assassin": [
+            3,
+            4,
+            5
+          ],
+          "Brawler": [
+            3,
+            4
+          ],
+          "Archer": [
+            3,
+            4
+          ],
+          "Marksman": [
+            3,
+            4
+          ],
+          "Mage": [
+            3,
+            4,
+            5
+          ],
+          "Shaman": [
+            3,
+            4,
+            5
+          ]
+        }
+      },
+      "special": {
+        "rank": "Mini Boss",
+        "name": "Orc Chieftain",
+        "species": "Orc",
+        "class": "Defender",
+        "tier": 4,
+        "enabled": true,
+        "count": 1
+      }
+    },
+    "spawn-misty-fields": {
+      "fixed": [],
+      "zone": "Wilderness",
+      "population": [
+        3,
+        6
+      ],
+      "max": 6,
+      "active": 4,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 0,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 130,
+      "pursuit": 230,
+      "territory": "misty-fields",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Slime": 65,
+        "Goblin": 35
+      },
+      "slimeWeights": {
+        "SL02": 35,
+        "SL05": 20,
+        "SL06": 15,
+        "SL07": 5,
+        "SL09": 15,
+        "SL10": 10
+      },
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Slime": {
+          "SL02": [
+            1,
+            2
+          ],
+          "SL05": [
+            1,
+            2
+          ],
+          "SL06": [
+            1,
+            2
+          ],
+          "SL07": [
+            1,
+            2
+          ],
+          "SL09": [
+            1,
+            2
+          ],
+          "SL10": [
+            1,
+            2
+          ]
+        },
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3
+          ],
+          "Berserker": [
+            2,
+            3
+          ],
+          "Knight": [
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3
+          ],
+          "Brawler": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3
+          ],
+          "Marksman": [
+            2,
+            3
+          ],
+          "Mage": [
+            2,
+            3
+          ],
+          "Shaman": [
+            3
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-mist-camp": {
+      "fixed": [],
+      "zone": "Camp",
+      "population": [
+        4,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 1,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 140,
+      "pursuit": 240,
+      "territory": "mist-camp",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Slime": 35,
+        "Goblin": 65
+      },
+      "slimeWeights": {
+        "SL02": 25,
+        "SL05": 25,
+        "SL06": 15,
+        "SL07": 5,
+        "SL08": 5,
+        "SL09": 15,
+        "SL10": 10
+      },
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Slime": {
+          "SL02": [
+            2
+          ],
+          "SL05": [
+            2
+          ],
+          "SL06": [
+            2
+          ],
+          "SL07": [
+            2
+          ],
+          "SL08": [
+            2
+          ],
+          "SL09": [
+            2
+          ],
+          "SL10": [
+            2
+          ]
+        },
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3
+          ],
+          "Berserker": [
+            2,
+            3
+          ],
+          "Knight": [
+            3
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3
+          ],
+          "Brawler": [
+            2,
+            3
+          ],
+          "Archer": [
+            2,
+            3
+          ],
+          "Marksman": [
+            2,
+            3
+          ],
+          "Mage": [
+            2,
+            3
+          ],
+          "Shaman": [
+            3
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-flooded-forest": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "flooded-forest",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Slime": 50,
+        "Goblin": 50
+      },
+      "slimeWeights": {
+        "SL02": 20,
+        "SL05": 25,
+        "SL06": 15,
+        "SL07": 5,
+        "SL08": 10,
+        "SL09": 10,
+        "SL10": 15
+      },
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Slime": {
+          "SL02": [
+            2
+          ],
+          "SL05": [
+            2
+          ],
+          "SL06": [
+            2
+          ],
+          "SL07": [
+            2
+          ],
+          "SL08": [
+            2
+          ],
+          "SL09": [
+            2
+          ],
+          "SL10": [
+            2
+          ]
+        },
+        "Goblin": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-poison-marsh": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "poison-marsh",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-bog-outskirts": {
+      "fixed": [],
+      "zone": "Danger",
+      "population": [
+        5,
+        8
+      ],
+      "max": 8,
+      "active": 5,
+      "attackers": 2,
+      "patrols": 2,
+      "patrolSize": 2,
+      "reinforcementGroups": 1,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 150,
+      "pursuit": 260,
+      "territory": "bog-outskirts",
+      "scoutRadius": 90,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": null
+    },
+    "spawn-bog-teeth": {
+      "fixed": [],
+      "zone": "Horde",
+      "population": [
+        15,
+        30
+      ],
+      "max": 30,
+      "active": 10,
+      "attackers": 4,
+      "patrols": 4,
+      "patrolSize": 2,
+      "reinforcementGroups": 3,
+      "groupSize": 2,
+      "spawnSeconds": 6,
+      "respawnSeconds": 90,
+      "aggro": 170,
+      "pursuit": 320,
+      "territory": "bog-teeth",
+      "scoutRadius": 60,
+      "minimumPlayerDistance": 120,
+      "speciesWeights": {
+        "Orc": 100
+      },
+      "slimeWeights": {},
+      "rankWeights": {
+        "Normal": 70,
+        "Veteran": 20,
+        "Elite": 8,
+        "Champion": 2
+      },
+      "tiers": {
+        "Orc": {
+          "Warrior": [
+            2,
+            3
+          ],
+          "Defender": [
+            2,
+            3,
+            4
+          ],
+          "Berserker": [
+            2,
+            3,
+            4
+          ],
+          "Knight": [
+            3,
+            4
+          ],
+          "Spearman": [
+            2,
+            3
+          ],
+          "Rogue": [
+            2,
+            3
+          ],
+          "Assassin": [
+            3,
+            4
+          ],
+          "Brawler": [
+            2,
+            3,
+            4
+          ],
+          "Archer": [
+            2,
+            3,
+            4
+          ],
+          "Marksman": [
+            2,
+            3,
+            4
+          ],
+          "Mage": [
+            2,
+            3,
+            4
+          ],
+          "Shaman": [
+            3,
+            4
+          ]
+        }
+      },
+      "special": {
+        "rank": "Mini Boss",
+        "name": "Orc Chieftain",
+        "species": "Orc",
+        "class": "Defender",
+        "tier": 4,
+        "enabled": false,
+        "count": 1
+      }
+    }
+  }
+}

@@ -64,6 +64,18 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
       </div>
       <button onClick={resetResources}>Reset resources</button>
     </div></details>
+    <details><summary>Practice encounter</summary><div className="equipment">
+      <button type="button" onClick={event=>{
+        const manager=store.getState().enemies
+        if(!manager||manager.list.length)return
+        const x=manager.playerX+(manager.playerX>=0?-150:150)
+        manager.spawn({species:'Slime',profile:'Green',level:1,rank:'Normal',kit:'natural'},x)
+        const menu=event.currentTarget.closest('details.display-settings')
+        if(menu instanceof HTMLDetailsElement)menu.open=false
+        window.dispatchEvent(new Event('game-panel'))
+      }}>Spar with Green Slime</button>
+      <button type="button" onClick={()=>{store.setState({autoSpawn:false});store.getState().enemies?.clear()}}>End encounter</button>
+    </div></details>
     <details><summary>Training dummy</summary><div className="equipment">
       <strong>Dummy HP {dummyHP} / {dummyStats(cfg).maxHealth}</strong>
       <label>Test attack<select value={cfg.mode} onChange={e=>{

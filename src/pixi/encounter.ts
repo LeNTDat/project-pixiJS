@@ -1,3 +1,4 @@
+import {EnemyManager,type Enemy,type Strike} from './enemies.ts'
 import {PowerState} from './powers.ts'
 import {launch,fly} from './trajectory.ts'
 import {ballistics} from './balance.ts'
@@ -39,7 +40,7 @@ export class GuardWindow {
   active(time: number) { return time >= this.start && time < this.end }
 }
 export type Fighter = Point & { aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
-export type Projectile = Attack & Point & { material?:string, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
+export type Projectile = Attack & Point & { source?:Enemy, material?:string, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
 export type Feedback = { id: number, target: Owner, message: string }
 export const initialVitals = (config: Training) => ({
   health: derive(config.player).maxHealth, mana: derive(config.player).maxMana,
@@ -53,6 +54,20 @@ export function targetBox(x: number): Box {
 }
 
 export class Encounter {
+  enemies=new EnemyManager()
+  private hand:Weapon='melee_1h'
+  private enemyAttack(event:Strike, player:Fighter){
+    const {source,x,y,raw,ranged,action}=event
+    if(!this.vitals.health||!source.alive)return
+    const attack:Attack={owner:'dummy',id:++this.sequence,hit:new Set(),raw,type:source.stats.type,
+      criticalChance:source.stats.criticalChance,criticalDamage:source.stats.criticalDamage,
+      power:source.stats.attributes.STR*.5+5,accuracy:ranged?source.stats.rangedAccuracy:undefined}
+    if(!ranged){this.contact(attack,'player',player,0,{x,y},source);return}
+    const kind=action==='attack_bow'?'bow':'wand'
+    const gravity=kind==='bow'?ballistics.bow.gravity:0
+    const velocity=launch(player.x-x,player.y-player.height*.5-y,shots[kind].speed,gravity,source.facing)
+    this.shots.push({...attack,source,kind,x,y,...velocity,gravity,lifetime:5})
+  }
   stamina=new Stamina()
   effects={player:new Effects(),dummy:new Effects()}
   command({side,key,action}:Command){
@@ -102,7 +117,7 @@ export class Encounter {
       if(!after)this.impulses.splice(i,1)
     }
     const gap=this.dummyX-playerX
-    if(grounded && Math.abs(gap)>=29 && Math.sign(gap)*(dx-dummy)>Math.abs(gap)-29){
+    if(this.enemies.dummy && grounded && Math.abs(gap)>=29 && Math.sign(gap)*(dx-dummy)>Math.abs(gap)-29){
       const ratio=(Math.abs(gap)-29)/Math.abs(dx-dummy)
       dx*=ratio
       dummy*=ratio
@@ -121,6 +136,8 @@ export class Encounter {
     this.vitals = initialVitals(config)
     this.notify = notify
     this.rng = rng
+    this.enemies.rng=rng
+    this.enemies.onRemove=id=>{this.shots=this.shots.filter(p=>p.source?.id!==id)}
     this.powers=new PowerState(this,rng)
     this.effects.player.durationScale=k=>this.powers.status(k)
     this.powers.emit=e=>{
@@ -242,6 +259,7 @@ export class Encounter {
     if (!this.attack || this.strike || !this.vitals.health) return
     const m=this.bonus.mods??{},a=effectiveAttributes(this.config.player,m)
     const attack=offense(this.stats,a,weapon??motion)
+    this.hand=weapon??this.bonus.weapon??(motion.startsWith('heavy')?'melee_2h':'melee_1h')
     this.strike = { ...attack, buildup:m.buildup,power:(attack.power+(m.knockback??0))*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',channels:this.stats.extra,
       raw: (weapon ? profiles[weapon].base*(m.baseScale??1)+weighted(weapon,a)+(m.physical??0)+(m.melee??0) : melee[motion] + this.stats.meleeDamageBonus)*damageScale }
     this.powers.attack(this.strike)
@@ -255,7 +273,8 @@ export class Encounter {
   private otherBlade:Blade|null=null
   swing(next: Blade,lane=0) {
     if (!this.strike || !this.vitals.health) return
-    if (sweptBlade((lane?this.otherBlade:this.blade) ?? next, next, targetBox(this.dummyX))) this.contact(this.strike, 'dummy',undefined,0,next.hand)
+    this.enemies.swing(this.strike,(lane?this.otherBlade:this.blade)??next,next,this.hand)
+    if (this.enemies.dummy && sweptBlade((lane?this.otherBlade:this.blade) ?? next, next, targetBox(this.dummyX))) this.contact(this.strike, 'dummy',undefined,0,next.hand)
     if(lane)this.otherBlade=next
     else this.blade = next
   }
@@ -265,7 +284,7 @@ export class Encounter {
     if (sweptBlade(blade,next,body(player))) this.contact(attack,'player',player,0,typeof origin==='number' ? {x:origin,y:player.y-player.height/2} : origin)
   }
 
-  private contact(attack: Attack, target: Owner, player?: Fighter, ago = 0, origin?: Point) {
+  private contact(attack: Attack, target: Owner, player?: Fighter, ago = 0, origin?: Point, source?:Enemy) {
     const key = target === 'player' ? 'health' : 'dummyHealth'
     if (!this.vitals[key]) return
     const stats = player ? this.stats : this.target
@@ -285,7 +304,7 @@ export class Encounter {
     if(player)defenseStats=gear.defend(defenseStats)
     else defenseStats={...defenseStats,physicalDefense:defenseStats.physicalDefense*(1-(attack.penetration??0))*
       (gear.live('break')?1-gear.counts.break*gear.val(3,.05,.0625):1)}
-    const attempt=this.effects[attack.owner].active('blind')?{...attack,accuracy:(attack.accuracy??100)-40}:attack
+    const attempt=(source?.effects??this.effects[attack.owner]).active('blind')?{...attack,accuracy:(attack.accuracy??100)-40}:attack
     const hit = resolve(attempt, target, defenseStats, !!player && dodging(player.rollMs, stats),
       item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard*gear.guardCost,player?this.bonus.mods?.guardScale:1)
     if (!hit) return
@@ -299,7 +318,13 @@ export class Encounter {
     }
     if(hit.damage&&hit.channels){
       const previous=fx.meters.filter(m=>m.left).map(m=>m.key)
-      fx.hit(hit.channels,attack.buildup)
+      const variant=source?.config.profile
+      if(variant==='Purple'||variant==='Orange')fx.build(variant==='Purple'?'poison':'bind')
+      else {
+        fx.hit(hit.channels,attack.buildup)
+        if(variant==='Cyan')fx.build('slow')
+      }
+      source?.absorb(Math.min(hit.damage,this.vitals[key]))
       for(const m of fx.meters)if(m.left&&!previous.includes(m.key))
         this.notify({target,id:attack.id,message:m.key.toUpperCase()})
     }
@@ -360,6 +385,13 @@ export class Encounter {
     }
     const cfg = this.config
     this.dummyX = clamp(cfg.position+this.displacement, 25 - halfWidth, halfWidth - 25)
+    if(this.enemies.list.length||this.enemies.autoSpawn){
+      this.enemies.onStrike=event=>this.enemyAttack(event,player)
+      this.enemies.step(ms,player,halfWidth,this.vitals.health>0)
+    }else{
+      this.enemies.halfWidth=halfWidth
+      this.enemies.playerX=player.x
+    }
     const box = body(player)
     const dt = ms / 1000
     for (let i = this.shots.length - 1; i >= 0; i--) {
@@ -367,18 +399,34 @@ export class Encounter {
       const incoming=p.owner==='dummy'
       const bounds=incoming?box:targetBox(this.dummyX)
       const offset=incoming&&this.previous?{x:player.x-this.previous.x,y:player.y-this.previous.y}:undefined
-      const hit=fly(p,Math.min(dt,p.lifetime),bounds,shots[p.kind].radius,offset)
-      if (hit !== false) this.contact(p, incoming ? 'player' : 'dummy', incoming ? player : undefined, ms - hit * Math.min(ms,p.lifetime*1000))
+      if(incoming && (p.source?!this.enemies.outgoing:!this.enemies.dummy)){this.shots.splice(i,1);continue}
+      const seconds=Math.min(dt,p.lifetime),radius=shots[p.kind].radius
+      let victim:Enemy|undefined
+      let earliest=Infinity
+      if(!incoming&&this.enemies.incoming){
+        for(const e of this.enemies.list)if(e.alive)for(const b of e.boxes){
+          const t=fly({...p},seconds,b,radius)
+          if(t!==false&&t<earliest){earliest=t;victim=e}
+        }
+      }
+      const dummyActive=this.enemies.dummy&&this.vitals.dummyHealth>0
+      const t=incoming||dummyActive?fly({...p},seconds,bounds,radius,offset):false
+      const hit=t!==false&&t<=earliest?t:victim?earliest:false
+      const origin=p.x
+      const delta=seconds*(hit===false?1:hit)
+      p.x+=p.vx*delta;p.y+=(p.vy+(p.gravity??0)*delta/2)*delta;p.vy+=(p.gravity??0)*delta
+      if(victim&&(t===false||earliest<t))this.enemies.damage(victim,p,p.kind,origin)
+      else if(hit!==false)this.contact(p,incoming?'player':'dummy',incoming?player:undefined,ms-hit*Math.min(ms,p.lifetime*1000),undefined,p.source)
       p.lifetime -= dt
       if(!incoming&&p.kind==='shuriken'&&this.powers.has(32)&&!p.returning&&(hit!==false||Math.abs(p.x-player.x)>145||Math.abs(p.x)>halfWidth)){
-        p.returning=true;p.secondary='Returning Blade';p.hit.clear();p.raw*=this.powers.val(32,.6,.75)
+        p.returning=true;p.secondary='Returning Blade';p.hit.clear();this.enemies.resetHits(p);p.raw*=this.powers.val(32,.6,.75)
         p.vx=-p.vx;p.vy=(player.y-38-p.y)*Math.abs(p.vx)/Math.max(1,Math.abs(player.x-p.x))
         continue
       }
       if (hit !== false || p.lifetime <= 0 || Math.abs(p.x) > halfWidth || (p.y < top && !p.gravity) || p.y > 0) this.shots.splice(i, 1)
     }
     this.previous = { x: player.x, y: player.y }
-    if (!this.vitals.dummyHealth || !this.vitals.health || cfg.mode === 'passive') return
+    if (!this.enemies.dummy || !this.vitals.dummyHealth || !this.vitals.health || cfg.mode === 'passive') return
     if(blocked){this.clock=this.warning=0;return}
     this.clock += ms-.25*Math.min(trembling,ms)
     const warning = Math.min(cfg.warning, cfg.interval)

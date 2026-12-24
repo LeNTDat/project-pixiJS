@@ -1,5 +1,6 @@
+import {enemyView} from './enemyView'
 import {standardCell} from './standard'
-import { Assets, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js'
+import { Assets, Container, Graphics, Sprite, Text, Rectangle, Texture } from 'pixi.js'
 import { body, targetBox, type Encounter, type Fighter, type Projectile } from './encounter'
 import { dodging, shots, type Box, type Owner } from './rules'
 
@@ -7,7 +8,15 @@ const urls = import.meta.glob<string>('../assets/projectiles/*.png', {
   eager: true, query: '?url', import: 'default',
 })
 
+const slimeFrames: Texture[] = []
 export async function loadShots() {
+  const strip = await Assets.load<Texture>(new URL('../assets/enemies/slime_projectile.png', import.meta.url).href)
+  strip.source.scaleMode = 'nearest'
+  if (!slimeFrames.length) {
+    for (let i = 0; i < 6; i++) {
+      slimeFrames.push(new Texture({source: strip.source, frame: new Rectangle(i * 352, 0, 352, 216)}))
+    }
+  }
   return Object.fromEntries(await Promise.all(Object.values(shots).map(async ({ image }) => {
     const texture = await Assets.load<Texture>(urls['../assets/projectiles/' + image + '.png'])
     texture.source.scaleMode = 'nearest'
@@ -25,6 +34,7 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
   const sprites = new Map<Projectile, Sprite>()
   const labels = new Map<Owner, { text: Text, time: number }>()
   back.addChild(dummy, marks)
+  const enemies=enemyView(back)
   front.addChild(flying, debug)
   // Wooden practice target. Its outline is independent of the damage box.
   dummy.rect(-20,-5,40,5).rect(-5,-68,10,65).rect(-25,-55,50,7).fill(0x754332)
@@ -55,6 +65,8 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
       layer.scale.set(scale)
     }
     const x = arena.dummyX
+    dummy.visible=marks.visible=arena.enemies.dummy
+    enemies(arena.enemies)
     dummy.x = x
     dummy.alpha = arena.vitals.dummyHealth ? 1 : .3
     marks.clear().rect(x-21,-97,42,5).fill(0x0d1221)
@@ -69,7 +81,7 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
     const box = (b: Box, color: number) => debug.rect(b.x,b.y,b.w,b.h).stroke({color,width:1})
     if (flags.bodies) {
       box(body(player), dodging(player.rollMs, arena.stats) ? 0xffcd57 : 0x76efc7)
-      box(targetBox(x),0x76efc7)
+      if(arena.enemies.dummy)box(targetBox(x),0x76efc7)
     }
     if (flags.guard && player.guard !== 'none') {
       const y = player.y-player.height/2
@@ -99,6 +111,11 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
         sprites.set(p,sprite)
         flying.addChild(sprite)
       }
+      if (p.source?.config.species === 'Slime') {
+        sprite.texture = slimeFrames[Math.floor((5 - p.lifetime) * 1000 / 80) % slimeFrames.length]
+        sprite.anchor.set(132 / 352, 112 / 216)
+        sprite.scale.set(.5)
+      }
       if(p.gravity)sprite.rotation=Math.atan2(p.vy,p.vx)
       if(p.kind==='shuriken') sprite.rotation+=ms*.025
       if(p.gravity&&p.owner==='player')sprite.position.set(p.x,p.y)
@@ -107,7 +124,7 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
     }
     for (const [owner,label] of labels) {
       label.time -= ms
-      label.text.visible = label.time > 0
+      label.text.visible = label.time > 0 && (owner==='player'||arena.enemies.dummy)
       label.text.alpha = Math.min(1,Math.max(0,label.time/220))
       const y = owner === 'player' ? player.y-player.height-4 : -100
       label.text.position.set(owner === 'player' ? player.x : x,Math.max(-ground/scale+15,y-(850-label.time)/50))

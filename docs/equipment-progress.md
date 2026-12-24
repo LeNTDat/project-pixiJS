@@ -17,3 +17,7 @@
 - The live scene has one training target. groupHits.ts exercises aligned pierce, reverse sweep, ricochet, chain, splash and poison propagation using simulated additional targets. No unrelated AI, monster spawns, currency or encounter tracking added. Slime and Orc objectives require species events. Boss limits, terrain collision and gold rewards await those systems.
 - Several visual attacks use short-range or delayed damage events and shared pixel bursts instead of individually animated traveling objects. Mirror Guard returns projectile damage through the secondary event route. Shadows replay recent sprites and damage on confirmed hits instead of running independent physics. Projectile homing, ground effects and proximity checks are simplified for the training lane. The resurrection pose uses a brief rig compression. A full animation-by-animation art pass and balance testing remain.
 - No production acquisition or level progression added. No commits, push or deployment.
+
+## Enemy drops V1 — design only
+
+[Reward pipeline and offline estimates](enemies/enemy-loot.md) cover reserves, surviving instances and ground pickup. Alternative Set weights await approval. No runtime, save migration or UI delivered.

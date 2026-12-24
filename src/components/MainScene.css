@@ -84,6 +84,22 @@
 
 
 #root:has(.character-scene) { width: 100%; border: 0; }
+.auto-spawn {
+  position: absolute;
+  top: 52px;
+  right: 10px;
+  z-index: 1;
+  padding: 7px 12px;
+  border: 1px solid #465574;
+  border-radius: 8px;
+  color: #edf3ff;
+  background: #141e32;
+  font-size: 13px;
+  cursor: pointer;
+}
+.auto-spawn:hover { border-color: #ffc975; }
+.auto-spawn[aria-pressed=true] { background: #144532; border-color: #61d699; }
+.auto-spawn:disabled { opacity: .55; cursor: wait; }
 .display-settings {
   position: absolute;
   z-index: 1;

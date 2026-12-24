@@ -1,0 +1,13 @@
+.enemy-library{position:absolute;z-index:6;right:14px;top:68px;color:#ebeff5;background:#141c2af5;border:1px solid #89765b;box-shadow:0 5px 20px #0005;font:13px/1.5 system-ui;max-height:calc(100% - 118px);overflow:auto}
+.enemy-library.opened{width:min(342px,92%);padding:12px}
+.enemy-library button,.enemy-library select,.enemy-library input[type=number],.enemy-library a{background:#233449;color:#d9ecff;border:1px solid #445978;padding:4px 7px;min-width:0;font:inherit}
+.enemy-library :is(select,input[type=number]){width:100%;display:block;box-sizing:border-box}
+.enemy-library button,.enemy-library summary,.enemy-library a{cursor:pointer}
+.enemy-library button:hover{background:#365371}
+.enemy-library .enemy-title{width:100%;color:#ffda97;font-weight:bold;letter-spacing:.3px}
+.enemy-library input[type=checkbox]{margin-right:7px;accent-color:#69d2bf}
+.enemy-library button:disabled{opacity:.45}
+.enemy-library summary,.enemy-inspect strong{color:#ffda97}
+.enemy-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;align-items:end;margin:9px 0}
+.enemy-grid label{min-width:0}
+.enemy-inspect{background:#0b1322;color:#b6d4e2;margin-top:8px;padding:8px;font:12px/1.55 monospace}
