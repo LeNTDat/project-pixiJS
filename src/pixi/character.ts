@@ -937,6 +937,18 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       defense: defending ? {item:kit.off,window:timing,now,holdAt:guardAt+startup} : undefined,
       height: rollFrame >= 0 ? 50 : 88,
     }
+    // Send only the visible motion and its current animation phase, never input or buffered actions.
+    if(arena.enemies.list.length){
+      player.incapacitated=fx.disabled
+      if(combat.clip&&combat.combo){
+        const poses:Pose[]=attacks[combat.clip].frames
+        const start=poses.findIndex(p=>p.event==='hit_start')
+        const end=poses.findIndex(p=>p.event==='hit_end')
+        if(start>=0)player.swing={id:attackId,heavy:family(kit.main)==='melee_2h',reach:profiles[kit.main].reach,
+          impact:Math.max(0,(combat.boundaries[start-1]??0)-combat.elapsedMs),
+          recovery:end>=0&&combat.frame>=end}
+      }
+    }
     const alive = arena.vitals.health > 0
     if (combat.clip && arena.blade) sweep(combat.clip,combat.frame)
     focus.tick(ticker.deltaMS,arena.vitals.dummyHealth>0)

@@ -1,3 +1,4 @@
+import type {VisibleSwing} from './enemyAI.ts'
 import {EnemyManager,type Enemy,type Strike} from './enemies.ts'
 import {PowerState} from './powers.ts'
 import {launch,fly} from './trajectory.ts'
@@ -39,7 +40,7 @@ export class GuardWindow {
   reset() { this.release(); this.ready = 0 }
   active(time: number) { return time >= this.start && time < this.end }
 }
-export type Fighter = Point & { aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
+export type Fighter = Point & { swing?:VisibleSwing,incapacitated?:boolean, aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
 export type Projectile = Attack & Point & { source?:Enemy, material?:string, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
 export type Feedback = { id: number, target: Owner, message: string }
 export const initialVitals = (config: Training) => ({
@@ -65,7 +66,9 @@ export class Encounter {
     if(!ranged){this.contact(attack,'player',player,0,{x,y},source);return}
     const kind=action==='attack_bow'?'bow':'wand'
     const gravity=kind==='bow'?ballistics.bow.gravity:0
-    const velocity=launch(player.x-x,player.y-player.height*.5-y,shots[kind].speed,gravity,source.facing)
+    // Crossing behind a committed shot cannot reverse the projectile.
+    const dx=source.facing*Math.abs(player.x-x)
+    const velocity=launch(dx,player.y-player.height*.5-y,shots[kind].speed,gravity,source.facing)
     this.shots.push({...attack,source,kind,x,y,...velocity,gravity,lifetime:5})
   }
   stamina=new Stamina()
@@ -308,6 +311,7 @@ export class Encounter {
     const hit = resolve(attempt, target, defenseStats, !!player && dodging(player.rollMs, stats),
       item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard*gear.guardCost,player?this.bonus.mods?.guardScale:1)
     if (!hit) return
+    if(source)source.brain.outcome=hit.damage?'Hit':hit.result
     if(hit.spent)this.stamina.spend(hit.spent)
     if(!attack.secondary)gear.start('combat',5000)
     if(player){
@@ -387,7 +391,7 @@ export class Encounter {
     this.dummyX = clamp(cfg.position+this.displacement, 25 - halfWidth, halfWidth - 25)
     if(this.enemies.list.length||this.enemies.autoSpawn){
       this.enemies.onStrike=event=>this.enemyAttack(event,player)
-      this.enemies.step(ms,player,halfWidth,this.vitals.health>0)
+      this.enemies.step(ms,player,halfWidth,this.vitals.health>0,this.shots)
     }else{
       this.enemies.halfWidth=halfWidth
       this.enemies.playerX=player.x

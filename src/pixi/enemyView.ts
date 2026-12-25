@@ -48,6 +48,12 @@ export function enemyView(back:Container){
    sprite.scale.set(e.facing,1)
    sprite.tint=e.cast?0xffb8df:0xffffff
    if(!e.alive)continue
+   if(import.meta.env.DEV&&m.showState&&m.selected===e.id){
+    const range=e.config.species==='Dragon'?Math.max(520,m.detection):m.detection
+    debug.moveTo(e.x-range,-3).lineTo(e.x+range,-3).stroke({color:0x49bfff,width:2})
+    if(e.slot)debug.circle(m.playerX+e.slot,-6,5).stroke({color:0xffd678,width:2})
+    if(e.brain.threat)debug.moveTo(e.x,-e.tall).lineTo(e.x+e.brain.threat.side*24,-e.tall).stroke({color:0xff6040,width:3})
+   }
    if(m.showBodies)for(const b of e.boxes)debug.rect(b.x,b.y,b.w,b.h).stroke({color:0x64efcf,width:1})
    if(m.showHits){const b=e.hitbox;if(b)debug.rect(b.x,b.y,b.w,b.h).fill({color:0xff483b,alpha:.45})}
    if(m.list.length>1&&e.hp<e.stats.maxHealth){

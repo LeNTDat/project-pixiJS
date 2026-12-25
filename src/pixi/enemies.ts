@@ -1,10 +1,11 @@
+import {Brain,tiers,tuning} from './enemyAI.ts'
 import data from '../assets/enemies/clips.json' with {type:'json'}
 import {enemyStats,kits,colors,classes,pressure,resist,overflow,type Spawn} from './enemyStats.ts'
 import {Effects} from './status.ts'
 import {elements,type Channels} from './elements.ts'
 import {profiles,weighted,guards,type Weapon} from './arsenal.ts'
-import {clamp,sweptBlade,type Attack,type Box,type Blade} from './rules.ts'
-import type {Fighter} from './encounter.ts'
+import {clamp,dodging,sweptBlade,type Attack,type Box,type Blade} from './rules.ts'
+import type {Fighter,Projectile} from './encounter.ts'
 
 type Pose={bounds:number[],bodyRoot:number[],head?:number[],mouth?:number[],chest?:number[],weaponGrip?:number[],suggestedCircle?:number[],projectileOrigin?:number[]}
 type Clip={ms:number[],totalMs:number,loop:boolean,poses:Pose[],active?:number[][],groundImpact?:number,projectileRelease?:number,guardActivation?:number,hold?:number[],sheets:{file:string,first:number,count:number}[]}
@@ -19,6 +20,24 @@ export type Death={id:number,config:Spawn,x:number,developer:boolean}
 const overlap=(a:Box,b:Box)=>a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y
 export class Enemy{
  readonly id:number
+ brain:Brain
+ dodgeTime=-1
+ dodgeDelay=0
+ dodgeDir=0
+ perfectAttempt=true
+ get tier(){return this.config.tier??2}
+ changeTier(tier:number){
+  if(!Number.isInteger(tier)||!tiers[tier-1])throw Error('Invalid AI tier')
+  this.config.tier=tier
+  this.resetBehavior()
+ }
+ resetBehavior(){
+  this.brain.dispose()
+  this.brain=new Brain(this.id)
+  this.releaseSlot()
+  this.target=false
+  this.homeward=false
+ }
  readonly config:Spawn
  readonly home:number
  readonly atlas:Atlas
@@ -70,6 +89,8 @@ export class Enemy{
   this.config={...c,tier:c.tier??2}
   this.developer=developer
   this.id=id
+  this.brain=new Brain(id)
+  if(!tiers[this.tier-1])throw Error('Invalid AI tier')
   this.x=this.home=x
   this.stats=enemyStats(c.species,c.profile,c.level,c.rank)
   const human=c.species==='Goblin'||c.species==='Orc'
@@ -89,7 +110,7 @@ export class Enemy{
  get exhausted(){return this.alive&&this.stamina===0&&!this.lock}
  get attacking(){return this.action.startsWith('attack_')||this.action==='ground_smash'}
  get guarding(){return this.action==='guard'&&this.frame+1>=(this.clip.guardActivation??99)&&this.frame+1<=(this.clip.hold?.[1]??0)}
- get busy(){return !this.clip.loop||!!this.cast||!!this.lock}
+ get busy(){return this.dodgeTime>=0|| !this.clip.loop||!!this.cast||!!this.lock}
  get name(){return this.config.species==='Dragon'?this.config.profile:this.config.species==='Slime'?this.config.profile+' Slime':this.config.species+' '+this.config.profile}
  get damage(){
   const s=this.stats,w=this.weapon
@@ -209,7 +230,7 @@ export class EnemyManager{
  remove(id:number){
   const i=this.list.findIndex(e=>e.id===id)
   if(i<0)return
-  const [e]=this.list.splice(i,1);e.removed=true;e.target=false;e.releaseSlot()
+  const [e]=this.list.splice(i,1);e.removed=true;e.brain.dispose();e.target=false;e.releaseSlot()
   if(this.selected===id)this.selected=0
   this.onRemove(id)
  }
@@ -235,6 +256,7 @@ export class EnemyManager{
   if(e.action==='death')return
   e.hp=e.vx=e.push=e.lock=e.cast=0;e.target=false;e.healing=undefined;e.effects.clear()
   e.releaseSlot()
+  e.brain.dispose();e.dodgeTime=-1
   e.play('death','Death')
   this.onDeath({id:e.id,x:e.x,config:{...e.config},developer:e.developer})
  }
@@ -250,9 +272,11 @@ export class EnemyManager{
   if(seen.has(e.id))return
   this.seen.set(a,seen);seen.add(e.id)
   if(a.accuracy!==undefined&&this.rng()*100>=a.accuracy)return
+  if(dodging(e.dodgeTime,e.stats)){e.brain.outcome='Dodge';return}
   const front=(origin-e.x)*e.facing>=0
   const guard=e.guarding&&front
-  if(guard&&e.frame+1===e.clip.guardActivation&&e.elapsed<80)return
+  if(guard&&e.perfectAttempt&&e.frame+1===e.clip.guardActivation&&e.elapsed<80){e.brain.outcome='Perfect Block';return}
+  if(guard)e.brain.outcome='Block'
   const s=e.stats,crit=this.rng()*100<(a.criticalChance??0)?(a.criticalDamage??150)/100:1
   const cost=e.immunity||e.lock||a.secondary&&a.secondary!=='Returning Blade'&&a.secondary!=='Multishot'&&a.secondary!=='Arcane Echo'?0:pressure[w]
   const {remaining,ratio,broken}=overflow(e.stamina,cost)
@@ -273,6 +297,7 @@ export class EnemyManager{
   if(e.lock)return
   e.push=Math.sign(e.x-origin)*(a.power??0)*100/(100+s.knockbackResistance)*(guard?.5:1)
   if(broken){
+   e.dodgeTime=-1;e.brain.pending=undefined
    e.lock=guard?s.guardBreak:s.stagger;e.cast=0;e.healing=undefined
    e.play(e.atlas.states.stagger?'stagger':'hit_heavy',guard?'Guard Break':'Stagger')
   }else if(!guard&&!e.busy&&!e.reactionDelay){
@@ -324,7 +349,10 @@ export class EnemyManager{
     else if(!e.alive){this.remove(e.id);return}
     else if(e.lock){e.frame--;e.elapsed=0;return}
     else{
-     if(e.attacking)e.cooldown=550
+     if(e.attacking){
+      e.cooldown=550
+      if(!e.hit)e.brain.outcome='Miss'
+     }
      e.play('idle','Idle');return
     }
    }
@@ -341,7 +369,7 @@ export class EnemyManager{
   const leash=dragon?Math.max(900,this.pursuit):this.pursuit
   const distance=Math.abs(p.x-e.home)
   if(!valid||distance>leash){
-   if(e.target)e.homeward=true
+   if(e.target){e.homeward=true;e.brain.disengage()}
    e.target=false
    e.releaseSlot()
   }else if(!e.target&&distance<=leash-8&&Math.abs(p.x-e.x)<=(dragon?Math.max(this.detection,520):this.detection)){
@@ -349,16 +377,17 @@ export class EnemyManager{
    e.homeward=false
   }
  }
- // Signed, player-relative positions stay assigned through attacks and cooldowns.
+ // Slots guide movement only. A committed attack keeps its facing through recovery.
  private position(e:Enemy,reach:number,ranged:boolean){
   const limit=this.bound(e)
   if(e.slot&&e.range===reach&&Math.abs(this.playerX+e.slot)<=limit)return
   e.releaseSlot()
   e.range=reach
   const outer=reach-(ranged?12:2)
+  const bias=e.brain.adaptation
   const inner=ranged?Math.min(155,outer):Math.min(outer,e.radius+9)
   const side=Math.sign(e.x-this.playerX)||-e.facing
-  const present=clamp(Math.abs(e.x-this.playerX),inner,outer)
+  const present=bias?clamp((outer+inner)/2+bias,inner,outer):clamp(Math.abs(e.x-this.playerX),inner,outer)
   let best=-Infinity
   for(let i=-1;i<10;i++){
    const offset=i<0?side*present:side*(i%2?-1:1)*(outer-(outer-inner)*(i>>1)/4)
@@ -376,12 +405,12 @@ export class EnemyManager{
    if(score===1)break
   }
  }
- private decide(e:Enemy,p:Fighter,ms:number,valid:boolean){
+ private decide(e:Enemy,p:Fighter,ms:number,valid:boolean,due:boolean){
   const d=p.x-e.x,gap=Math.abs(d),dir=Math.sign(d)||e.facing
   const s=e.config.species,dragon=s==='Dragon',slime=s==='Slime',bow=e.config.kit==='bow'
   const limit=this.bound(e),home=clamp(e.home,-limit,limit)
   if(Math.abs(e.x-home)<3)e.homeward=false
-  if(valid&&!e.healDelay){
+  if(due&&valid&&!e.healDelay){
    const ally=this.healTarget(e)
    if(ally){e.cast=600;e.healing=ally;e.healDelay=8000;e.play('idle','Healing Pulse');return}
   }
@@ -396,7 +425,6 @@ export class EnemyManager{
     if((this.time+e.id*127)%5500<1750){e.play('idle','Idle');return}
    }
   }else{
-   if(gap>5)e.facing=dir
    let action:string,reach:number
    if(slime){
     action=gap>(e.range===225?96:112)?'attack_spit':['attack_body_slam','attack_elastic','attack_jump'][e.cycle%3]
@@ -419,31 +447,45 @@ export class EnemyManager{
     move=Math.sign(delta)
     if(e.settled&&gap>reach){e.settled=false;move=dir}
    }
-   if(gap<=reach&&(dragon||e.settled)){
-    if(!e.cooldown&&e.stamina>=cost&&(!dragon||action!=='attack_fire_breath'||e.mp>=10)){
-     if(e.config.kit==='sword'&&e.cycle%3===1&&!e.guardDelay){
-      e.guardDelay=2800;e.play('guard','Block');return
-     }
-     e.spend(cost)
-     if(action==='attack_fire_breath')e.mp-=10
-     e.play(action,'Attack');e.cycle++;return
-    }
-    e.play('idle',e.exhausted?'Exhausted':e.stamina<cost?'Recover':'Recovery');return
+   // Inside the dead zone separate first. Do not shoot from behind the muzzle.
+   const release=bow?e.atlas.states[action].projectileRelease:undefined
+   const muzzle=release?e.atlas.states[action].poses[release-1].projectileOrigin:undefined
+   const minimum=muzzle?muzzle[0]-e.atlas.anchor[0]:0
+   const inRange=gap>Math.max(5,minimum)&&gap<=reach&&dir===e.facing
+   const mana=action==='attack_fire_breath'?10:0
+   const brain=e.brain
+   if(due)brain.evaluate(e,p,this.time,limit,cost,mana,inRange,this.rng)
+   if(brain.intention==='Attack'&&due&&inRange&&!e.cooldown&&e.mp>=mana&&e.spend(cost)){
+    e.mp-=mana
+    brain.pending=undefined
+    e.play(action,'Attack');e.cycle++;return
    }
-   run=gap>reach+(e.action==='run'?78:96)&&e.stamina>cost+6
+   if(brain.intention==='Retreat'&&this.time<brain.until&&limit+e.x*dir>2){
+    e.vx=e.effects.direction(-dir)*60*e.stats.movementMultiplier*e.effects.speed
+    e.play(e.vx?'walk':'idle','Retreat');return
+   }
+   // While cooling down there is time to spread out, but never waste a legal
+   // strike to reach a slot. Don't move during a pending defensive response.
+   const spread=e.cooldown>0&&!dragon&&!e.settled&&!brain.pending&&
+    (bow||brain.adaptation!==0||e.slot*dir>0&&this.list.some(n=>n!==e&&n.alive&&Math.abs(n.x-e.x)<e.radius+n.radius))
+   if(gap<=5&&e.cooldown&&!spread){e.play('idle','Recovery');return}
+   if(inRange&&!spread||brain.intention==='Recover'||brain.intention==='Maintain Distance'&&brain.pending){
+    e.play('idle',e.exhausted?'Exhausted':brain.intention==='Recover'?'Recover':'Recovery');return
+   }
+   run=gap>reach+(e.action==='run'?78:96)&&e.stamina>cost+6+tiers[e.tier-1].reserve
   }
   if(run)e.spend(6*ms/1000)
   if(!e.target)e.facing=move
   e.vx=e.effects.direction(move)*(run?150:60)*(s==='Orc'?.78:slime?.85:1)*e.stats.movementMultiplier*e.effects.speed
   e.play(e.vx?run?'run':'walk':'idle',!e.target?e.homeward?'Return':'Patrol':run?'Run':'Approach')
  }
- step(ms:number,p:Fighter,half:number,valid=true){
+ step(ms:number,p:Fighter,half:number,valid=true,shots:readonly Projectile[]=[]){
   this.time+=ms;this.playerX=p.x;this.halfWidth=half
   const enabled=this.ai&&!this.paused
   if(this.autoSpawn&&enabled&&valid)this.spawnRandom(ms)
   for(const e of this.list){
    e.startX=e.x
-   if(e.alive)this.track(e,p,enabled&&valid)
+   if(e.alive&&!this.paused)this.track(e,p,enabled&&valid&&e.effects.canAttack)
   }
   for(let i=this.list.length-1;i>=0;i--){
    const e=this.list[i],s=e.stats
@@ -453,6 +495,7 @@ export class EnemyManager{
    if(!e.hp){this.die(e);continue}
    e.vx=0
    const dt=ms/1000
+   e.dodgeDelay=Math.max(0,e.dodgeDelay-ms)
    e.cooldown=Math.max(0,e.cooldown-ms);e.guardDelay=Math.max(0,e.guardDelay-ms)
    e.healDelay=Math.max(0,e.healDelay-ms);e.hpDelay=Math.max(0,e.hpDelay-ms)
    e.immunity=Math.max(0,e.immunity-ms);e.reactionDelay=Math.max(0,e.reactionDelay-ms)
@@ -465,16 +508,45 @@ export class EnemyManager{
     e.stamina=Math.min(s.maxStamina,e.stamina+Math.max(0,ms-e.regenDelay)*s.regen/1000)
    }
    e.regenDelay=Math.max(0,e.regenDelay-ms)
+   if(enabled&&e.target&&Math.abs(p.x-e.x)>5){
+    const facing=Math.sign(p.x-e.x)
+    if(facing!==e.facing){
+     if(e.slot*facing>0)e.releaseSlot()
+     if(!e.busy)e.facing=facing
+    }
+   }
+   const prior=e.brain.adaptation
+   const due=enabled&&e.brain.sample(e,p,shots,this.time,this.bound(e),this.rng)
+   if(prior!==e.brain.adaptation)e.releaseSlot()
    if(!e.lock){
-    if(!enabled||!e.effects.canAttack){
+    if(!e.effects.canAttack){
+     e.dodgeTime=-1
+     if(e.target)e.brain.disengage()
      e.cast=0;e.healing=undefined;e.target=false;e.releaseSlot()
      if(e.attacking||e.action==='guard'||e.clip.loop)e.play('idle','Idle')
+    }else if(e.dodgeTime>=0){
+     e.dodgeTime+=ms
+     if(e.dodgeTime>=tuning.dodgeMs){
+      e.dodgeTime=-1;e.play('idle','Idle')
+     }else e.vx=e.effects.direction(e.dodgeDir)*tuning.dodgeSpeed*e.effects.speed
     }else if(e.cast){
      e.cast=Math.max(0,e.cast-ms)
      const ally=e.healing
      if(!e.cast&&ally?.alive&&ally.hp<.7*ally.stats.maxHealth&&Math.abs(ally.x-e.x)<=180&&ally.hp<.7*ally.stats.maxHealth)ally.hp=Math.min(ally.stats.maxHealth,ally.hp+.1*ally.stats.maxHealth)
      if(!e.cast)e.healing=undefined
-    }else if(!e.busy)this.decide(e,p,ms,valid)
+    }else if(!e.busy){
+     const defense=enabled&&e.target&&e.brain.response(e,this.time,this.bound(e))
+     if(defense==='Dodge'&&e.spend(tuning.dodgeCost)){
+      e.dodgeDelay=tuning.dodgeMs+tuning.dodgeCooldown
+      e.dodgeTime=0;e.dodgeDir=e.brain.escape
+      e.play('run','Dodge')
+     }else if(defense==='Block'||defense==='Perfect Block'){
+      e.perfectAttempt=defense==='Perfect Block'
+      e.guardDelay=tuning.guardCooldown
+      e.play('guard',defense)
+     }else if(enabled)this.decide(e,p,ms,valid,due)
+     else e.play('idle','Idle')
+    }
    }
    // Read a common snapshot. Separation can slow pursuit, never reverse it.
    let pressure=0
@@ -488,7 +560,7 @@ export class EnemyManager{
    const shift=e.push*Math.min(1,ms/100);e.push-=shift
    const bound=this.bound(e)
    let travel=(e.vx+e.correction)*dt
-   if(e.slot&&e.target&&e.effects.speed>0){
+   if(e.slot&&e.target&&!e.busy&&e.state!=='Retreat'&&e.effects.speed>0){
     const remaining=p.x+e.slot-e.x
     if(travel*remaining>0&&Math.abs(travel)>Math.abs(remaining))travel=remaining
    }
@@ -498,7 +570,7 @@ export class EnemyManager{
    if(e.stuckMs>=250){e.releaseSlot();e.patrol=e.x>0?-1:1}
    if(e.attacking&&e.active)e.state='Active'
    else if(e.attacking&&e.frame+1>(e.clip.active?.at(-1)?.[1]??Infinity))e.state='Recovery'
-   this.animate(e,ms*(e.attacking&&e.action!=='attack_fire_breath'?e.effects.attackSpeed:1),p,enabled&&valid)
+   this.animate(e,ms*(e.attacking&&e.action!=='attack_fire_breath'?e.effects.attackSpeed:1),p,valid&&this.ai)
   }
  }
 }
