@@ -1,3 +1,4 @@
+import {resourceText,resourceRatio,resourceFontScale} from './resourceDisplay'
 import {effectiveAttributes} from '../pixi/equipmentData'
 import {Worn} from './Relics'
 import {useEffect,useState} from 'react'
@@ -58,18 +59,28 @@ export default function CharacterStatus({ close }: { close: () => void }) {
         <span key={name} className="stat-caption" style={{left:(20+i*120)/5.04+'cqw'}}>{name}</span>)}
       <span className="stamina-caption">STAMINA</span>
       {bars.map(([current,max,fill],i) => <div key={i}>
-        <span style={{top:(88+i*28)/5.04+'cqw',right:'57.3cqw'}}>{num(current)}/{max}</span>
+        <span style={{top:(88+i*28)/5.04+'cqw',right:'57.3cqw',fontSize:1.94*resourceFontScale(max,11,'/')+'cqw'}}>{resourceText(current,max,'/')}</span>
         <img alt="" src={track} style={{left:'17.66%',top:(99+i*28)/3.76+'%',width:'25%'}} />
         {fill && <img alt="" src={fill} style={{left:'18.06%',top:(101+i*28)/3.76+'%',width:122/5.04+'%',
-          filter:i===2?'hue-rotate(130deg) brightness(1.45)':undefined,clipPath:'inset(0 '+(100-current/max*100)+'% 0 0)'}} />}
+          filter:i===2?'hue-rotate(130deg) brightness(1.45)':undefined,clipPath:'inset(0 '+(100-resourceRatio(current,max)*100)+'% 0 0)'}} />}
       </div>)}
       {[player.CON,player.STR,player.AGI,player.DEX,player.INT].map((v,i) =>
         <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{v}</span>)}
       <section className="stat-book">
         <nav>{['Overview','Combat','Resistance','Active Effects','Equipment'].map(v=>
           <button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{v}</button>)}</nav>
-        {tab==='Overview'&&Object.entries(overview).map(([name,v])=><div key={name}>{name}<b>{v}</b></div>)}
-        {tab==='Equipment'&&<Worn inv={inv}/>}
+        {tab==='Overview'&&Object.entries(overview).map(([name,v])=><div className="overview-stat" key={name}>{name}<b>{v}</b></div>)}
+        {tab==='Equipment'&&<>
+          <dl className="equipped-details">
+            <dt>Main hand</dt>
+            <dd>{kit.enabled?describe(kit.main,player,speeds,kit,instance(inv,mainSlot)):'Weapon unavailable'}</dd>
+            {kit.off!=='none'&&<>
+              <dt>Off-hand</dt>
+              <dd>{describe(kit.off,player,speeds,kit,instance(inv,offSlot))}</dd>
+            </>}
+          </dl>
+          <Worn inv={inv}/>
+        </>}
         {tab==='Combat'&&<>
           <div>Attack speed multiplier<b>{num((live?.attack??1)*(active('trembling')?.75:1))}×</b></div>
           <div>Accuracy<b>{stats.rangedAccuracy-(active('blind')?40:0)}%</b></div>
@@ -84,8 +95,6 @@ export default function CharacterStatus({ close }: { close: () => void }) {
       </section>
       {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(kit,player)+(bonus.mods.knockback??0),stats.knockbackResistance].map((v,i)=>
         <span key={i} style={{top:'68.5cqw',left:(23+i*120)/5.04+'cqw',color:'#81e0c2'}}>{v}</span>)}
-      <div className="loadout"><div>{kit.enabled?describe(kit.main,player,speeds,kit,instance(inv,mainSlot)):'Weapon unavailable'}</div>
-        {kit.off!=='none' && <div>{describe(kit.off,player,speeds,kit,instance(inv,offSlot))}</div>}</div>
     </section>
   </div>
 }

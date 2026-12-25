@@ -1,3 +1,4 @@
+import {resourceText,resourceRatio,resourceValue,resourceFontScale} from './resourceDisplay'
 import {useLayoutEffect,useRef} from 'react'
 import {useStoreData as store} from '../stores/storeData'
 import {bonuses} from '../pixi/inventory'
@@ -25,9 +26,8 @@ function Gauge({name,max}:{name:Resource,max:number}){
     const bar=fill.current!, text=digits.current!
     function paint(s:ReturnType<typeof store.getState>){
       const raw=name==='HP'?s.vitals.health:name==='MP'?s.vitals.mana:s.energy
-      const value=Math.max(0,Math.min(max,raw))
-      const pixels=max>0?Math.round(width*value/max):0
-      const label=Math.round(value)+' / '+Math.round(max)
+      const pixels=width*resourceRatio(raw,max)
+      const label=resourceText(raw,max)
       if(text.textContent!==label)text.textContent=label
       if(previous===pixels)return
       bar.style.width=pixels+'px'
@@ -47,7 +47,7 @@ function Gauge({name,max}:{name:Resource,max:number}){
       {name==='HP'&&<i className="damage-trail" ref={trail}/>}
       <i ref={fill} className="fill"/>
     </div>
-    <b ref={digits}/>
+    <b ref={digits} style={{fontSize:resourceFontScale(max,13)+'em'}}/>
   </div>
 }
 
@@ -79,7 +79,7 @@ export function PlayerHUD(){
 }
 
 export function EnemyHUD({name,hp,max,children}:{name:string,hp:number,max:number,children?:React.ReactNode}){
-  const width=Math.round(280*Math.min(1,Math.max(0,hp/max)))
+  const width=280*resourceRatio(hp,max)
   const trail=useRef<HTMLElement>(null)
   const previous=useRef(280)
   useLayoutEffect(()=>{
@@ -90,7 +90,7 @@ export function EnemyHUD({name,hp,max,children}:{name:string,hp:number,max:numbe
   },[width])
   return <aside className="enemy-hud">
     <div className="hud-frame">
-      <strong>{name}</strong><b>{Math.ceil(hp)} / {max}</b>
+      <strong>{name}</strong><b style={{fontSize:resourceFontScale(max,13)+'em'}}>{resourceText(hp,max)}</b>
       <div className="enemy-track"><i ref={trail}/><i style={{width}}/></div>
     </div>
     {children}
@@ -109,7 +109,7 @@ function TargetPanel(){
     <div style={{background:'#12182aea',padding:'4px 10px',fontSize:12}}>
       Lv {enemy.config.level} · {enemy.config.rank}
       {manager.showState&&<div>{enemy.state} · {enemy.action} · {enemy.target?'Player':'–'}</div>}
-      {manager.showResources&&<div>MP {Math.ceil(enemy.mp)} · ST {Math.ceil(enemy.stamina)}</div>}
+      {manager.showResources&&<div>MP <b>{resourceValue(Math.min(enemy.mp,enemy.stats.maxMana))}</b> / ST <b>{resourceValue(Math.min(enemy.stamina,enemy.stats.maxStamina))}</b></div>}
     </div>
     <HudEffects meters={enemy.effects.meters}/>
   </EnemyHUD>

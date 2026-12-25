@@ -1,3 +1,4 @@
+import {resourceText} from '../resourceDisplay'
 import {MeterView} from '../Glyph'
 import {elements,type Affinity} from '../../pixi/elements'
 import {config,statuses,type Status} from '../../pixi/status'
@@ -40,7 +41,8 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
   const stats=derive(cfg.player,undefined,bonuses(inv))
   const load=weights(inv,stats)
   const target=derive(cfg.dummy)
-  const dummyHP=store(s=>Math.round(s.vitals.dummyHealth))
+  const dummyMax=dummyStats(cfg).maxHealth
+  const dummyHP=store(s=>resourceText(s.vitals.dummyHealth,dummyMax))
   function fields(side: 'player'|'dummy') {
     return (Object.keys(names) as (keyof Attributes)[]).map(key=>
       <Field key={key} label={(side==='dummy'?'Dummy ':'')+names[key]} value={cfg[side][key]}
@@ -77,7 +79,7 @@ export default function CombatSettings({ kit }: { kit: Equipment }) {
       <button type="button" onClick={()=>{store.setState({autoSpawn:false});store.getState().enemies?.clear()}}>End encounter</button>
     </div></details>
     <details><summary>Training dummy</summary><div className="equipment">
-      <strong>Dummy HP {dummyHP} / {dummyStats(cfg).maxHealth}</strong>
+      <strong>Dummy HP {dummyHP}</strong>
       <label>Test attack<select value={cfg.mode} onChange={e=>{
         update({mode:e.target.value as typeof cfg.mode});e.target.blur()
       }}>

@@ -17,7 +17,7 @@
 .hud-frame::before {left:-2px}
 .hud-frame::after {right:-2px}
 .gauge {
-  display:grid; grid-template-columns:18px 26px var(--track) 86px;
+  display:grid; grid-template-columns:18px 26px var(--track) 13ch;
   align-items:center; column-gap:6px; min-height:22px;
 }
 .gauge svg {width:16px;height:16px;shape-rendering:crispEdges}
@@ -39,8 +39,9 @@
 @media (max-width:660px){.character-scene:has(.display-settings[open]) .resources{visibility:hidden}}
 
 .enemy-hud{position:absolute;z-index:1;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;color:#ffdb91;text-align:left;font:bold 14px/18px monospace;user-select:none}
-.enemy-hud .hud-frame{width:280px;height:38px;box-sizing:content-box}
-.enemy-hud b{float:right;color:#ffaaa2}
+.enemy-hud .hud-frame{width:280px;height:38px;box-sizing:content-box;display:grid;grid-template-columns:minmax(0,1fr) 13ch;grid-template-rows:18px 20px;column-gap:4px}
+.enemy-hud b{display:inline-block;min-width:5ch;text-align:right;color:#ffaaa2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.enemy-hud .enemy-track{grid-column:1/-1}
 .enemy-track{position:relative;width:280px;height:10px;margin-top:7px;background:#120e1e;box-shadow:0 0 0 2px #080b16,0 0 0 3px #434b62}
 .enemy-track i{position:absolute;inset:0 auto 0 0;background:#ffc275}
 .enemy-track i+i{background:#db414b;box-shadow:inset 0 2px #ff887c,inset 0 -2px #922436}
