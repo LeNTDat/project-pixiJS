@@ -7,13 +7,20 @@ import type {EventKind} from './legend.ts'
 import type {Modifiers} from './equipmentData.ts'
 import type {Status} from './status.ts'
 
-type Echo={due:number,source:string,amount:number,type:Channel,x:number,radius:number,push?:number,status?:Status}
+export type Echo={due:number,source:string,amount:number,type:Channel,x:number,radius:number,push?:number,status?:Status}
 export const tuning={bossCap:60,retributionCap:150,range:120,combat:5000,wardRadius:105,chargeMs:1500}
 const cycle:ElementId[]=['earth','fire','water','ice','wind','electric']
+export type PowerHost=Pick<Encounter,'stats'|'target'|'dummyX'|'enemies'|'effects'|'onReject'> & {
+ vitals:Pick<Encounter['vitals'],'health'|'mana'|'dummyHealth'>
+ stamina:Pick<Encounter['stamina'],'value'|'settings'|'running'|'runningCost'|'regenScale'|'spend'>
+ enemyTarget?:()=>boolean
+ oneResurrection?:boolean
+}
 export class PowerState{
- a:Encounter
+ a:PowerHost
  random:()=>number
  m:Modifiers={}
+ resurrected=false
  time=0
  until:Modifiers={}
  counts:Modifiers={}
@@ -27,7 +34,7 @@ export class PowerState{
  final=false;opening=false;charge=0;shield=0;absorbed=0;stored=0;retaliate=0;extension=0
  center:Point={x:0,y:0}
  trail=0;ice=0;magic=0;targetFacing=-1;boss=false;species='dummy'
- constructor(a:Encounter,rng:()=>number){this.a=a;this.random=rng}
+ constructor(a:PowerHost,rng:()=>number){this.a=a;this.random=rng}
  clearTarget(){
   for(const k of ['mark','moon','weak','inside','break'])this.counts[k]=0
   this.until.lunar=0;this.pending=[]
@@ -126,7 +133,7 @@ export class PowerState{
   if(this.n('UT07')&&this.random()<.15*this.n('UT07')&&this.ready('purify',20000))return 0
   return (1-this.n('CT08')*.1)*(1-this.val(51,0,.1))
  }
- defend(stats:Stats){
+ defend<T extends Stats>(stats:T){
   const res={...stats.res}
   for(const e of elements)res[e]+=(this.fortress?20:this.mode===5?30:0)+(this.live(e)?this.n('UT06')*15+this.val(63,30,38):0)
   return {...stats,res,physicalDefense:stats.physicalDefense*(this.fortress?2:1)}
@@ -150,14 +157,15 @@ export class PowerState{
   if(amount>0){
    for(const e of elements)if(channels[e])this.start(e,5000)
    if(this.full(5))this.heal(0,Math.min(amount,this.v.health)*ratio*.2)
-   if(melee&&this.has(54))this.echo('Thorn Armor',amount*this.val(54,.2,.25))
+   if(melee&&this.has(54))this.echo('Thorn Armor',(this.a.enemyTarget?Math.min(amount,this.v.health):amount)*this.val(54,.2,.25))
   }
   return amount
  }
  survive(){
   const hp=this.v.health/this.s.maxHealth
   if(!hp){
-   if(this.full(1)&&this.ready('R1',300000)){
+   if(this.full(1)&&(!this.a.oneResurrection||!this.resurrected)&&this.ready('R1',powers[0].cd*1000)){
+    this.resurrected=true
     this.v.health=this.s.maxHealth*.5;this.st.value=this.st.settings.stMax
     this.extension=0;this.start('kneel',500);this.start('R1',15000);this.start('invulnerable',3000);this.echo('Resurrection',0,'physical',400,this.x,130,28)
    }else if(this.has(53)&&this.ready('life',180000)){
@@ -167,7 +175,7 @@ export class PowerState{
   }
   if(hp<.3&&this.full(1)&&this.ready('blood',90000)){this.start('blood',10000);this.sync(this.m)}
   if(hp<.4&&this.full(6)&&this.ready('spring',60000))this.start('spring',5000)
-  if(hp<.35&&this.full(5)&&this.ready('R5',75000)){
+  if(hp<.35&&this.full(5)&&this.ready('R5',powers[4].cd*1000)){
    this.start('R5',10000);this.start('clean',3000);this.shield=this.s.maxMana/2;this.absorbed=0;this.a.effects.player.clear()
   }
  }
@@ -218,11 +226,11 @@ export class PowerState{
   this.v.health-=Math.max(0,cost-this.v.mana)*this.val(61,1,.75)
   this.v.mana=Math.max(0,this.v.mana-cost)
  }
+ recordCast(){this.progress('cast');return this.count('spells')}
  cast(p:Attack){
-  this.progress('cast')
   if(this.free)p.raw*=1+this.val(42,.5,.625)
   p.raw*=1+this.charge*this.val(38,1.5,1.875);this.charge=0
-  const n=this.count('spells')
+  const n=this.recordCast()
   if(this.full(2)&&n%6===0)cycle.forEach((e,i)=>this.echo('Astral Dominion',p.raw*.5,e,i*90))
   if(this.full(10)&&n%4===0)this.counts.script=p.raw
   if(this.has(37)&&n%5===0)this.echo('Cataclysm',p.raw*this.val(37,1,1.25),p.type,250)
@@ -264,8 +272,9 @@ export class PowerState{
   if(this.has(24)&&this.distance>=55)f+=this.val(24,.6,.75)
   if(this.has(28))f+=Math.min(1,Math.abs(this.a.dummyX-(p.originX??this.x))/this.val(28,300,240))
   f+=this.val(50,.1,.125)*(this.counts.mark??0)
-  p.raw=p.raw*f+Math.min(this.boss?tuning.bossCap:Infinity,this.a.target.maxHealth*this.val(20,.02,.025))
-  if(p.final&&this.has(12))p.power=(p.power??0)+this.val(12,45,56)
+  const share=p.hitShare??1
+  p.raw=p.raw*f+share*Math.min(this.boss?tuning.bossCap:Infinity,this.a.target.maxHealth*this.val(20,.02,.025))
+  if(p.final&&this.has(12))p.power=(p.power??0)+share*this.val(12,45,56)
  }
  spread(type:Channel,raw:number,dead=false,final=false){
   const first={id:'dummy',x:this.a.dummyX,y:-40,hp:dead?0:this.v.dummyHealth,armor:this.a.target.physicalDefense,poison:dead?100:0}
@@ -317,7 +326,7 @@ export class PowerState{
   if(this.full(15)&&this.every('dragon',3)&&this.front)this.echo('Dragon Breath',damage,'fire',0,this.x,155,0,'burn')
  }
  roll(){if(this.full(13)){this.trail=this.x;this.start('trail',2000);this.counts.spark=0}}
- tick(ms:number,player:Fighter){
+ tick(ms:number,player:Pick<Fighter,"x"|"facing"|"guard">){
   const old=this.mode
   if(this.live('spring'))this.heal(this.s.maxHealth*.03*Math.min(ms,this.until.spring-this.time)/1000)
   this.time+=ms
@@ -332,8 +341,8 @@ export class PowerState{
   this.st.runningCost=(1-this.n('CT04')*.15)*(this.wind?.5:1)
   this.st.regenScale=(1+(this.m.stRegen??0)/100)*(this.st.value<this.st.settings.stMax*.25?1+this.val(56,1,1.25):1)
   if(this.has(52)&&this.time>=8000&&this.ready('weak',8000))this.counts.weak=1
-  if(this.has(39)&&this.distance<150&&this.ready('satellite',2400))for(let i=0;i<3;i++)this.echo('Satellite',this.baseMagic*this.val(39,.2,.25),'electric',i*250)
-  if(this.has(26)&&this.distance<78&&!this.counts.inside&&this.ready('zone',5000))this.echo('Guardian Zone',20*this.val(26,1,1.25))
+  if((this.a.enemyTarget?.()??true)&&this.has(39)&&this.distance<150&&this.ready('satellite',2400))for(let i=0;i<3;i++)this.echo('Satellite',this.baseMagic*this.val(39,.2,.25),'electric',i*250)
+  if((this.a.enemyTarget?.()??true)&&this.has(26)&&this.distance<78&&!this.counts.inside&&this.ready('zone',5000))this.echo('Guardian Zone',20*this.val(26,1,1.25))
   this.counts.inside=Number(this.distance<78)
   if(this.live('trail')&&this.ready('spark',400))this.echo('Lightning Trail',6,'electric',0,this.trail,60)
   if(this.live('winter')&&this.ready('frost',500))this.echo('Absolute Zero',3,'ice',0,this.ice,65,0,'slow')
@@ -341,7 +350,8 @@ export class PowerState{
    const elapsed= this.time-this.until.cast
    while(this.counts.pulse<6&&elapsed>=this.counts.pulse*1300){
     const e=cycle[this.counts.pulse++]
-    this.echo('Genesis',this.magic,e,0,this.center.x,350)
+    const pulseStatus:Partial<Record<ElementId,Status>>={earth:'bind',fire:'burn',water:'wet',ice:'frozen',wind:'blind',electric:'paralyze'}
+    this.echo('Genesis',this.magic,e,0,this.center.x,350,undefined,this.a.enemyTarget?pulseStatus[e]:undefined)
    }
    if(!this.mode)for(const e of cycle)this.echo('Genesis burst',this.magic*.5,e,0,this.center.x,350)
   }
@@ -354,6 +364,10 @@ export class PowerState{
    if(!this.v.health)break
    this.marks.push({x:e.x,source:e.source,end:this.time+300,type:e.type})
    const dy=e.source.startsWith('Genesis')?this.center.y+40:0
+   if(this.a.enemyTarget){
+    if(this.a.enemyTarget()&&Math.hypot(this.a.dummyX-e.x,dy)<=e.radius)this.emit(e)
+    continue
+   }
    if(Number.isFinite(e.radius)){
     for(const target of this.a.enemies.list){
      if(!target.alive||Math.hypot(target.x-e.x,dy)>e.radius)continue

@@ -64,6 +64,8 @@ export function royalView(root:Container,icons:Record<string,Texture>,body:Sprit
   const at=(p:Point,x:number,y:number)=>[Math.round(p[0]+x*Math.cos(angle)-y*Math.sin(angle)),Math.round(p[1]+x*Math.sin(angle)+y*Math.cos(angle))]
   const shoulder=pose.joints?[near.x+pose.shoulder[0]+2,near.y+pose.shoulder[1]]:action?bodyPoint(pose.shoulder):shoulders[motion][step]
   const hip=pose.joints?hips[motion as keyof typeof hips]?.[step]??[...characterSize.pelvis]:action&&pose.hip?bodyPoint(pose.hip):hips[motion as keyof typeof hips]?.[step]??[...characterSize.pelvis]
+  const stance=pose.stance
+  const stanceHip=stance?[hip[0]+stance[0],hip[1]]:hip
   const neck=action?at(shoulder,-2,-4):shoulder
   const headOffset:Record<string,number[]>={run:[5],walk:[2],jump_land:[7,4],jump_start:[4,5],jump_air:[2],jump_up:[4,1],jump_fall:[4,1]}
   const offsets=headOffset[motion]
@@ -152,12 +154,21 @@ export function royalView(root:Container,icons:Record<string,Texture>,body:Sprit
   limb(true,block?[off.x,off.y]:offHand)
   for(const back of [true,false]){
    const which=back?'far':'near',suffix='-'+gait(motion,step,back)
-   put(which+'Leg',legs,which+'Leg'+suffix,[0,0],0,near)
-   put(which+'Boot',feet,which+'Boot'+suffix,[0,0],0,near)
+   const foot=stance?.[back?2:1]??0
+   put(which+'Leg',legs,which+'Leg'+suffix,[Math.round(foot*.65+(stance?.[0]??0)*.35),0],0,near)
+   put(which+'Boot',feet,which+'Boot'+suffix,[foot,0],0,near)
   }
-  put('torso',chest,'torso',neck,pose.joints?Math.atan2(neck[0]-hip[0],hip[1]-neck[1]):0,near)
-  if(chest===2||chest>2)put('skirt',chest,'robe'+speed+'w'+wave,hip,0,near)
-  put('belt',chest,'belt',hip,0,near)
+  put('torso',chest,'torso',neck,pose.joints?Math.atan2(neck[0]-stanceHip[0],stanceHip[1]-neck[1]):0,near)
+  if(chest===2||chest>2)put('skirt',chest,'robe'+speed+'w'+wave,stanceHip,0,near)
+  put('belt',chest,'belt',stanceHip,0,near)
+  if(stance){
+   const torso=layers.get('torso')
+   if(torso)torso.scale.x=stance[3]
+   const cape=layers.get('cape')
+   if(cape&&root.children.includes(cape)&&Math.cos(stance[4]*Math.PI/180)<0){
+    root.setChildIndex(cape,root.getChildIndex(near))
+   }
+  }
   if(head===1&&(speed||wave)){
    put('helmet',1,'crown',headCenter,0,near)
    put('plume',1,'plume',[headCenter[0],headCenter[1]+Math.round(wave/2)-speed],0,near)

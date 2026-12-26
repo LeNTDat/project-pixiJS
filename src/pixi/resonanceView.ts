@@ -38,7 +38,13 @@ export function resonanceView(rig:Container,p:PowerState){
   if(p.mode===1&&p.live('kneel'))rig.scale.y=scale*(.68+.32*(1-(p.until.kneel-p.time)/500))
   replay(scale)
   g.clear();g.position.set(width/2,ground);g.scale.set(scale)
-  const t=p.time/1000,x=p.x,y=(rig.y-ground)/scale-45
+  drawResonance(g,p,(rig.y-ground)/scale-45)
+ }
+ return {root,draw}
+}
+
+export function drawResonance(g:Graphics,p:PowerState,y:number){
+  const t=p.time/1000,x=p.x
   const box=(u:number,v:number,w:number,h:number,color:number,alpha=1)=>g.rect(Math.round(u),Math.round(v),w,h).fill({color,alpha})
   function crystal(u:number,v:number,color:number){
    for(let i=-6;i<=6;i++){const a=4-Math.ceil(Math.abs(i)*.6);box(u-a,v+i,2*a+1,1,color)}
@@ -79,6 +85,4 @@ export function resonanceView(rig:Container,p:PowerState){
    ring(mark.x,-32,r,hues[mark.type],.7)
    if(mark.source==='Thunder Strike')for(let i=0;i<40;i++)box(mark.x+Math.sin(i*.4)*6,-32-i*4,4,5,0xf5eaff)
   }
- }
- return {root,draw}
 }

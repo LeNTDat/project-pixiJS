@@ -60,15 +60,20 @@ const validate = (d: SkillDefinition) => {
 // The caller owns target validation, completion effects and any runtime integration.
 export class EnemySkillController {
   private readonly definitions = new Map<string, SkillDefinition>();
-  private readonly cooldowns = new Map<string, number>();
+
+  private readonly cooldowns:Map<string,number>;
   private active: SkillCast | undefined;
-  constructor(definitions: readonly SkillDefinition[]) {
+  constructor(definitions: readonly SkillDefinition[], cooldowns = new Map<string, number>()) {
+    this.cooldowns=cooldowns;
     for (const d of definitions) {
       validate(d);
       if (this.definitions.has(d.id))
         throw Error("Duplicate skill ID: " + d.id);
       this.definitions.set(d.id, d);
     }
+  }
+  owns(id: string): boolean {
+    return this.definitions.has(id);
   }
   get casting(): SkillCast | undefined {
     return this.active;
@@ -78,30 +83,25 @@ export class EnemySkillController {
       ? Math.max(0, (this.cooldowns.get(id) ?? 0) - now)
       : Infinity;
   }
-  canStart(id: string, c: SkillContext, now: number): boolean {
+  resetCooldowns() {
+    if (!this.active) this.cooldowns.clear();
+  }
+  rejection(id: string, c: SkillContext, now: number, test?: { ignoreCooldown?: boolean, ignoreResources?: boolean, mpCost?:number }): string | undefined {
     const d = this.definitions.get(id);
-    return (
-      !!d &&
-      !this.active &&
-      c.ready &&
-      c.targetValid &&
-      nonnegative(now) &&
-      Number.isFinite(now + d.castMs) &&
-      Number.isFinite(now + d.cooldownMs) &&
-      c.targetKind === d.target &&
-      this.cooldownRemaining(id, now) === 0 &&
-      nonnegative(c.distance) &&
-      c.distance >= d.minRange &&
-      c.distance <= d.maxRange &&
-      allows(d.classes, c.classId) &&
-      allows(d.ranks, c.rank) &&
-      allows(d.weapons, c.weapon) &&
-      nonnegative(c.resources.mp) &&
-      nonnegative(c.resources.stamina) &&
-      c.resources.mp >= d.mpCost &&
-      c.resources.stamina >= d.staminaCost &&
-      (!d.condition || d.condition(c))
-    );
+    if (!d || !allows(d.classes, c.classId) || !allows(d.ranks, c.rank) || !allows(d.weapons, c.weapon))
+      return "Incompatible class, loadout, or animation";
+    if (this.active || !c.ready) return "Existing action committed";
+    if (!c.targetValid || c.targetKind !== d.target) return "Invalid target";
+    if (!nonnegative(now) || !Number.isFinite(now + d.castMs) || !Number.isFinite(now + d.cooldownMs))
+      return "Invalid combat time";
+    if (!nonnegative(c.distance) || c.distance < d.minRange || c.distance > d.maxRange) return "Target out of range";
+    if (!test?.ignoreCooldown && this.cooldownRemaining(id, now) > 0) return "Skill on cooldown";
+    if (!test?.ignoreResources && (!nonnegative(c.resources.mp) || c.resources.mp < (test?.mpCost??d.mpCost))) return "Insufficient Mana";
+    if (!test?.ignoreResources && (!nonnegative(c.resources.stamina) || c.resources.stamina < d.staminaCost)) return "Insufficient Stamina";
+    if (d.condition && !d.condition(c)) return "Skill prerequisite not satisfied";
+  }
+  canStart(id: string, c: SkillContext, now: number): boolean {
+    return !this.rejection(id, c, now);
   }
   select(c: SkillContext, now: number): SkillDefinition | undefined {
     let best: SkillDefinition | undefined;
@@ -116,11 +116,13 @@ export class EnemySkillController {
     }
     return best;
   }
-  start(id: string, c: SkillContext, now: number): SkillCast | undefined {
+  start(id: string, c: SkillContext, now: number, test?: { ignoreCooldown?: boolean, ignoreResources?: boolean, mpCost?:number }): SkillCast | undefined {
     const d = this.definitions.get(id);
-    if (!d || !this.canStart(id, c, now)) return;
-    c.resources.mp -= d.mpCost;
-    c.resources.stamina -= d.staminaCost;
+    if (!d || this.rejection(id, c, now, test)) return;
+    if (!test?.ignoreResources) {
+      c.resources.mp -= test?.mpCost??d.mpCost;
+      c.resources.stamina -= d.staminaCost;
+    }
     this.cooldowns.set(id, now + d.cooldownMs);
     this.active = { id, startedAt: now, finishAt: now + d.castMs };
     return this.active;

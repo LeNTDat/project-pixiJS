@@ -1,0 +1,1004 @@
+{
+  "results": {
+    "total": 600000,
+    "withReserve": 216192,
+    "before": 225,
+    "recognized": 201,
+    "after": 37,
+    "changed": 194,
+    "attempts": 255,
+    "attemptDistribution": [
+      599806,
+      134,
+      59,
+      1
+    ]
+  },
+  "groups": {
+    "species": {
+      "Orc": {
+        "total": 300000,
+        "withReserve": 108220,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          300000,
+          0,
+          0,
+          0
+        ]
+      },
+      "Goblin": {
+        "total": 300000,
+        "withReserve": 107972,
+        "before": 225,
+        "recognized": 201,
+        "after": 37,
+        "changed": 194,
+        "attempts": 255,
+        "attemptDistribution": [
+          299806,
+          134,
+          59,
+          1
+        ]
+      }
+    },
+    "profile": {
+      "Shaman": {
+        "total": 50146,
+        "withReserve": 18108,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          50146,
+          0,
+          0,
+          0
+        ]
+      },
+      "Warrior": {
+        "total": 49889,
+        "withReserve": 18182,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          49889,
+          0,
+          0,
+          0
+        ]
+      },
+      "Spearman": {
+        "total": 50166,
+        "withReserve": 17848,
+        "before": 3,
+        "recognized": 3,
+        "after": 0,
+        "changed": 3,
+        "attempts": 3,
+        "attemptDistribution": [
+          50163,
+          3,
+          0,
+          0
+        ]
+      },
+      "Assassin": {
+        "total": 50118,
+        "withReserve": 18135,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          50118,
+          0,
+          0,
+          0
+        ]
+      },
+      "Rogue": {
+        "total": 49821,
+        "withReserve": 17917,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          49821,
+          0,
+          0,
+          0
+        ]
+      },
+      "Berserker": {
+        "total": 50283,
+        "withReserve": 18215,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          50283,
+          0,
+          0,
+          0
+        ]
+      },
+      "Marksman": {
+        "total": 49870,
+        "withReserve": 17818,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          49870,
+          0,
+          0,
+          0
+        ]
+      },
+      "Archer": {
+        "total": 49827,
+        "withReserve": 17769,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          49827,
+          0,
+          0,
+          0
+        ]
+      },
+      "Mage": {
+        "total": 50112,
+        "withReserve": 18117,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          50112,
+          0,
+          0,
+          0
+        ]
+      },
+      "Defender": {
+        "total": 49816,
+        "withReserve": 17963,
+        "before": 222,
+        "recognized": 198,
+        "after": 37,
+        "changed": 191,
+        "attempts": 252,
+        "attemptDistribution": [
+          49625,
+          131,
+          59,
+          1
+        ]
+      },
+      "Knight": {
+        "total": 49925,
+        "withReserve": 18017,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          49925,
+          0,
+          0,
+          0
+        ]
+      },
+      "Brawler": {
+        "total": 50027,
+        "withReserve": 18103,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          50027,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "level": {
+      "1": {
+        "total": 15202,
+        "withReserve": 5528,
+        "before": 110,
+        "recognized": 95,
+        "after": 21,
+        "changed": 91,
+        "attempts": 128,
+        "attemptDistribution": [
+          15111,
+          55,
+          35,
+          1
+        ]
+      },
+      "2": {
+        "total": 14914,
+        "withReserve": 5364,
+        "before": 80,
+        "recognized": 72,
+        "after": 15,
+        "changed": 69,
+        "attempts": 89,
+        "attemptDistribution": [
+          14845,
+          49,
+          20,
+          0
+        ]
+      },
+      "3": {
+        "total": 15107,
+        "withReserve": 5409,
+        "before": 25,
+        "recognized": 25,
+        "after": 0,
+        "changed": 25,
+        "attempts": 29,
+        "attemptDistribution": [
+          15082,
+          21,
+          4,
+          0
+        ]
+      },
+      "4": {
+        "total": 15216,
+        "withReserve": 5508,
+        "before": 10,
+        "recognized": 9,
+        "after": 1,
+        "changed": 9,
+        "attempts": 9,
+        "attemptDistribution": [
+          15207,
+          9,
+          0,
+          0
+        ]
+      },
+      "5": {
+        "total": 15135,
+        "withReserve": 5476,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15135,
+          0,
+          0,
+          0
+        ]
+      },
+      "6": {
+        "total": 14994,
+        "withReserve": 5400,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14994,
+          0,
+          0,
+          0
+        ]
+      },
+      "7": {
+        "total": 14790,
+        "withReserve": 5456,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14790,
+          0,
+          0,
+          0
+        ]
+      },
+      "8": {
+        "total": 15049,
+        "withReserve": 5399,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15049,
+          0,
+          0,
+          0
+        ]
+      },
+      "9": {
+        "total": 14978,
+        "withReserve": 5369,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14978,
+          0,
+          0,
+          0
+        ]
+      },
+      "10": {
+        "total": 15012,
+        "withReserve": 5401,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15012,
+          0,
+          0,
+          0
+        ]
+      },
+      "11": {
+        "total": 15008,
+        "withReserve": 5424,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15008,
+          0,
+          0,
+          0
+        ]
+      },
+      "12": {
+        "total": 15042,
+        "withReserve": 5347,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15042,
+          0,
+          0,
+          0
+        ]
+      },
+      "13": {
+        "total": 15137,
+        "withReserve": 5482,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15137,
+          0,
+          0,
+          0
+        ]
+      },
+      "14": {
+        "total": 15174,
+        "withReserve": 5516,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15174,
+          0,
+          0,
+          0
+        ]
+      },
+      "15": {
+        "total": 15070,
+        "withReserve": 5454,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15070,
+          0,
+          0,
+          0
+        ]
+      },
+      "16": {
+        "total": 14981,
+        "withReserve": 5416,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14981,
+          0,
+          0,
+          0
+        ]
+      },
+      "17": {
+        "total": 14991,
+        "withReserve": 5439,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14991,
+          0,
+          0,
+          0
+        ]
+      },
+      "18": {
+        "total": 15083,
+        "withReserve": 5430,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15083,
+          0,
+          0,
+          0
+        ]
+      },
+      "19": {
+        "total": 14991,
+        "withReserve": 5393,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14991,
+          0,
+          0,
+          0
+        ]
+      },
+      "20": {
+        "total": 15001,
+        "withReserve": 5301,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15001,
+          0,
+          0,
+          0
+        ]
+      },
+      "21": {
+        "total": 15050,
+        "withReserve": 5407,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15050,
+          0,
+          0,
+          0
+        ]
+      },
+      "22": {
+        "total": 15002,
+        "withReserve": 5431,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15002,
+          0,
+          0,
+          0
+        ]
+      },
+      "23": {
+        "total": 14949,
+        "withReserve": 5354,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14949,
+          0,
+          0,
+          0
+        ]
+      },
+      "24": {
+        "total": 14727,
+        "withReserve": 5403,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14727,
+          0,
+          0,
+          0
+        ]
+      },
+      "25": {
+        "total": 14864,
+        "withReserve": 5342,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14864,
+          0,
+          0,
+          0
+        ]
+      },
+      "26": {
+        "total": 14805,
+        "withReserve": 5327,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14805,
+          0,
+          0,
+          0
+        ]
+      },
+      "27": {
+        "total": 15111,
+        "withReserve": 5354,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15111,
+          0,
+          0,
+          0
+        ]
+      },
+      "28": {
+        "total": 14850,
+        "withReserve": 5310,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14850,
+          0,
+          0,
+          0
+        ]
+      },
+      "29": {
+        "total": 14773,
+        "withReserve": 5265,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14773,
+          0,
+          0,
+          0
+        ]
+      },
+      "30": {
+        "total": 15109,
+        "withReserve": 5491,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15109,
+          0,
+          0,
+          0
+        ]
+      },
+      "31": {
+        "total": 15196,
+        "withReserve": 5594,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15196,
+          0,
+          0,
+          0
+        ]
+      },
+      "32": {
+        "total": 15074,
+        "withReserve": 5436,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15074,
+          0,
+          0,
+          0
+        ]
+      },
+      "33": {
+        "total": 14941,
+        "withReserve": 5364,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14941,
+          0,
+          0,
+          0
+        ]
+      },
+      "34": {
+        "total": 14923,
+        "withReserve": 5386,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14923,
+          0,
+          0,
+          0
+        ]
+      },
+      "35": {
+        "total": 14897,
+        "withReserve": 5291,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14897,
+          0,
+          0,
+          0
+        ]
+      },
+      "36": {
+        "total": 15016,
+        "withReserve": 5294,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15016,
+          0,
+          0,
+          0
+        ]
+      },
+      "37": {
+        "total": 14746,
+        "withReserve": 5356,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14746,
+          0,
+          0,
+          0
+        ]
+      },
+      "38": {
+        "total": 15019,
+        "withReserve": 5431,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15019,
+          0,
+          0,
+          0
+        ]
+      },
+      "39": {
+        "total": 14958,
+        "withReserve": 5404,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          14958,
+          0,
+          0,
+          0
+        ]
+      },
+      "40": {
+        "total": 15115,
+        "withReserve": 5440,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          15115,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "rank": {
+      "Normal": {
+        "total": 100000,
+        "withReserve": 36131,
+        "before": 9,
+        "recognized": 8,
+        "after": 1,
+        "changed": 8,
+        "attempts": 9,
+        "attemptDistribution": [
+          99992,
+          7,
+          1,
+          0
+        ]
+      },
+      "Veteran": {
+        "total": 100000,
+        "withReserve": 36042,
+        "before": 10,
+        "recognized": 8,
+        "after": 2,
+        "changed": 8,
+        "attempts": 10,
+        "attemptDistribution": [
+          99992,
+          6,
+          2,
+          0
+        ]
+      },
+      "Elite": {
+        "total": 100000,
+        "withReserve": 35892,
+        "before": 26,
+        "recognized": 25,
+        "after": 1,
+        "changed": 25,
+        "attempts": 33,
+        "attemptDistribution": [
+          99975,
+          18,
+          6,
+          1
+        ]
+      },
+      "Champion": {
+        "total": 100000,
+        "withReserve": 36178,
+        "before": 51,
+        "recognized": 44,
+        "after": 7,
+        "changed": 44,
+        "attempts": 61,
+        "attemptDistribution": [
+          99956,
+          27,
+          17,
+          0
+        ]
+      },
+      "Mini Boss": {
+        "total": 100000,
+        "withReserve": 36019,
+        "before": 73,
+        "recognized": 66,
+        "after": 13,
+        "changed": 63,
+        "attempts": 80,
+        "attemptDistribution": [
+          99937,
+          46,
+          17,
+          0
+        ]
+      },
+      "Boss": {
+        "total": 100000,
+        "withReserve": 35930,
+        "before": 56,
+        "recognized": 50,
+        "after": 13,
+        "changed": 46,
+        "attempts": 62,
+        "attemptDistribution": [
+          99954,
+          30,
+          16,
+          0
+        ]
+      }
+    },
+    "tier": {
+      "1": {
+        "total": 120000,
+        "withReserve": 0,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          120000,
+          0,
+          0,
+          0
+        ]
+      },
+      "2": {
+        "total": 120000,
+        "withReserve": 0,
+        "before": 0,
+        "recognized": 0,
+        "after": 0,
+        "changed": 0,
+        "attempts": 0,
+        "attemptDistribution": [
+          120000,
+          0,
+          0,
+          0
+        ]
+      },
+      "3": {
+        "total": 120000,
+        "withReserve": 36113,
+        "before": 30,
+        "recognized": 17,
+        "after": 15,
+        "changed": 17,
+        "attempts": 22,
+        "attemptDistribution": [
+          119983,
+          12,
+          5,
+          0
+        ]
+      },
+      "4": {
+        "total": 120000,
+        "withReserve": 72070,
+        "before": 74,
+        "recognized": 63,
+        "after": 14,
+        "changed": 61,
+        "attempts": 78,
+        "attemptDistribution": [
+          119939,
+          45,
+          15,
+          1
+        ]
+      },
+      "5": {
+        "total": 120000,
+        "withReserve": 108009,
+        "before": 121,
+        "recognized": 121,
+        "after": 8,
+        "changed": 116,
+        "attempts": 155,
+        "attemptDistribution": [
+          119884,
+          77,
+          39,
+          0
+        ]
+      }
+    }
+  }
+}

@@ -161,7 +161,7 @@ export function equipment(inv:Inventory):Equipment {
   cache.set(inv,kit)
   return kit
 }
-export function bonuses(inv:Inventory) {
+export function bonuses(inv:Inventory, specialEffects=true) {
   const mods:Modifiers={},worn:ItemInstance[]=[]
   const resistances:Partial<Record<ElementId,number>>={}
   let criticalChance=0, criticalDamage=0
@@ -181,7 +181,7 @@ export function bonuses(inv:Inventory) {
     criticalDamage+=item?.criticalDamage??0
   }
   if(mods.guardEfficiency)mods.guardScale=(mods.guardScale??1)*(1+mods.guardEfficiency/100)
-  const pieces=aggregate(worn,mods)
+  const pieces=specialEffects?aggregate(worn,mods):{}
   const kit=equipment(inv)
   const guard=kit.off==='none'?undefined:guards[kit.off]
   if(kit.main==='fist') criticalChance+=profiles.fist.criticalChance
@@ -191,11 +191,11 @@ export function bonuses(inv:Inventory) {
   }
   return {criticalChance:criticalChance+(mods.criticalChance??0),criticalDamage:criticalDamage+(mods.criticalDamage??0),guard,weapon:kit.main,resistances,mods,pieces,worn}
 }
-export function weights(inv:Inventory,stats:Stats) {
+export function weights(inv:Inventory,stats:Stats,specialEffects=true) {
   let bag=0,equipped=0
   inv.positions.forEach((id,i)=>{
     if(!id)return
-    const weight=definition(inv,i)!.weight*(active(instance(inv,i))==='CT05'?.75:1)
+    const weight=definition(inv,i)!.weight*(specialEffects&&active(instance(inv,i))==='CT05'?.75:1)
     if(i<bagSize)bag+=weight
     else equipped+=weight
   })
@@ -241,13 +241,18 @@ export function discover(inv:Inventory){
 export function awaken(inv:Inventory,kind:EventKind,n=1){
  return progress(inv,kind,n,new Set(bonuses(inv).worn.map(it=>it.id)))
 }
-export function repair(inv:Inventory,ms:number){
- let changed=false
- const items=inv.items.map(it=>{
-  if(!it.set||inv.positions.indexOf(it.id)<bagSize||it.durability==null||it.durability>=it.maxDurability!)return it
-  changed=true
+export function repairItem(it:ItemInstance,ms:number){
+  if(!it.set||it.durability==null||it.durability>=it.maxDurability!)return it
   const elapsed=(it.repairMs??0)+ms
   return {...it,durability:Math.min(it.maxDurability!,it.durability+Math.floor(elapsed/30000)),repairMs:elapsed%30000}
- })
- return changed?{...inv,items}:inv
+}
+export function repair(inv:Inventory,ms:number){
+  let changed=false
+  const items=inv.items.map(it=>{
+    if(inv.positions.indexOf(it.id)<bagSize)return it
+    const repaired=repairItem(it,ms)
+    if(repaired!==it)changed=true
+    return repaired
+  })
+  return changed?{...inv,items}:inv
 }

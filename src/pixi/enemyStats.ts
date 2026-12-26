@@ -1,6 +1,8 @@
+import {effectiveAttributes} from './equipmentData.ts'
+import {bonuses,type Inventory} from './inventory.ts'
 import growth from '../assets/enemies/growth.json' with {type:'json'}
 import {derive,clamp} from './rules.ts'
-import type {Channel,ElementId} from './elements.ts'
+import {elements,type Channel,type ElementId} from './elements.ts'
 import type {Weapon} from './arsenal.ts'
 
 export const species=['Slime','Goblin','Orc','Dragon'] as const
@@ -8,14 +10,19 @@ export type Species=typeof species[number]
 export const ranks=['Normal','Veteran','Elite','Champion','Mini Boss','Boss'] as const
 export type Rank=typeof ranks[number]
 export const colors=['Green','Blue','Red','Yellow','Purple','Orange','Cyan','White','Pink','Black']
-export const classes=['Warrior','Defender','Archer','Berserker']
-export type Kit='sword'|'bow'|'heavy'|'smash'|'natural'
-export type Spawn={species:Species,profile:string,level:number,rank:Rank,kit:Kit,tier?:number}
+export const classes=['Warrior','Defender','Archer','Berserker','Knight','Spearman','Rogue','Assassin','Brawler','Marksman','Mage','Shaman']
+export type Kit='fist'|'sword'|'bow'|'heavy'|'smash'|'natural'|'axe'|'hammer'|'mace'|'greatsword'|'spear'|'polearm'|'dagger'|'shuriken'|'dual'|'cestus'|'crossbow'|'wand'|'spellbook'|'staff1'|'staff'
+export type Spawn={species:Species,profile:string,level:number,rank:Rank,kit:Kit,tier?:number,groupId?:string,equipmentSeed?:number,reserve?:boolean,forceReserve?:boolean,element?:ElementId,modifiers?:readonly string[]}
 export function kits(s:Species,p:string):Kit[]{
  if(s==='Slime'||s==='Dragon')return ['natural']
- if(p==='Archer')return ['bow']
- if(p==='Berserker')return s==='Orc'?['heavy','smash']:['heavy']
- return ['sword']
+ const loadouts:Record<string,Kit[]>={
+  Warrior:['sword','hammer','axe'],Defender:['sword','mace'], Archer:['bow'],
+  Berserker:['heavy','smash','greatsword'], Knight:['sword','greatsword'],
+  Spearman:['spear','polearm'],Rogue:['dagger','shuriken'],Assassin:['dagger','dual'],
+  Brawler:['cestus'],Marksman:['crossbow'],Mage:['wand','spellbook','staff'],
+  Shaman:['staff1','staff','spellbook']
+ }
+ return loadouts[p]??[]
 }
 export const base={
  Slime:[4,3,3,3,3,2,50,8],Goblin:[6,6,13,12,7,4,100,14],
@@ -61,4 +68,22 @@ export const pressure:Record<Weapon,number>={
 export const resist=(raw:number,r:number)=>raw*(1-clamp(r,-75,85)/100)
 export function overflow(stamina:number,cost:number){
  return {remaining:Math.max(0,stamina-cost),ratio:cost?Math.max(0,cost-stamina)/cost:0,broken:cost>0&&cost>=stamina}
+}
+
+export function equippedEnemyStats(natural:ReturnType<typeof enemyStats>,inv:Inventory,bonus=bonuses(inv)){
+ const m=bonus.mods
+ const before=derive(natural.attributes)
+ const after=derive(natural.attributes,undefined,{...bonus,weapon:undefined})
+ const res={...natural.res},extra={...after.extra}
+ for(const key of elements){
+  res[key]+=(bonus.resistances[key]??0)
+  if(m[key])extra[key]=m[key]
+ }
+ return {...natural,...after,attributes:effectiveAttributes(natural.attributes,m),res,extra,
+  maxHealth:Math.max(1,after.maxHealth+(natural.maxHealth-before.maxHealth)*(m.S1>=8?1.25:1)*(m.S3>=4?1.2:1)*(m.S6>=2?1.15:1)),
+  maxMana:Math.max(0,after.maxMana+(natural.maxMana-before.maxMana)*(m.S2>=4?1.25:1)),
+  maxStamina:Math.max(0,Math.round(natural.maxStamina+(m.stamina??0))),
+  physicalDefense:after.physicalDefense+(natural.physicalDefense-before.physicalDefense)*(m.S3>=2?1.15:1),
+  regen:natural.regen*(1+(m.stRegen??0)/100),
+ }
 }

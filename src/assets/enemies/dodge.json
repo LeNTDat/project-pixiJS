@@ -1,0 +1,86 @@
+{
+  "goblin_backward": {
+    "ms": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "anchor": [
+      145,
+      222
+    ],
+    "width": 352,
+    "height": 332,
+    "file": "dodge-goblin_backward.png"
+  },
+  "goblin_forward": {
+    "ms": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "anchor": [
+      145,
+      222
+    ],
+    "width": 352,
+    "height": 332,
+    "file": "dodge-goblin_forward.png"
+  },
+  "orc_backward": {
+    "ms": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "anchor": [
+      145,
+      222
+    ],
+    "width": 352,
+    "height": 332,
+    "file": "dodge-orc_backward.png"
+  },
+  "orc_forward": {
+    "ms": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "anchor": [
+      145,
+      222
+    ],
+    "width": 352,
+    "height": 332,
+    "file": "dodge-orc_forward.png"
+  }
+}

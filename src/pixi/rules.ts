@@ -71,6 +71,9 @@ export function offense(stats:Stats,a:Attributes,key:ActionKey) {
   return {criticalChance:stats.criticalChance,criticalDamage:stats.criticalDamage,power:power(key,a)}
 }
 export type Attack = {
+  effectRevision?:number
+  staminaDamage?:number
+  hitShare?:number
   explosive?:boolean,secondary?:string,originX?:number,final?:boolean,penetration?:number,returning?:boolean,buildup?:number
   criticalChance?:number, criticalDamage?:number, power?:number
   id: number, owner: Owner, type: Damage, channels?:Channels, raw: number, accuracy?: number, hit: Set<Owner>

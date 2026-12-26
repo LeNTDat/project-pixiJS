@@ -23,8 +23,8 @@ export const portraitFrame = {
   x:-32,y:-12,width:base.size+64,height:base.size+24,
   scale:4/5, anchorX:46,groundY:base.origin[1]
 } as const
-export function portraitRect(){
-  const {x,y,width,height,scale,anchorX,groundY}=portraitFrame
+export function portraitRect(anchorX:number=portraitFrame.anchorX){
+  const {x,y,width,height,scale,groundY}=portraitFrame
   return [
     Math.round(anchorX-(base.origin[0]-x)*scale),
     Math.round(groundY-(base.origin[1]-y)*scale),

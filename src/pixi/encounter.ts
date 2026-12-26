@@ -41,7 +41,7 @@ export class GuardWindow {
   active(time: number) { return time >= this.start && time < this.end }
 }
 export type Fighter = Point & { swing?:VisibleSwing,incapacitated?:boolean, aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
-export type Projectile = Attack & Point & { source?:Enemy, material?:string, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
+export type Projectile = Attack & Point & { source?:Enemy, material?:string, returnScale?:number, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
 export type Feedback = { id: number, target: Owner, message: string }
 export const initialVitals = (config: Training) => ({
   health: derive(config.player).maxHealth, mana: derive(config.player).maxMana,
@@ -60,16 +60,64 @@ export class Encounter {
   private enemyAttack(event:Strike, player:Fighter){
     const {source,x,y,raw,ranged,action}=event
     if(!this.vitals.health||!source.alive)return
-    const attack:Attack={owner:'dummy',id:++this.sequence,hit:new Set(),raw,type:source.stats.type,
+    const attack:Attack={owner:'dummy',id:++this.sequence,hit:new Set(),raw,type:event.element??source.stats.type,
+      effectRevision:source.effectRevision,
       criticalChance:source.stats.criticalChance,criticalDamage:source.stats.criticalDamage,
-      power:source.stats.attributes.STR*.5+5,accuracy:ranged?source.stats.rangedAccuracy:undefined}
-    if(!ranged){this.contact(attack,'player',player,0,{x,y},source);return}
-    const kind=action==='attack_bow'?'bow':'wand'
+      power:action==='warrior.shield_bash'?8:source.stats.attributes.STR*.5+(event.element==='wind'?10:5),accuracy:ranged&&!event.element?source.stats.rangedAccuracy:undefined}
+    if(source.gearBonus){
+      attack.channels=source.stats.extra
+      attack.power=(attack.power??0)+(source.gearBonus.mods.knockback??0)
+    }
+    const mods=source.config.modifiers??[]
+    if(mods.includes('EM01')&&attack.type==='physical')attack.raw*=1.2
+    if(mods.includes('EM03')&&source.hp<source.stats.maxHealth*.3)attack.raw*=1.3
+    if(mods.includes('EM05'))attack.penetration=.2
+    const elementalMods=['earth','fire','water','ice','wind','electric'] as const
+    for(const [index,element] of elementalMods.entries())if(mods.includes('EM'+(13+index))){
+     attack.channels={...attack.channels,[element]:(attack.channels?.[element]??0)+attack.raw*.2}
+    }
+    const effect=event.action==="poison_pool_tick"?undefined:source.power
+    let repeat=false
+    if(effect){
+     effect.x=source.x
+     const shot=action==='attack_crossbow'?'crossbow':action==='attack_bow'?'bow':
+      action==='attack_throw'?'shuriken':source.magicCost?(source.weapon==='staff'||source.weapon==='staff_1h'?source.weapon:'wand'):undefined
+     effect.attack(attack,shot)
+     const skill=source.skill
+     if(skill&&skill.definition.mp>0&&!skill.powerReleased){
+      skill.powerReleased=true
+      repeat=ranged&&effect.cast(attack)
+      if(!ranged)effect.cast(attack)
+     }else if(!skill&&source.magicCost&&ranged&&action===source.attackProfile)repeat=effect.cast(attack)
+    }
+    if(event.humanoid)attack.staminaDamage=event.cost
+    const token=source.skill??source.actionWear
+    const equipmentAttack=action!=='poison_pool_tick'&&action!=='warrior.shield_bash'&&!!source.weapon
+    if(!ranged){
+      const hit=this.contact(attack,'player',player,0,{x,y},source)
+      if(hit?.damage&&equipmentAttack&&!source.magicCost)source.wear('weapon',token)
+      return
+    }
+    const kind=action==='attack_bow'?'bow':action==='attack_crossbow'?'crossbow':action==='attack_throw'?'shuriken':(action==='attack_magic_2h'||action==='attack_fireball')?'staff':source.weapon==='staff_1h'?'staff_1h':'wand'
+    if(source.magicCost)source.magicLog.projectiles++
+    if(event.skill){
+      const {angle,hit,range,last}=event.skill
+      this.shots.push({...attack,hit,source,kind,x,y,explosive:event.skill.explosive,
+        vx:Math.cos(angle)*480*source.facing,vy:Math.sin(angle)*480,lifetime:range/480})
+      if(equipmentAttack&&last!==false)source.wear('weapon',token)
+      return
+    }
     const gravity=kind==='bow'?ballistics.bow.gravity:0
     // Crossing behind a committed shot cannot reverse the projectile.
     const dx=source.facing*Math.abs(player.x-x)
-    const velocity=launch(dx,player.y-player.height*.5-y,shots[kind].speed,gravity,source.facing)
-    this.shots.push({...attack,source,kind,x,y,...velocity,gravity,lifetime:5})
+    const velocity=launch(dx,player.y-player.height*.5-y,shots[kind].speed*(1+(source.gearBonus?.mods.velocity??0)/100),gravity,source.facing)
+    const projectile:Projectile={...attack,source,kind,x,y,...velocity,gravity,lifetime:5,returnScale:effect?.val(32,.6,.75)}
+    this.shots.push(projectile)
+    const copy=(label:string,factor:number,dy=0)=>this.shots.push({...projectile,id:++this.sequence,secondary:label,hit:new Set<Owner>(),
+      raw:projectile.raw*factor,channels:Object.fromEntries(Object.entries(projectile.channels??{}).map(([k,v])=>[k,v*factor])),vy:projectile.vy+dy})
+    if(repeat&&effect)copy('Arcane Echo',effect.val(33,1,1.25))
+    if(kind==='bow'&&effect?.has(27))for(const dy of [-28,28])copy('Multishot',effect.val(27,.4,.5),dy)
+    if(equipmentAttack)source.wear('weapon',token)
   }
   stamina=new Stamina()
   effects={player:new Effects(),dummy:new Effects()}
@@ -88,6 +136,8 @@ export class Encounter {
   shots: Projectile[] = []
   blade: Blade | null = null
   private strike?: Attack
+  private parallelStrike?: Attack
+  get hasMeleeWindow(){return !!this.strike}
   private sequence = 0
   private fired = false
   private attack = 0
@@ -210,7 +260,7 @@ export class Encounter {
   }
 
   stop() {
-    this.strike = undefined
+    this.strike = this.parallelStrike = undefined
     this.otherBlade=this.blade = null
     this.attack = 0
   }
@@ -258,26 +308,29 @@ export class Encounter {
       raw: base*(m.baseScale??1)+weighted(kind,a)+(cost?m.magic??0:(m.physical??0)+(m.ranged??0)) + (cost && owner==='player' ? this.bonus.guard?.magic??0 : 0) })
   }
 
-  openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1, weapon?:Weapon) {
+  openWindow(motion: keyof typeof melee, damageScale=1, pushScale=1, weapon?:Weapon, hits=1,lanes=1,final?:boolean) {
     if (!this.attack || this.strike || !this.vitals.health) return
     const m=this.bonus.mods??{},a=effectiveAttributes(this.config.player,m)
     const attack=offense(this.stats,a,weapon??motion)
     this.hand=weapon??this.bonus.weapon??(motion.startsWith('heavy')?'melee_2h':'melee_1h')
-    this.strike = { ...attack, buildup:m.buildup,power:(attack.power+(m.knockback??0))*pushScale, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',channels:this.stats.extra,
-      raw: (weapon ? profiles[weapon].base*(m.baseScale??1)+weighted(weapon,a)+(m.physical??0)+(m.melee??0) : melee[motion] + this.stats.meleeDamageBonus)*damageScale }
+    this.strike = { ...attack, hitShare:1/hits, buildup:(100+(m.buildup??0))/hits-100,power:(attack.power+(m.knockback??0))*pushScale/hits, id: this.attack, hit: new Set(), owner: 'player', type: 'physical',channels:Object.fromEntries(Object.entries(this.stats.extra).map(([key,value])=>[key,value/hits])),
+      raw: (weapon ? profiles[weapon].base*(m.baseScale??1)+weighted(weapon,a)+(m.physical??0)+(m.melee??0) : melee[motion] + this.stats.meleeDamageBonus)*damageScale/hits }
     this.powers.attack(this.strike)
+    if(final!==undefined)this.strike.final=final
+    if(lanes===2)this.parallelStrike={...this.strike,id:++this.sequence,hit:new Set()}
   }
 
   closeWindow() {
     this.otherBlade=this.blade = null
-    this.strike = undefined
+    this.strike = this.parallelStrike = undefined
   }
 
   private otherBlade:Blade|null=null
   swing(next: Blade,lane=0) {
     if (!this.strike || !this.vitals.health) return
-    this.enemies.swing(this.strike,(lane?this.otherBlade:this.blade)??next,next,this.hand)
-    if (this.enemies.dummy && sweptBlade((lane?this.otherBlade:this.blade) ?? next, next, targetBox(this.dummyX))) this.contact(this.strike, 'dummy',undefined,0,next.hand)
+    const strike=lane&&this.parallelStrike?this.parallelStrike:this.strike
+    this.enemies.swing(strike,(lane?this.otherBlade:this.blade)??next,next,this.hand)
+    if (this.enemies.dummy && sweptBlade((lane?this.otherBlade:this.blade) ?? next, next, targetBox(this.dummyX))) this.contact(strike, 'dummy',undefined,0,next.hand)
     if(lane)this.otherBlade=next
     else this.blade = next
   }
@@ -307,12 +360,26 @@ export class Encounter {
     if(player)defenseStats=gear.defend(defenseStats)
     else defenseStats={...defenseStats,physicalDefense:defenseStats.physicalDefense*(1-(attack.penetration??0))*
       (gear.live('break')?1-gear.counts.break*gear.val(3,.05,.0625):1)}
-    const attempt=(source?.effects??this.effects[attack.owner]).active('blind')?{...attack,accuracy:(attack.accuracy??100)-40}:attack
+    const sourcePower=source&&attack.effectRevision===source.effectRevision?source.power:undefined
+    if(sourcePower?.live('break'))defenseStats={...defenseStats,physicalDefense:defenseStats.physicalDefense*(1-sourcePower.counts.break*sourcePower.val(3,.05,.0625))}
+    let profile=attack
+    if(source&&!attack.secondary){
+      profile={...attack}
+      sourcePower?.impact(profile)
+      if(profile.penetration)defenseStats={...defenseStats,physicalDefense:defenseStats.physicalDefense*(1-profile.penetration)}
+      if(source.config.modifiers?.includes('EM06')&&source.confirmedHits%5===4){
+        profile.raw*=1.5
+        if(profile.channels)profile.channels=Object.fromEntries(Object.entries(profile.channels).map(([k,v])=>[k,v*1.5]))
+      }
+    }
+    const attempt=(source?.effects??this.effects[attack.owner]).active('blind')?{...profile,accuracy:(profile.accuracy??100)-40}:profile
     const hit = resolve(attempt, target, defenseStats, !!player && dodging(player.rollMs, stats),
       item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard*gear.guardCost,player?this.bonus.mods?.guardScale:1)
     if (!hit) return
     if(source)source.brain.outcome=hit.damage?'Hit':hit.result
     if(hit.spent)this.stamina.spend(hit.spent)
+    if(player&&attack.staminaDamage&&hit.damage)
+      this.stamina.spend(Math.min(this.stamina.value,attack.staminaDamage))
     if(!attack.secondary)gear.start('combat',5000)
     if(player){
       if(hit.result==='DODGE')gear.dodge()
@@ -328,16 +395,30 @@ export class Encounter {
         fx.hit(hit.channels,attack.buildup)
         if(variant==='Cyan')fx.build('slow')
       }
-      source?.absorb(Math.min(hit.damage,this.vitals[key]))
+      if(attack.type==='physical'&&!attack.secondary)source?.absorb(Math.min(hit.damage,this.vitals[key]))
       for(const m of fx.meters)if(m.left&&!previous.includes(m.key))
         this.notify({target,id:attack.id,message:m.key.toUpperCase()})
     }
-    if(player&&hit.damage)this.hpDelay=5000
+    if(player&&hit.damage){
+      this.hpDelay=5000
+      if(source?.magicCost)source.magicLog.damage++
+    }
     if(!player&&hit.damage&&!attack.secondary)gear.hit(attack,Math.min(hit.damage,this.vitals[key]),!!hit.critical,hit.channels??{})
-    this.vitals[key] = Math.max(0, this.vitals[key] - hit.damage)
+    const beforeHP=this.vitals[key]
+    this.vitals[key] = Math.max(0, beforeHP - hit.damage)
+    if(source&&player&&hit.damage&&!attack.secondary&&attack.type!=='physical'&&source.magicCost)sourcePower?.start('combat',5000)
+    if(source&&player&&hit.damage&&!attack.secondary){
+      const actual=Math.min(hit.damage,beforeHP)
+      source.confirmedHits++
+      sourcePower?.start('combat',5000)
+      sourcePower?.hit(profile,actual,!!hit.critical,hit.channels??{})
+      if(source.config.profile!=='Black'&&source.config.modifiers?.includes('EM04'))
+        source.hp=Math.min(source.stats.maxHealth,source.hp+actual*.05)
+    }
     if(player&&hit.damage)gear.survive()
+    if(player&&source&&beforeHP&&!this.vitals[key]&&!attack.secondary)sourcePower?.kill()
     if(!player&&!this.vitals[key]&&!attack.secondary)gear.kill()
-    if(attack===this.strike&&hit.damage&&!this.connected){
+    if((attack===this.strike||attack===this.parallelStrike)&&hit.damage&&!this.connected){
       this.connected=true
       this.onWear('weapon')
     }
@@ -355,6 +436,7 @@ export class Encounter {
       this.warning = 0
       if (player) this.stop()
     }
+    return hit
   }
 
   step(ms: number, player: Fighter, halfWidth: number, top: number) {
@@ -390,8 +472,17 @@ export class Encounter {
     const cfg = this.config
     this.dummyX = clamp(cfg.position+this.displacement, 25 - halfWidth, halfWidth - 25)
     if(this.enemies.list.length||this.enemies.autoSpawn){
+      this.enemies.playerHealthRatio=this.vitals.health/this.stats.maxHealth
+      this.enemies.onCurse=()=>this.effects.player.build('slow',0,true)
+      const vitals=this.vitals
+      this.enemies.effectTarget={fighter:player,stats:this.stats,effects:this.effects.player,get hp(){return vitals.health}}
       this.enemies.onStrike=event=>this.enemyAttack(event,player)
-      this.enemies.step(ms,player,halfWidth,this.vitals.health>0,this.shots)
+      this.enemies.onEquipmentEcho=(source,echo)=>{
+        if(!source.alive||!this.enemies.outgoing||!this.vitals.health||Math.abs(player.x-echo.x)>echo.radius)return
+        const hit=this.contact({id:++this.sequence,owner:'dummy',type:echo.type,raw:echo.amount,power:echo.push,secondary:echo.source,hit:new Set()},'player',player,0,{x:echo.x,y:player.y-player.height/2},source)
+        if(echo.status&&hit?.damage&&this.vitals.health)this.effects.player.build(echo.status)
+      }
+      this.enemies.step(ms,player,halfWidth,this.vitals.health>0,this.shots,true)
     }else{
       this.enemies.halfWidth=halfWidth
       this.enemies.playerX=player.x
@@ -420,15 +511,30 @@ export class Encounter {
       const delta=seconds*(hit===false?1:hit)
       p.x+=p.vx*delta;p.y+=(p.vy+(p.gravity??0)*delta/2)*delta;p.vy+=(p.gravity??0)*delta
       if(victim&&(t===false||earliest<t))this.enemies.damage(victim,p,p.kind,origin)
-      else if(hit!==false)this.contact(p,incoming?'player':'dummy',incoming?player:undefined,ms-hit*Math.min(ms,p.lifetime*1000),undefined,p.source)
+      else if(hit!==false){
+        const ago=ms-hit*Math.min(ms,p.lifetime*1000)
+        if(incoming&&p.source?.magicCost&&!p.explosive)this.enemies.skillImpacts.push({x:p.x,y:p.y,started:this.enemies.time,owner:p.source?.id})
+        if(incoming&&p.explosive){
+          // The player is the sole hostile combat target. Collision places the
+          // 32px explosion on its hurtbox; the bolt does not deal a second hit.
+          this.enemies.skillImpacts.push({x:p.x,y:p.y,started:this.enemies.time,owner:p.source?.id})
+          const dx=p.x-clamp(p.x,box.x,box.x+box.w)
+          const dy=p.y-clamp(p.y,box.y,box.y+box.h)
+          if(dx*dx+dy*dy<=32*32)this.contact(p,'player',player,ago,{x:p.x,y:p.y},p.source)
+        }else this.contact(p,incoming?'player':'dummy',incoming?player:undefined,ago,undefined,p.source)
+      }
       p.lifetime -= dt
-      if(!incoming&&p.kind==='shuriken'&&this.powers.has(32)&&!p.returning&&(hit!==false||Math.abs(p.x-player.x)>145||Math.abs(p.x)>halfWidth)){
-        p.returning=true;p.secondary='Returning Blade';p.hit.clear();this.enemies.resetHits(p);p.raw*=this.powers.val(32,.6,.75)
-        p.vx=-p.vx;p.vy=(player.y-38-p.y)*Math.abs(p.vx)/Math.max(1,Math.abs(player.x-p.x))
+      const returningOwner=incoming?p.source:undefined
+      const ownerX=returningOwner?.x??player.x
+      const returnScale=incoming&&returningOwner?.alive?p.returnScale??0:incoming?0:this.powers.val(32,.6,.75)
+      if(p.kind==='shuriken'&&returnScale&&!p.returning&&(hit!==false||Math.abs(p.x-ownerX)>145||Math.abs(p.x)>halfWidth)){
+        p.returning=true;p.secondary='Returning Blade';p.hit.clear();this.enemies.resetHits(p);p.raw*=returnScale
+        p.vx=-p.vx;p.vy=((returningOwner?-returningOwner.tall*.5:player.y-38)-p.y)*Math.abs(p.vx)/Math.max(1,Math.abs(ownerX-p.x))
         continue
       }
-      if (hit !== false || p.lifetime <= 0 || Math.abs(p.x) > halfWidth || (p.y < top && !p.gravity) || p.y > 0) this.shots.splice(i, 1)
+      if (hit !== false || p.returning&&returningOwner&&(p.x-ownerX)*p.vx>=0 || p.lifetime <= 0 || Math.abs(p.x) > halfWidth || (p.y < top && !p.gravity) || p.y > 0) this.shots.splice(i, 1)
     }
+    this.enemies.finishRepairs()
     this.previous = { x: player.x, y: player.y }
     if (!this.enemies.dummy || !this.vitals.dummyHealth || !this.vitals.health || cfg.mode === 'passive') return
     if(blocked){this.clock=this.warning=0;return}

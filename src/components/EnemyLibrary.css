@@ -1,7 +1,7 @@
 .enemy-library{position:absolute;z-index:6;right:14px;top:68px;color:#ebeff5;background:#141c2af5;border:1px solid #89765b;box-shadow:0 5px 20px #0005;font:13px/1.5 system-ui;max-height:calc(100% - 118px);overflow:auto}
 .enemy-library.opened{width:min(342px,92%);padding:12px}
-.enemy-library button,.enemy-library select,.enemy-library input[type=number],.enemy-library a{background:#233449;color:#d9ecff;border:1px solid #445978;padding:4px 7px;min-width:0;font:inherit}
-.enemy-library :is(select,input[type=number]){width:100%;display:block;box-sizing:border-box}
+.enemy-library button,.enemy-library select,.enemy-library input[type=number],.enemy-library input[type=text],.enemy-library a{background:#233449;color:#d9ecff;border:1px solid #445978;padding:4px 7px;min-width:0;font:inherit}
+.enemy-library :is(select,input[type=number],input[type=text]){width:100%;display:block;box-sizing:border-box}
 .enemy-library button,.enemy-library summary,.enemy-library a{cursor:pointer}
 .enemy-library button:hover{background:#365371}
 .enemy-library .enemy-title{width:100%;color:#ffda97;font-weight:bold;letter-spacing:.3px}

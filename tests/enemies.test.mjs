@@ -218,3 +218,22 @@ test('Dragon restricted, repeated cleanup drops selection and projectiles',()=>{
   assert(a.shots.length);m.clear();assert.equal(m.selected,0);assert.equal(a.shots.length,0)
  }
 })
+
+test('cleared and reset enemies ignore late atlas completion',async()=>{
+ const m=manager(),pending=new Map()
+ m.prepare=e=>new Promise(resolve=>pending.set(e.id,resolve))
+ const first=Array.from({length:20},(_,i)=>m.spawn(gob,50+i,true))
+ m.reset(first[0].id)
+ const replacement=m.list.at(-1)
+ m.clear()
+ const current=m.spawn(gob,50,true)
+ for(const old of [...first,replacement])pending.get(old.id)()
+ await Promise.resolve()
+ assert.deepEqual(m.list,[current])
+ assert.equal(current.ready,false)
+ assert(first.every(e=>e.removed&&!e.ready))
+ assert(replacement.removed&&!replacement.ready)
+ pending.get(current.id)()
+ await Promise.resolve()
+ assert(current.ready)
+})

@@ -1,3 +1,4 @@
+import {frameTimes,strideFrame} from './locomotionFrames'
 import {ResourceQuote} from './resourceQuote'
 import {aimTransitionMs,ballisticAim,blendAngle,launcher,type Launcher} from './ballisticAim'
 import {characterSize,portraitFrame,portraitRect} from './characterSize'
@@ -15,7 +16,7 @@ import {drop,pickup,tickGround,groundVisible} from './ground'
 const icons=import.meta.glob<string>('../assets/inventory/item-*.png',{eager:true,query:'?url',import:'default'})
 import { family,guards,profiles } from './arsenal'
 import { attachment,swordEdge } from './attachment'
-import { bagSize, bonuses } from './inventory'
+import { bagSize, bonuses, mainSlot, offSlot } from './inventory'
 import { cursorFacing, rotate, unit } from './aim'
 import aimSheet from '../assets/characters/aim.png'
 import type { Point } from './rules'
@@ -24,7 +25,7 @@ import smokeUrl from '../assets/characters/death_smoke.png'
 import { GuardWindow, Encounter, type Fighter } from './encounter'
 import { createArenaView, loadShots } from './arenaView'
 import { shots, type Shot } from './rules'
-import { roll } from './balance'
+import { combos, heavyHop, roll } from './balance'
 import actions from '../assets/characters/combat/actions.json'
 import {loadEnemy} from './enemyView'
 import { lab,enemyLab,useStoreData } from '../stores/storeData'
@@ -41,16 +42,24 @@ const urls = import.meta.glob<string>('../assets/characters/base/*/*.png', {
 })
 
 async function loadFrames() {
-  const entries = await Promise.all(Object.entries(clips.states).map(async ([name, clip]) => {
-    const frames = await Promise.all(clip.ms.map(async (time, i) => {
-      const file = 'frame_' + String(i + 1).padStart(3, '0') + '.png'
-      const url = urls['../assets/characters/base/' + name + '/' + file]
-      if (!url) throw new Error('Missing frame ' + name + '/' + file)
-      return { texture: await loadTexture(url), time }
+  async function loadState(name:State,fallback:Texture){
+    const clip=clips.states[name]
+    const times=frameTimes(clip.ms)
+    const textures=await Promise.all(times.map(async (_,i)=>{
+      const file='frame_'+String(i+1).padStart(3,'0')+'.png'
+      const url=urls['../assets/characters/base/'+name+'/'+file]
+      return url?loadTexture(url).catch(()=>null):null
     }))
-    return [name, frames] as const
-  }))
-  return Object.fromEntries(entries)
+    let previous=textures.find(texture=>texture!==null)??fallback
+    return times.map((time,i)=>{
+      previous=textures[i]??previous
+      return {texture:previous,time}
+    })
+  }
+  const idle=await loadState('idle',Texture.EMPTY)
+  const entries=await Promise.all((Object.keys(clips.states) as State[]).filter(name=>name!=='idle').map(async name=>
+    [name,await loadState(name,idle[0].texture)] as const))
+  return {...Object.fromEntries(entries),idle} as Record<State,typeof idle>
 }
 
 // Ignore transparent padding when sizing world sprites. Never mutate cached UI textures.
@@ -95,7 +104,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   if (signal.aborted) return destroy()
   signal.addEventListener('abort', destroy, { once: true })
 
-  const standing=visibleBounds(frames.idle[0].texture).height
+  const standing=frames.idle[0].texture===Texture.EMPTY?characterSize.height:visibleBounds(frames.idle[0].texture).height
+  const locomotion={walk:frames.walk.map(frame=>frame.time),run:frames.run.map(frame=>frame.time)}
   const actor = new AnimatedSprite({ textures: frames.idle, autoUpdate: false })
   actor.anchor.set(clips.origin[0] / clips.size, clips.origin[1] / clips.size)
   gear.aim = aim
@@ -195,7 +205,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     ctx.clearRect(0,0,canvas.width,canvas.height)
     ctx.imageSmoothingEnabled=false
     const {x,y,width,height,scale}=portraitFrame
-    const [left,top,w,h]=portraitRect()
+    const [left,top,w,h]=portraitRect(kit.enabled&&kit.main==='great_hammer'?66:portraitFrame.anchorX)
     if (kit.enabled || kit.off!=='none'||!!kit.layers) {
       preview.draw(kit,null,0,'idle',0,1,null,0)
       const source=app.renderer.extract.canvas({target:preview.root,frame:new Rectangle(x,y,width,height),resolution:1})
@@ -218,7 +228,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   let guardAt = 0
   let jumpUntil = 0, rollUntil = 0, attackUntil = 0
   let guardHeld = false, attackHeld = false
-  let pendingKit: Equipment | undefined
+  let pendingKit:string|undefined
+  function attackKit(){
+    const ids=store.getState().inventory.positions
+    return JSON.stringify([equipment().main,ids[mainSlot],ids[offSlot]])
+  }
   let airborne = false
   let windup = 0
   let elevation = 0
@@ -272,7 +286,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       rollUntil = now + 100
       acceptActions(now)
     }
-    if (event.code === 'Space'&&!fx.rooted) {
+    if (event.code === 'Space'&&!fx.rooted&&combat.clip!=='mc_gs_impale'&&combat.clip!=='mc_ga_chop') {
       if (!airborne && !windup && rollFrame<0) windup = jump.anticipation
       else jumpUntil = now + 100
     }
@@ -287,6 +301,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     stamina.running=false
     windup=chargeStart=powers.charge=0
     pointer = pendingTarget = undefined
+    combat.clearChain()
     jumpUntil = rollUntil = attackUntil = 0
     guardHeld = attackHeld = false
     timing.release()
@@ -334,7 +349,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     // The rig's fixed head axis is at x=50, directly above the feet pivot.
     const dx = cursor.x-(x-app.screen.width/2)/scale
     desiredFacing = cursorFacing(dx,desiredFacing,store.getState().gameplay.facingZone)
-    if (!combat.combo) facing=desiredFacing
+    if (!combat.combo&&!combat.returning&&!combat.ready) facing=desiredFacing
     guardAim = unit(facing*Math.max(0,dx*facing),cursor.y+elevation+44,facing)
   }
   function localTarget() {
@@ -353,9 +368,21 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   function sweep(clip: keyof typeof attacks, index: number) {
     const pose: Pose = attacks[clip].frames[index]
-    if (!pose.impact) return
-    const offset = view.offset(clip,index,state,actor.currentFrame)
+    if (!pose.impact || combat.currentStep?.shockwave) return
+    const offset = view.offset(clip,index,state,actor.currentFrame,true)
     const id=equipment().main
+    if(clip.startsWith('mc_')){
+      const ground=pose.ground
+      const lift=ground?Math.max(0,offset[1]):0
+      function hitAt(hand:number[],target:number[],lane:number){
+        const endpoint=(id==='fist'||id==='cestus')?attachment(id,{...pose,main:hand,impact:[hand[0]+1,hand[1]]}).tip:target
+        arena.swing({hand:world(hand,offset),tip:world([endpoint[0],endpoint[1]-lift],offset),
+          radius:attacks[clip].profile==='melee_2h'?6:2},lane)
+      }
+      if(pose.side!=='far')hitAt(pose.hitMain??pose.main,pose.impact,0)
+      if(pose.second&&pose.side!=='near')hitAt(pose.off,pose.second,id==='dual_dagger'?1:0)
+      return
+    }
     if(pose.second){
       const paired=id==='dual_dagger'
       if(clip==='knife_drive'&&index===3&&!paired&&!lunged){
@@ -389,7 +416,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   const combat = createCombat(event => {
     if (event.type==='combo_step') {
-      if(!['melee_2h','dagger','dual_dagger'].includes(event.weapon)||event.opening)facing=desiredFacing
+      if(event.weapon!=='great_hammer'||event.comboStep!==2)facing=desiredFacing
+
       powers.opening=!!event.opening;powers.final=!!event.final
       lunged=false
       attackId=arena.begin(event.comboId)
@@ -418,8 +446,21 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
     const origin = [actor.x + (px + dx - clips.origin[0]) * scale * facing,
       actor.y + (py + dy - clips.origin[1]) * scale]
+    if(event.type==='hop'&&!airborne&&!fx.rooted){
+      jumpUntil=windup=0
+      velocity=Math.sqrt(2*jump.gravity*characterSize.height*heavyHop.heightFactor)
+      airborne=true
+    }
     if (event.type === 'hit_start') {
-      if (event.step) arena.openWindow(event.step.motion,event.step.damage,event.step.push,event.weapon)
+      if (event.step) {
+        const wave=event.step.shockwave
+        arena.openWindow(event.step.motion,event.step.damage*(wave?.damageScale??1),event.step.push,event.weapon,event.hits,event.lanes,event.final)
+        if(wave){
+          const center=world([px,clips.origin[1]],[dx,0]).x
+          const y=-wave.height
+          arena.swing({hand:{x:center-wave.radius,y},tip:{x:center+wave.radius,y},radius:wave.height})
+        }
+      }
       else arena.openWindow(event.weapon==='melee_2h'?'heavy':equipment().motion)
     } else if (event.type === 'hit_end') arena.closeWindow()
     else if (event.type === 'attack_end') { if(event.weapon==='dual_dagger')powers.counts.shadow=0; arena.stop(); attackTarget = undefined }
@@ -436,11 +477,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       bubbles: true, detail: { ...event, origin, facing, attackId },
     }))
     if (event.type === 'attack_end') busy(false)
-  }, sweep, wantsDefense)
+  }, sweep, wantsDefense, ()=>!airborne)
   let lastTime = 0
   const advance = () => {
     const now = performance.now()
-    if(!equipment().enabled&&combat.combo)combat.cancel()
+    if(!equipment().enabled&&(combat.combo||combat.returning||combat.ready))combat.cancel()
     const quick=['bow_draw','crossbow_reload','staff_cast','wand_cast'].includes(combat.clip??'')?powers.quick:1
     const reload=combat.clip==='crossbow_reload'?1-powers.val(30,0,.25):1
     combat.advance((now-lastTime)*fx.attackSpeed*arena.attackSpeed*arena.clipSpeed(combat.clip)/(quick*reload),powers.has(30)&&rounds!==0)
@@ -455,10 +496,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       rollUntil=0
     }
     if (combat.canDefend && wantsDefense()) combat.cancel()
-    if (combat.clip) return
+    if (combat.clip&&!combat.ready) return
     if (!powers.fortress && !fx.rooted && rollUntil>now && !cooldown && !windup && !airborne && !guard.phase) {
       if(!stamina.spend(stamina.settings.stRoll))return
       rollUntil = attackUntil = jumpUntil = 0
+      combat.clearChain()
       powers.roll()
       rollDirection = directionInput() || facing
       play('idle')
@@ -473,23 +515,40 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
         guardAt = now
         const {timedBlockMs,timedCooldownMs} = store.getState().gameplay
         timing.activate(now,timedBlockMs,timedCooldownMs)
+        combat.clearChain()
         attackUntil = 0
         busy(true)
       }
       return
     }
-    if (!fx.canAttack || attackUntil<=now || !kit.enabled || pendingKit!==kit || guard.phase) return
+    if (!fx.canAttack || attackUntil<=now || !kit.enabled || pendingKit!==attackKit() || guard.phase) return
+    if(kit.main==='great_axe'&&combat.nextComboStep(kit.main)===2){
+      if(airborne){attackUntil=0;return}
+      jumpUntil=windup=0
+    }
+    if(combat.hasReturn&&!combat.ready&&desiredFacing!==facing){
+      // Finish stowing the extended weapon before opening an attack on the other side.
+      combat.settle()
+      return
+    }
     attackUntil = 0
     if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
-    const required=cost(kit.main,stamina.settings)*powers.flow
+    const plan=combos[kit.main as keyof typeof combos]
+    const index=combat.nextComboStep(kit.main)
+    const base=cost(kit.main,stamina.settings)
+    // Derive the slices from cumulative rounded costs so the chain keeps its original total.
+    const split=plan?.steps.slice(0,index).reduce((sum,step)=>sum+step.resource,0)??0
+    const stepCost=plan?Math.round((split+plan.steps[index].resource)*base)-Math.round(split*base):base
+    const required=stepCost*powers.flow
     if(required>stamina.value){quote.reject('Stamina');return}
     attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
     if (kit.main in shots) attackId = arena.begin()
     lastTime = now
-    combat.press(kit,store.getState().gameplay)
-    if(combat.clip)stamina.spend(required)
-    busy(!combat.combo)
+    if(combat.press(kit,store.getState().gameplay)){
+      stamina.spend(required)
+      busy(!combat.combo)
+    }
   }
   // Mouse down/up report each button in a chord, unlike pointer down/up.
   function press(button: number) {
@@ -503,10 +562,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     } else if (button===0 && !attackHeld) {
       attackHeld = true
       if(powers.has(38)&&!combat.clip&&!guardHeld&&!powers.channeling){chargeStart=now;return}
-      if (!combat.combo && !guardHeld && equipment().enabled) {
-        pendingKit = equipment()
-        pendingTarget = cursor
-        attackUntil = now+120
+      if(!guardHeld&&equipment().enabled&&(!(combat.combo||combat.returning||combat.ready)||combat.canBuffer)&&attackUntil!==Infinity){
+        pendingKit=attackKit()
+        pendingTarget=cursor
+        attackUntil=combat.combo||combat.returning||combat.ready?Infinity:now+120
       }
     } else return
     acceptActions(now)
@@ -521,7 +580,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if(chargeStart){
         const now=performance.now()
         powers.charge=Math.min(1,(now-chargeStart)/1500);chargeStart=0
-        pendingKit=equipment();pendingTarget=cursor;attackUntil=now+120;acceptActions(now)
+        pendingKit=attackKit();pendingTarget=cursor;attackUntil=now+120;acceptActions(now)
         if(!combat.clip)powers.charge=0
         return
       }
@@ -691,7 +750,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       publish()
       const changed=next.inventory.positions.slice(bagSize).some((id,i)=>id!==prev.inventory.positions[bagSize+i])
       if(changed){clearInput();rounds=0}
-      if (changed && combat.combo) {
+      if (changed && (combat.combo||combat.returning||combat.ready)) {
         combat.cancel()
         attackUntil=0
         pendingKit=undefined
@@ -841,7 +900,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if(rollFrame>=0){rollFrame=-1;busy(false)}
     }
     if(!fx.canAttack){
-      if(combat.clip){combat.reset();arena.stop()}
+      if(combat.clip){combat.reset();arena.stop()}else combat.clearChain()
       attackHeld=false;attackUntil=0
       if(fx.disabled){guardHeld=false;guard.clear();timing.release()}
       busy(!!guard.phase)
@@ -892,18 +951,19 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     staminaAction=!!combat.clip&&cost(main,stamina.settings)>0
     if (state==='walk' || state==='run') {
       // Reverse a continuous stride phase without restarting the clip on a flip.
-      const times = clips.states[state].ms
-      const duration = times.reduce((sum,t)=>sum+t,0)
-      stride += direction*facing*speed*multiplier*ticker.deltaMS/(state==='walk'?50:126)/duration
-      stride -= Math.floor(stride)
-      let end = 0
-      const index = times.findIndex(t=>(end+=t)>stride*duration)
-      if (actor.currentFrame!==index) actor.gotoAndStop(index)
+      const advance=direction*facing*speed*multiplier*ticker.deltaMS/(state==='walk'?50:126)
+      const {phase,index}=strideFrame(stride,advance,locomotion[state])
+      stride=phase
+      if(actor.currentFrame!==index)actor.gotoAndStop(index)
     }
     if (combat.clip) {
       advance()
       // Accept a held guard or a buffered input on the exact recovery tick.
-      if (!combat.clip) acceptActions(performance.now())
+      if (!combat.clip) {
+        if(combat.mustReturn)combat.settle()
+        acceptActions(performance.now())
+        if(rollFrame<0&&!guard.phase)combat.settle()
+      }
     }
     drawPose()
   }
@@ -944,13 +1004,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
         const poses:Pose[]=attacks[combat.clip].frames
         const start=poses.findIndex(p=>p.event==='hit_start')
         const end=poses.findIndex(p=>p.event==='hit_end')
-        if(start>=0)player.swing={id:attackId,heavy:family(kit.main)==='melee_2h',reach:profiles[kit.main].reach,
+        if(start>=0)player.swing={id:attackId*8+combat.segmentIndex,heavy:family(kit.main)==='melee_2h',reach:profiles[kit.main].reach,
           impact:Math.max(0,(combat.boundaries[start-1]??0)-combat.elapsedMs),
           recovery:end>=0&&combat.frame>=end}
       }
     }
     const alive = arena.vitals.health > 0
-    if (combat.clip && arena.blade) sweep(combat.clip,combat.frame)
+    if (combat.clip && arena.hasMeleeWindow) sweep(combat.clip,combat.frame)
     focus.tick(ticker.deltaMS,arena.vitals.dummyHealth>0)
     const beforeGuard=stamina.value
     arena.enemies.autoSpawn=store.getState().autoSpawn

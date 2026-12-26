@@ -77,6 +77,7 @@ export class Brain {
  private previousX=0
  adaptation=0
  outcome=''
+ lastMiss=-Infinity
  private phase=0
  constructor(id:number){this.phase=(id*.61803398875)%1}
  resetMemory(){
@@ -87,6 +88,7 @@ export class Brain {
   this.counterAt=Infinity
   this.varyUntil=0
   this.outcome=''
+  this.lastMiss=-Infinity
  }
  disengage(){
   this.pending=this.threat=undefined
@@ -179,13 +181,13 @@ export class Brain {
   const front=!this.threat||this.threat.side*e.facing>=0
   const human=e.config.species==='Goblin'||e.config.species==='Orc'
   const free=e.tier>=3&&!e.busy&&e.effects.canAttack&&e.stamina>0&&Math.abs(e.push)<.1
-  this.block=free&&front&&e.config.kit==='sword'&&!e.guardDelay
+  this.block=free&&front&&e.shield&&!!e.guardVisual.atlas.states.guard&&!e.guardDelay
   // Advance through ranged pressure only if the full step ends outside melee overlap.
   const step=tuning.dodgeMs*tuning.dodgeSpeed/1000
-  const forward=e.tier>=4&&e.config.kit!=='bow'&&this.threat?.id.startsWith('p')&&
+  const forward=e.tier>=4&&e.weapon!=='bow'&&e.weapon!=='crossbow'&&this.threat?.id.startsWith('p')&&
    ((this.lastX??e.x)-e.x)*e.facing>step+Math.max(e.range,tuning.space)
   this.escape=forward?e.facing:-e.facing
-  this.dodge=free&&human&&!e.effects.rooted&&!e.dodgeDelay&&e.stamina>=tuning.dodgeCost&&
+  this.dodge=free&&human&&!e.power?.fortress&&!e.effects.rooted&&!e.dodgeDelay&&e.loadPenalty.dodge>0&&e.stamina>=tuning.dodgeCost*e.loadPenalty.dodge&&
    bound-e.x*this.escape>=step
  }
  // One eligibility draw per opportunity, even if neither defense is selected.
@@ -197,7 +199,7 @@ export class Brain {
   const heavy=t.kind==='heavy',risk=e.stamina<=(heavy?30:10)
   const adapt=e.tier===5&&this.repeated('heavy')&&heavy
   const scores=this.scores
-  const guard=e.atlas.states.guard
+  const guard=e.guardVisual.atlas.states.guard
   const guardStartup=guard?guard.ms.slice(0,(guard.guardActivation??1)-1).reduce((a,b)=>a+b,0):0
   const projectile=t.id.startsWith('p')
   if(this.block&&(!projectile||t.eta>this.delay+guardStartup)&&rng()<profile.block)scores.block=w.block+urgent+(this.dodge?0:w.limited)+(e.config.profile==='Defender'?w.defender:0)-(risk?w.risk:0)
@@ -239,7 +241,7 @@ export class Brain {
   this.defend(e,now,rng)
   if(this.pending&&this.threat?.id.startsWith('p')&&now>=this.cueAt){
    // The corridor shortens while approaching. Do not delay past the new impact.
-   const guard=e.atlas.states.guard
+   const guard=e.guardVisual.atlas.states.guard
    const startup=this.pending.action==='Dodge'?tuning.dodgeStartup:
     guard.ms.slice(0,(guard.guardActivation??1)-1).reduce((a,b)=>a+b,0)
    const lead=this.pending.action==='Perfect Block'?tuning.perfectLead:tuning.guardLead
@@ -291,7 +293,7 @@ export class Brain {
   }
   const rangedPressure=tier===5&&this.repeated('ranged')
   const adverse=tier>=4&&danger&&(!opening||this.threats>1)&&(!rangedPressure||inRange)
-  if(rangedPressure&&!inRange&&e.config.kit!=='bow'&&!this.pending&&!conserve)
+  if(rangedPressure&&!inRange&&e.weapon!=='bow'&&e.weapon!=='crossbow'&&!this.pending&&!conserve)
    score.reposition=w.position+w.adapt
   const hold=this.pending&&now>=this.cueAt
   if(ready&&!hold){
@@ -302,7 +304,7 @@ export class Brain {
   const tired=conserve||!affordable
   if(tired||e.cooldown||adverse||hold||now<this.varyUntil)score.recovery=tired?w.recover:inRange?w.hold:w.wait
   if(retreat&&(tired||hurt&&!rangedPressure||adverse||now<this.until&&this.intention==='Retreat')){
-   score.retreat=w.retreat+(hurt?10:0)+(closing?5:0)+(e.config.kit==='bow'?8:0)
+   score.retreat=w.retreat+(hurt?10:0)+(closing?5:0)+((e.weapon==='bow'||e.weapon==='crossbow')?8:0)
   }
   if(!inRange&&!e.effects.rooted)score.reposition=Math.max(score.reposition,w.position)+(e.correction?w.obstacle:0)+(Math.abs(slot)>100&&closing?w.closing:0)
   if(this.intention==='Retreat'&&now<this.until&&retreat)score.retreat+=w.stick

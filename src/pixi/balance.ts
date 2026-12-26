@@ -35,52 +35,69 @@ export const knockback = {
 }
 
 // Existing duration controls remain the reference for attack-speed scaling.
-const original = {
-  sword: {
-    speedKey:'oneHanded', recovery:200,
-    steps:[
-      {clip:'sword_cut', motion:'slash', ms:280, damage:.65, push:.15},
-      {clip:'sword_return', motion:'swing', ms:260, damage:.65, push:.20},
-      {clip:'sword_finish', motion:'smash', ms:360, damage:1, push:1},
-    ],
-  },
-  greatsword: {
-    speedKey:'heavy', recovery:350,
-    steps:[
-      {clip:'great_sweep', motion:'heavy', ms:550, damage:.80, push:.15},
-      {clip:'great_finish', motion:'heavy_smash', ms:700, damage:1.10, push:1},
-    ],
-  },
-} as const
-
-type Motion = keyof typeof import('../assets/knives/rig.json')['clips'] | keyof typeof import('../assets/characters/combat/arsenal.json') | 'sword_cut'|'sword_return'|'sword_finish'|'great_sweep'|'great_finish'
-function chain(clips:Motion[], factors:number[], heavy=false) {
-  const template=clips.length===2 ? original.greatsword : original.sword
-  return {speedKey:heavy?'heavy':'oneHanded',recovery:template.recovery,
-    steps:clips.map((clip,i)=>({...template.steps[i],clip,damage:factors[i]}))}
-}
 export const knifeBalance={reach:.85,speed:1.35,pairedMs:940}
-export const combos = {
-  melee_1h:original.sword,
-  melee_2h:{speedKey:'greatSword',recovery:420,steps:[
-    {clip:'gs_slash',motion:'heavy',ms:730,damage:1,push:.15},
-    {clip:'gs_thrust',motion:'heavy_smash',ms:150,damage:.75,push:1}
-  ]} as const,
-  hammer:chain(['sword_return','sword_finish'],[.78,1.12]),
-  mace:chain(['sword_return','sword_finish'],[.75,1.05]),
-  axe:chain(['sword_cut','sword_return','sword_finish'],[.65,.65,1]),
-  great_hammer:chain(['great_sweep','great_finish'],[.75,1.15],true),
-  great_axe:chain(['great_sweep','great_finish'],[.8,1.1],true),
-  spear:chain(['thrust','lunge'],[.75,1]),
-  polearm:chain(['pole_drive','pole_sweep'],[.8,1.05],true),
-  dagger:chain(['knife_rise','knife_reverse','knife_drive'],[.48,.52,.75]),
-  dual_dagger:{speedKey:'oneHanded',recovery:160,steps:[
-    {clip:'knife_rise',motion:'slash',ms:180,damage:.4,push:.1},
-    {clip:'knife_off',motion:'swing',ms:170,damage:.4,push:.1},
-    {clip:'knife_cross',motion:'slash',ms:210,damage:.5,push:.2},
-    {clip:'knife_drive',motion:'slash',ms:220,damage:.7,push:1}
-  ]} as const,
-  fist:chain(['jab','punch','uppercut'],[.6,.65,.95]),
-  cestus:chain(['jab','punch','uppercut'],[.55,.6,.85]),
+export const comboTiming={resetMs:600,lateActiveFraction:.5,groundRecovery:240,slamRecovery:420}
+export const heavyHop={heightFactor:.25}
+export const impaleShockwave={radius:22, height:8, impactMs:550, damageScale:1}
+type Motion = keyof typeof import('../assets/manual-combo/rig.json')['clips']
+ | keyof typeof import('../assets/knives/rig.json')['clips']
+ | keyof typeof import('../assets/characters/combat/arsenal.json')
+ | 'sword_return'|'sword_finish'|'sword_cut'|'smash'|'swing'
+export type ComboStep={
+ clip:Motion; clips:Motion[]; motion:'slash'|'swing'|'smash'|'heavy'|'heavy_smash';
+ ms:number; damage:number; push:number; resource:number; contacts:number; recovery:number; returnClip?:Motion; linkDelay?:number; ready?:{clip:Motion; duration:number}; shockwave?:typeof impaleShockwave
 }
-export type ComboStep = (typeof combos)[keyof typeof combos]['steps'][number]
+type Recipe=[Motion|Motion[],ComboStep['motion'],number,number?,number?]
+function manual(total:number,recipes:Recipe[]){
+ const weights=[1,1.1,1.3],resources=[.3,.33,.37]
+ const steps=recipes.map<ComboStep>(([sequence,motion,ms,recovery=0,lanes=1],i)=>{
+  const clips=Array.isArray(sequence)?sequence:[sequence]
+  return {clips,clip:clips[0],motion,ms,damage:total*weights[i]/3.4,push:resources[i],
+   resource:resources[i],contacts:clips.length*lanes,recovery}
+ })
+ return {steps,recovery:steps.reduce((sum,step)=>sum+step.recovery,0)}
+}
+function heavy(total:number,recipes:Recipe[],returns:Motion[]){
+ const plan=manual(total,recipes)
+ // Recovery is included in each advertised action duration. The return is optional.
+ plan.steps.forEach((step,i)=>{
+  step.ms-=step.recovery
+  Object.assign(step,{returnClip:returns[i]})
+ })
+ return plan
+}
+const punches:[Recipe,Recipe,Recipe]=[
+ ['mc_punch_left','slash',310],['mc_punch_right','swing',310],
+ [['mc_punch_left','mc_punch_right','mc_punch_left','mc_punch_right'],'smash',560],
+]
+const greatSword=heavy(1.75,[
+ ['mc_gs_down','heavy_smash',950,comboTiming.groundRecovery],['mc_gs_thrust','heavy',800],['mc_gs_impale','heavy_smash',1200,comboTiming.slamRecovery],
+],['mc_gs_return_ground','mc_gs_return_thrust','mc_gs_return_impale'])
+greatSword.steps[2].shockwave=impaleShockwave
+const greatHammer=heavy(1.90,[
+ ['mc_gh_rise','heavy',950],['mc_gh_slam','heavy_smash',1150,250],
+ ],['mc_gh_timeout','mc_gh_return_ground'])
+greatHammer.steps[0].ready={clip:'mc_gh_ready',duration:2000}
+// Keep the two retained impacts' damage and split the original combo cost between them.
+greatHammer.steps[0].resource=.4
+greatHammer.steps[1].resource=.6
+const greatAxe=heavy(1.90,[
+ ['mc_ga_slash','heavy',850,200],['mc_ga_reverse','heavy',900],['mc_ga_chop','heavy_smash',1150,350],
+],['mc_ga_return_ground','mc_ga_return_ground','mc_ga_return_full'])
+greatAxe.steps[0].linkDelay=90
+greatAxe.steps[1].linkDelay=90
+export const combos = {
+ melee_1h:manual(2.30,[['sword_finish','smash',380],['sword_return','swing',340],['mc_sword_thrust','slash',400]]),
+ dagger:manual(1.75,[['mc_knife_down','slash',315],['mc_knife_flat','swing',290],['knife_drive','slash',345]]),
+ hammer:manual(1.90,[['mc_hammer_down','smash',430],['mc_hammer_flat','swing',390],['mc_hammer_finish','swing',440]]),
+ mace:manual(1.80,[['mc_mace_down','smash',410],['mc_mace_flat','swing',365],['mc_mace_finish','smash',455]]),
+ axe:manual(2.30,[['mc_axe_down','smash',410],['mc_axe_flat','swing',375],['mc_axe_finish','smash',460]]),
+ spear:manual(1.75,[['thrust','slash',355],['pole_sweep','swing',390],['lunge','smash',510]]),
+ polearm:manual(1.85,[['pole_drive','slash',400],['mc_pole_rise','swing',420],[['pole_drive','pole_drive'],'smash',620]]),
+ melee_2h:greatSword,
+ great_hammer:greatHammer,
+ great_axe:greatAxe,
+ cestus:manual(2,punches),
+ fist:manual(2.2,punches),
+ dual_dagger:manual(2,[['knife_off','slash',320],['mc_knife_flat','swing',305],['mc_dual_down','smash',375,0,2]]),
+}

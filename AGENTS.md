@@ -23,6 +23,8 @@ Load [death rewards](docs/enemies/enemy-loot.md) for the reward pipeline or simu
 
 Load [currency](docs/economy/currency.md) for wallet rewards, [materials](docs/economy/monster-materials.md) for monster drops, [material stash](docs/inventory/material-stash.md) for stacking and migration, and [ground loot](docs/inventory/ground-loot.md) for pickup, lifetime or departure warnings.
 
+For Enemy System integration and acceptance coverage, use the [Phase 3.5 report](docs/enemies/phase-3.5-final-integration.md). Preserve animation safety when switching clips or destroying gear, and verify that removing one Enemy clears its own casts, projectiles, temporary effects and ally references while the rest of the encounter continues.
+
 ## World Map
 
 Load [regions](docs/world/world-region.md) for geography or progression and [points](docs/world/world-point.md) for navigation, artwork coordinates or hover metadata.

@@ -6,7 +6,8 @@ import type { Equipment } from './combat'
 
 export function attacksPerSecond(key:Weapon,g:Gameplay){
   const combo=combos[key as keyof typeof combos]
-  return (combo?.steps.length??1)*1000/duration(key,g)
+  return combo?combo.steps.reduce((sum,step)=>sum+step.contacts,0)*1000/
+    (combo.steps.reduce((sum,step)=>sum+step.ms,0)*duration(key,g)/duration(key)+combo.recovery):1000/duration(key,g)
 }
 export function describe(id:string,player:Attributes,g:Gameplay,kit:Equipment,item?:ItemInstance) {
   if(Object.hasOwn(guards,id)){

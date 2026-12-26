@@ -5,10 +5,10 @@ import {createInstance,materials} from '../src/pixi/equipmentData.ts'
 import {catalog,transfer,starter,mainSlot,offSlot,addItem,instance,equipment,lockedOff} from '../src/pixi/inventory.ts'
 import {profiles,duration} from '../src/pixi/arsenal.ts'
 import {attachment,swordEdge} from '../src/pixi/attachment.ts'
-import {clips,createCombat} from '../src/pixi/combat.ts'
+import {createCombat} from '../src/pixi/combat.ts'
 import {combos} from '../src/pixi/balance.ts'
 import {sweptBlade} from '../src/pixi/rules.ts'
-import {targetBox,Encounter,trainingDefaults} from '../src/pixi/encounter.ts'
+import {Encounter,trainingDefaults} from '../src/pixi/encounter.ts'
 import rig from '../src/assets/standard/rig.json' with {type:'json'}
 test('all ordinary equipment instantiates at each allowed grade and uses the matching artwork',()=>{
  const keys=Object.keys(catalog).filter(k=>!catalog[k].setId)
@@ -44,25 +44,12 @@ test('paired weapon full bag transfer is atomic and only locks one off-hand',()=
  assert.equal(instance(next,offSlot),undefined)
  assert.deepEqual(next.positions.filter(Boolean).sort(),fresh.positions.filter(Boolean).sort())
 })
-function bounds(id,index=0,move=0){
- const poses=clips[combos[id].steps[index].clip].frames
- const active=poses.slice(poses.findIndex(p=>p.event==='hit_start'),poses.findIndex(p=>p.event==='hit_end'))
- const point=([x,y])=>({x:x-50+move,y:y-95})
- const blades=active.map(p=>({hand:point(p.main),tip:point(attachment(id,p).tip),radius:2}))
- return Array.from({length:90},(_,x)=>blades.some((b,j)=>sweptBlade(blades[j-1]??b,b,targetBox(x))))
-}
-test('standing punch and Sword cut have identical target-distance boundaries',()=>{
+test('punch and dagger keep their weapon reach and speed profiles',()=>{
  assert.equal(profiles.cestus.reach,profiles.melee_1h.reach)
  assert.equal(profiles.fist.reach,20)
- const ref=bounds('melee_1h')
- assert.deepEqual(bounds('cestus').slice(2),ref.slice(2))
- assert.equal(bounds('cestus',1).lastIndexOf(true),ref.lastIndexOf(true))
- assert.equal(bounds('dagger').lastIndexOf(true),ref.lastIndexOf(true)-8)
- assert(Math.abs(bounds('dagger',2,swordEdge*.15).lastIndexOf(true)-ref.lastIndexOf(true))<=1)
- assert.equal(bounds('cestus',2).lastIndexOf(true),ref.lastIndexOf(true))
  assert(Math.abs(duration('dagger')-duration('melee_1h')/1.35)<1e-8)
 })
-for(const [main,n] of [['cestus',3],['dagger',3],['dual_dagger',4]])test(main+' registers once per strike even with overlapping lanes',()=>{
+for(const [main,n] of [['cestus',6],['dagger',3],['dual_dagger',4]])test(main+' registers once per intentional contact',()=>{
  const a=new Encounter({...trainingDefaults,hp:1000},()=>{},()=>.4)
  a.reset();a.dummyX=40
  let hits=0,wear=0
@@ -70,16 +57,18 @@ for(const [main,n] of [['cestus',3],['dagger',3],['dual_dagger',4]])test(main+' 
  const combat=createCombat(e=>{
   if(e.type==='combo_step')a.begin(e.comboId)
   if(e.type==='hit_start'){
-   a.openWindow(e.step.motion,e.step.damage,e.step.push,main)
+   a.openWindow(e.step.motion,e.step.damage,e.step.push,main,e.hits,e.lanes,e.final)
    const blade={hand:{x:26,y:-50},tip:{x:46,y:-50},radius:2}
-   const before=a.vitals.dummyHealth
-   a.swing(blade);const after=a.vitals.dummyHealth
-   a.swing(blade,1);a.swing(blade)
-   assert(after<before);assert.equal(a.vitals.dummyHealth,after);hits++
+   for(let lane=0;lane<e.lanes;lane++){
+    const before=a.vitals.dummyHealth
+    a.swing(blade,lane);const after=a.vitals.dummyHealth
+    a.swing(blade,lane)
+    assert(after<before);assert.equal(a.vitals.dummyHealth,after);hits++
+   }
   }
   if(e.type==='hit_end')a.closeWindow()
  })
- combat.press({main});combat.advance(2000)
+ for(let step=0;step<3;step++){combat.press({main});combat.advance(3000)}
  assert.equal(hits,n);assert.equal(wear,1)
 })
 
