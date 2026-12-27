@@ -13,11 +13,11 @@
 | Character Setup | Set Level, EXP, attributes and current resources |
 | Arena Controls | Restore resources, reset arena, remove enemies, clear ground, run seeded fixture |
 
-Open the Dashboard in the explicit Arena build. Legacy query links point at the same integrated tools. Arena fixtures write to the isolated testing namespace and do not alter natural probabilities. The ordinary production build excludes the testing panels.
+Open Dashboard for Character Setup, Equipment Lab, Enemy Library and the Arena controls. Arena fixtures write to the existing isolated testing namespace, separate from regular player progress. Legacy query links continue to open the same Dashboard.
 
 ## Deployment configuration
 
-Set the Arena deployment build command to **npm run build:arena** and set the output directory to **dist-arena**. The dedicated [Arena deployment configuration](../../vercel.arena.json) includes the existing SPA rewrite. Configure a distinct deployment project or target for Arena testing; the normal build uses **npm run build** and **dist**. Both can be previewed locally through Vite on suitable free ports. This update does not deploy either build.
+The normal Vercel configuration builds with **npm run build** and serves **dist**. Arena Testing is enabled by default during the current development phase. To disable it for release, set the build environment variable **VITE_ARENA_TESTING=false** and rebuild. The existing `build:arena` command remains available for prior workflows. Use `npm run preview` to test the normal production output locally.
 
 
 ## Sources

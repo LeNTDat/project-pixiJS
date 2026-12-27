@@ -28,7 +28,7 @@ import {arenaBuild,arenaTools,equipmentLab,enemiesLab,isolatedArena} from '../pi
 export const enemyLab=enemiesLab
 export const lab=equipmentLab
 const arenaKey=(key:string)=>'pixi.lab.arena.'+key+'.v1'
-const storageKey = arenaBuild?arenaKey('display'):enemyLab?'pixi.lab.enemy.display.v1':lab?'pixi.lab.display.v1':'pixi.display.v1'
+const storageKey = arenaBuild?arenaKey('display'):enemyLab?'pixi.lab.enemy.display.v1':lab?'pixi.lab.display.v1':arenaTools?arenaKey('display'):'pixi.display.v1'
 export const defaults: Display = { resolution: '1920', scale: 1, pixelPerfect: true, fullscreen: false }
 function readDisplay(): Display {
     try {
@@ -42,7 +42,7 @@ function readDisplay(): Display {
     return defaults
 }
 
-const gameplayKey = arenaBuild?arenaKey('gameplay'):enemyLab?'pixi.lab.enemy.gameplay.v1':lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
+const gameplayKey = arenaBuild?arenaKey('gameplay'):enemyLab?'pixi.lab.enemy.gameplay.v1':lab?'pixi.lab.gameplay.v1':arenaTools?arenaKey('gameplay'):'pixi.gameplay.v1'
 function validatedGameplay(input: unknown, base = gameplayDefaults): Gameplay {
     const result = { ...base }
     if (!input || typeof input !== 'object') return result
@@ -58,7 +58,7 @@ function readGameplay() {
     catch { return { ...gameplayDefaults } }
 }
 
-const trainingKey = arenaBuild?arenaKey('training'):enemyLab?'pixi.lab.enemy.training.v1':lab?'pixi.lab.training.v1':'pixi.training.v1'
+const trainingKey = arenaBuild?arenaKey('training'):enemyLab?'pixi.lab.enemy.training.v1':lab?'pixi.lab.training.v1':arenaTools?arenaKey('training'):'pixi.training.v1'
 function readTraining(): Training {
     const config = structuredClone(trainingDefaults)
     try {
