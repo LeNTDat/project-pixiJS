@@ -54,6 +54,7 @@ export function register(catalog:Record<string,ItemDefinition>){
   catalog[slot]={name:'Iron '+slot,slot:slot as ItemDefinition['slot'],category:isArmor?'armor':'accessory',
     group:isArmor?'Armor':'Accessories',armor:armor[slot],weight:isArmor?armor[slot]/2:.3}
  }
+ catalog.wooden_seal={name:'Wooden Seal',slot:'Seal',category:'accessory',weight:.3,group:'Recovery Seal',requiredLevel:1,fixedRarity:'COMMON',seal:{kind:'Recovery',manaRegen:.1,staminaRegen:.1}}
  const themes=['STR','INT','CON','AGI','INT','health','criticalDamage','CON','DEX','INT','AGI','DEX','AGI','iceRes','STR']
  for(const s of sets)for(const [j,p] of s.pieces.entries()){
   const d=catalog[p.key],weapon=d.category==='weapon',guard=d.category==='guard',quiver=d.category==='quiver'

@@ -12,7 +12,32 @@
 
 Seal Set enchants come from the dedicated Seal pool. See [affixes](item-affixes.md).
 
+## Aura categories
+
+| Category | Availability |
+| --- | --- |
+| Recovery | Wooden Seal grants +10% Mana regeneration and +10% Stamina regeneration |
+| Offensive | Approved category; no new numeric effects in this update |
+| Guardian | Barrier trigger, capacity, duration, cooldown and absorption supported; no new live balance values |
+| Elemental | Approved category; existing Set properties retain their definitions |
+| Support | Approved category; no new definitions |
+| Resonance | Locked pending the Player Skill System; distinct from Set Hidden Resonance |
+
+![Wooden Seal](../../src/assets/inventory/item-wooden_seal.png)
+
+**Wooden Seal** (`wooden_seal`) is Common, level 1. New characters start with it equipped. Its recovery aura is passive and does not add a barrier, attack or combat visual. Existing equipped Seals are preserved.
+
+## Ordinary Seal artwork by material
+
+| Wood | Iron | Steel | Platinum | Mithril | Orichalcum | Adamantite |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Seal](../../src/assets/inventory/item-wooden_seal.png) | ![Seal](../../src/assets/inventory/item-Seal.png) | ![Seal](../../src/assets/inventory/item-steel-Seal.png) | ![Seal](../../src/assets/inventory/item-platinum-Seal.png) | ![Seal](../../src/assets/inventory/item-mithril-Seal.png) | ![Seal](../../src/assets/inventory/item-orichalcum-Seal.png) | ![Seal](../../src/assets/inventory/item-adamantite-Seal.png) |
+
+Materials use the existing ordinary Seal definition and stats. Iron keeps the approved original icon.
+
 ## Sources
+
+- [src/pixi/seals.ts](../../src/pixi/seals.ts)
 
 - [src/pixi/inventory.ts](../../src/pixi/inventory.ts)
 - [src/pixi/content.ts](../../src/pixi/content.ts)

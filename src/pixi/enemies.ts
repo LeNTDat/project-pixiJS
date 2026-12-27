@@ -1,3 +1,5 @@
+import {arenaTools} from './arenaMode.ts'
+import {swallowedLoot,type RewardInput,type StoredLoot} from './rewards.ts'
 import type {ItemInstance} from './equipmentData.ts'
 import {enemyModifierStats,enemyPowers,usableEnemyModifiers,type EffectTarget} from './enemyPowers.ts'
 import type {Echo,PowerState} from './powers.ts'
@@ -28,7 +30,7 @@ export const weapons={sword:'melee_1h',heavy:'great_axe',smash:'great_hammer',bo
 const attacks:Record<string,string>={sword:'attack_slash',heavy:'attack_heavy',smash:'ground_smash',bow:'attack_bow'}
 const height={Slime:36,Goblin:62,Orc:111,Dragon:223}
 export type Strike={source:Enemy,action:string,x:number,y:number,raw:number,cost:number,ranged:boolean,humanoid?:boolean,element?:ElementId,skill?:{angle:number,range:number,hit:Set<'player'|'dummy'>,explosive?:boolean,last?:boolean}}
-export type Death={id:number,config:Spawn,x:number,developer:boolean}
+export type Death=RewardInput&{id:number;developer:boolean;playerAttributed:boolean}
 const overlap=(a:Box,b:Box)=>a.x<=b.x+b.w&&a.x+a.w>=b.x&&a.y<=b.y+b.h&&a.y+a.h>=b.y
 export const switchTiming={duration:500,commit:250,holsterStart:125,holsterEnd:375,cooldown:5000,stable:450,close:58,far:98}
 export class Enemy{
@@ -153,6 +155,8 @@ export class Enemy{
  hit=false
  guardDelay=0
  cycle=0
+ storedLoot?:StoredLoot
+ playerStatusSource=false
  naturalCast?:NaturalSkill
  naturalCooldown=0
  naturalReason=''
@@ -606,7 +610,7 @@ export class EnemyManager{
  autoSkills=true
  rng:()=>number=Math.random
  prepare?:(e:Enemy)=>Promise<void>
- onDeath: (event:Death)=>void=()=>{}
+ onDeath: (event:Death)=>void|ReadonlySet<string>=()=>{}
  onRemove:(id:number)=>void=()=>{}
  skillImpacts:{x:number,y:number,started:number,healing?:boolean,owner?:number}[]=[]
  poisonPools:{source:Enemy,x:number,next:number,end:number}[]=[]
@@ -625,12 +629,12 @@ export class EnemyManager{
  onCurse:()=>void=()=>{}
  manualSkill(id:number,skill:string){
   const e=this.list.find(e=>e.id===id&&e.developer)
-  if(!import.meta.env?.DEV||!e||!this.skillTarget||!this.skillTargetValid)return false
+  if(!arenaTools||!e||!this.skillTarget||!this.skillTargetValid)return false
   const native=this.naturalSkills(e).find(d=>d.action===skill)
   return native?this.requestNatural(e,native,this.skillTarget,true):this.requestSkill(e,skill,this.skillTarget,true)
  }
  resetSkillTest(id:number){
-  if(!import.meta.env?.DEV)return
+  if(!arenaTools)return
   const e=this.list.find(e=>e.id===id&&e.developer)
   if(!e||!e.alive||e.busy)return
   e.skills.resetCooldowns();e.naturalCooldown=e.healDelay=0
@@ -647,6 +651,7 @@ export class EnemyManager{
    e.power.sync(usableEnemyModifiers(e.gearBonus!.mods))
    e.effects.durationScale=key=>e.power!.status(key)
   }
+  if(e.config.species==='Slime')e.storedLoot=swallowedLoot(e.config,crypto.randomUUID(),this.rng)
   if(this.prepare){
    e.ready=false
    this.prepare(e).then(()=>{if(!e.removed)e.ready=true}).catch(error=>{if(!e.removed){console.error(error);this.remove(e.id)}})
@@ -668,7 +673,7 @@ export class EnemyManager{
   if(this.poisonPools.length)this.poisonPools=this.poisonPools.filter(pool=>pool.source!==e)
   if(!this.list.length){
    this.skillImpacts.length=0
-   if(import.meta.env?.DEV){this.devFrameMs=0;this.devProjectileCount=0}
+   if(arenaTools){this.devFrameMs=0;this.devProjectileCount=0}
   }
   if(this.selected===id)this.selected=0
   this.onRemove(id)
@@ -691,7 +696,7 @@ export class EnemyManager{
   }
   return best
  }
- private die(e:Enemy){
+ private die(e:Enemy,playerAttributed:boolean){
   if(e.action==='death')return
   e.cancelSkill();e.protectedUntil=e.buffUntil=e.rageUntil=e.empoweredUntil=e.guardedUntil=e.hiddenUntil=e.barrierUntil=e.barrier=e.reloadUntil=0
   e.hp=e.vx=e.push=e.lock=e.cast=0;e.target=false;e.healing=undefined;e.effects.clear()
@@ -699,7 +704,17 @@ export class EnemyManager{
   e.brain.dispose();e.dodgeTime=-1
   e.cancelSwitch('Interrupted by death')
   e.play('death','Death')
-  this.onDeath({id:e.id,x:e.x,config:{...e.config},developer:e.developer})
+  const live=e.equipment?.inv
+  const equipped=live?live.items.filter(item=>live.positions.indexOf(item.id)>=bagSize):[]
+  const alternate=e.alternate?.inv
+  const reserve=alternate?alternate.items.filter(item=>[alternate.positions[mainSlot],alternate.positions[offSlot]].includes(item.id)&&!equipped.some(active=>active.id===item.id)):[]
+  const stored=e.storedLoot
+  e.storedLoot=undefined
+  const transferred=this.onDeath({id:e.id,x:e.x,config:{...e.config},developer:e.developer,playerAttributed,equipped,reserve,stored})
+  if(transferred?.size)for(const inventory of new Set([live,e.primary?.inv,e.reserve?.inv]))if(inventory){
+   inventory.items=inventory.items.filter(item=>!transferred.has(item.id))
+   inventory.positions=inventory.positions.map(id=>id&&transferred.has(id)?null:id)
+  }
  }
  private seen=new WeakMap<Attack,Set<number>>()
  resetHits(a:Attack){this.seen.delete(a)}
@@ -756,9 +771,9 @@ export class EnemyManager{
   }
   if(damage>0&&!a.secondary&&!("vx" in a)&&e.alive&&e.config.modifiers?.includes("EM12"))
    this.onEquipmentEcho(e,{due:this.time,source:"Thorned",amount:Math.min(hpBefore,Math.round(damage))*.1,type:"physical",x:e.x,radius:120})
-  if(!e.hp){this.die(e);return}
+  if(!e.hp){this.die(e,a.owner==='player');return}
   if(e.power?.live("kneel")){e.cancelSkill();e.cancelSwitch("Resurrection");e.play("idle","Revive");return}
-  if(damage>0)e.effects.hit(channels,a.buildup)
+  if(damage>0){e.effects.hit(channels,a.buildup);e.playerStatusSource=a.owner==='player'}
   e.stamina=Math.min(remaining,e.stats.maxStamina)
   if(cost)e.regenDelay=1000
   if(e.lock)return
@@ -789,7 +804,7 @@ export class EnemyManager{
   return e.config.species==='Dragon'?dragonSkills:e.config.species==='Slime'?[slimeSkills[e.config.profile]]:[]
  }
  requestNatural(e:Enemy,d:NaturalSkill,p:Fighter,manual=false){
-  const test=import.meta.env?.DEV&&manual&&e.developer?this.skillTest:undefined
+  const test=arenaTools&&manual&&e.developer?this.skillTest:undefined
   const reject=(reason:string)=>{e.naturalReason=reason;return false}
   if(!this.naturalSkills(e).includes(d)||!e.alive||!e.ready||e.busy||!e.effects.canAttack)return reject('Unavailable or existing action committed')
   if(d.action==='passive')return reject('Passive on eligible damage')
@@ -872,7 +887,7 @@ export class EnemyManager{
   const resources={mp:e.mp,stamina:e.stamina}
   const context={classId:e.config.profile,rank:e.config.rank,weapon:e.weapon??'',tier:e.tier,
    distance:target==='ally'?Math.abs(ally!.x-e.x):target==='self'?0:Math.abs(gap),targetKind:target,targetValid:true,ready:true,resources}
-  const debug=import.meta.env?.DEV&&manual&&e.developer?this.skillTest:undefined
+  const debug=arenaTools&&manual&&e.developer?this.skillTest:undefined
   const power=e.power
   const cost=power?.cost(definition.mp)??definition.mp
   const payable=power?.payable(definition.mp)??e.mp>=cost
@@ -1179,7 +1194,7 @@ export class EnemyManager{
    }
    this.poisonPools=this.poisonPools.filter(pool=>pool.source.alive&&!pool.source.removed&&this.time<pool.end)
   }
-  if(import.meta.env?.DEV){
+  if(arenaTools){
    this.skillTarget=p;this.skillTargetValid=valid
    this.devFrameMs=ms;this.devProjectileCount=shots.length
   }
@@ -1206,7 +1221,7 @@ export class EnemyManager{
      e.power?.survive()
     }
    }
-   if(!e.hp){this.die(e);continue}
+   if(!e.hp){this.die(e,e.playerStatusSource);continue}
    e.vx=0
    const dt=ms/1000
    const power=e.power

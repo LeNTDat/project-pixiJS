@@ -403,18 +403,12 @@ function Controls({m}:{m:EnemyManager}){
    <button disabled={!selected} onClick={()=>m.remove(m.selected)}>Remove Selected</button>
    <button onClick={()=>m.clear()}>Clear All</button>
    <button onClick={()=>m.list.slice().forEach(e=>m.reset(e.id))}>Reset All</button>
-   <a href="/dashboard">Exit lab</a>
   </div>
  </>
 }
 export default function EnemyLibrary(){
  const m=useStoreData(s=>s.enemies)
- const [open,set]=useState(true)
- useEffect(()=>{
-  const show=()=>{clear();set(true)}
-  window.addEventListener('open-enemy-library',show)
-  return ()=>window.removeEventListener('open-enemy-library',show)
- },[])
+ const [open,set]=useState(()=>new URLSearchParams(location.search).has('enemy-lab'))
  return <aside className={'enemy-library'+(open?' opened':'')} onPointerDown={clear} onFocus={clear} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){clear();set(false)}}}>
   <button className="enemy-title" onClick={()=>{clear();set(!open)}}>Developer Enemy Library {open?'−':'+'}</button>
   {open&&(m?<Controls m={m}/>:<p>Loading arena…</p>)}

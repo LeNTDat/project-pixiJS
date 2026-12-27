@@ -12,8 +12,9 @@ export function standardCell(gear:Record<string,Texture>,id:Key,material:string)
  if(!cache.has(n))cache.set(n,new Texture({source:strip.source,frame:new Rectangle(n*w,0,w,h)}))
  return cache.get(n)!
 }
-function mount(gear:Record<string,Texture>,s:Sprite,id:Key,material:string){
- s.texture=standardCell(gear,id,material)
+function mount(gear:Record<string,Texture>,s:Sprite,id:Key,material:string,definition?:string){
+ const authored=definition&&gear['standard/'+definition]
+ s.texture=authored||standardCell(gear,id,material)
  const [x,y]=rig.rows[id].pivot
  s.anchor.set(0);s.pivot.set(x,y)
 }
@@ -46,17 +47,20 @@ export function fittings(gear:Record<string,Texture>,root:Container,weapon:Sprit
   string.texture=strings.get(key)!;string.visible=true
   string.pivot.set(40,26);string.position.copyFrom(weapon.position);string.rotation=weapon.rotation
  }
- function apply(kit:Equipment,p:Pose,dx=0,dy=0,aim=0,action:string|null=null,roll=false){
+ function apply(kit:Equipment,p:Pose,dx=0,dy=0,aim=0,action:string|null=null,roll=false,locomotion=false){
   const {main,off:guard,quiver}=kit.standard??{}
-  if(quiver&&gear['standard/'+(kit.main==='bow'?'arrow_quiver':'bolt_quiver')]){
+  const packType=kit.main==='bow'?'arrow_quiver':'bolt_quiver'
+  const packDefinition=kit.layers?.Quiver
+  const authoredPack=locomotion&&packDefinition&&gear['standard/'+packDefinition]
+  if(authoredPack||quiver&&gear['standard/'+packType]){
    pack.visible=true
-   mount(gear,pack,kit.main==='bow'?'arrow_quiver':'bolt_quiver',quiver)
+   mount(gear,pack,packType,quiver??'Iron',packDefinition)
    pack.position.set(p.shoulder[0]+dx-11,p.shoulder[1]+dy+6)
    pack.rotation=roll?weapon.rotation:-.45
   }
   if(guard&&off.visible&&kit.off!=='none'&&gear['standard/'+kit.off]){
    const lift=off.pivot.y
-   mount(gear,off,kit.off,guard)
+   mount(gear,off,kit.off,guard,kit.layers?.['Off-hand'])
    if(roll)off.pivot.y+=lift
   }
   if(!main||!gear['standard/'+kit.main]||!weapon.visible||!Object.hasOwn(rig.rows,kit.main))return
@@ -79,6 +83,13 @@ export function fittings(gear:Record<string,Texture>,root:Container,weapon:Sprit
   if(glove.visible&&(id==='dual_dagger'||id==='cestus'))mount(gear,glove,id,main)
   if(id==='bow')drawn(p,!roll&&action!=='bow_release',roll||action==='bow_release')
  }
- return {apply,reset,dispose(){strings.forEach(t=>t.destroy(true));strings.clear()}}
+ function moveCarry(kit:Equipment,dx:number,dy:number,lean:number){
+  const definition=kit.layers?.['Off-hand']
+  if(off.visible&&kit.off!=='none'&&definition&&gear['standard/'+definition])
+   mount(gear,off,kit.off,kit.standard?.off??'Iron',definition)
+  if(pack.visible){pack.position.set(pack.x+dx,pack.y+dy);pack.rotation+=lean}
+  if(string.visible)string.position.copyFrom(weapon.position)
+ }
+ return {apply,reset,moveCarry,dispose(){strings.forEach(t=>t.destroy(true));strings.clear()}}
 }
 

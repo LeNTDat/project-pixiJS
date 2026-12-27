@@ -74,7 +74,7 @@ export function generateEnemyEquipment(config:Spawn,id:string,seed:number,reserv
    if(role==='Mage'||role==='Shaman')return off==='orb'||off==='spellbook'
    return true
   })
-  const normal=candidates.filter(([,d])=>!d.setId&&matIds.some((m,j)=>matRow[j]>0&&(!d.requiredLevel||d.requiredLevel>=materials[m].min&&d.requiredLevel<=materials[m].max)))
+  const normal=candidates.filter(([,d])=>!d.setId&&!d.fixedRarity&&matIds.some((m,j)=>matRow[j]>0&&(!d.requiredLevel||d.requiredLevel>=materials[m].min&&d.requiredLevel<=materials[m].max)))
   const sets=candidates.filter(([,d])=>d.setId)
   const odds=rarityOdds[rank].map((w,j)=>j===4?(sets.length?w:0):normal.length&&(j!==3||legendary<maxLegendary[rank])?w:0)
   let rarity:Rarity|undefined=weightedChoice(rarityIds,odds,rng)

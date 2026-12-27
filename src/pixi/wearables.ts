@@ -20,8 +20,8 @@ export function wardrobe(icons:Record<string,Texture>){
   const weapon=role==='weapon'||role==='off'
   const held=ids[role==='weapon'?'Main hand':'Off-hand']
   const armor=['Head','Chest','Hands','Legs','Feet'].map(k=>ids[k])
-  if(weapon?!held:!armor.some(Boolean)&&!ids.Quiver&&!ids.Lining)return
-  const key=[original.uid,role,...(weapon?[held]:[...armor,ids.Quiver,ids.Lining])].join('/')
+  if(weapon?!held:!armor.some(Boolean)&&!ids.Quiver)return
+  const key=[original.uid,role,...(weapon?[held]:[...armor,ids.Quiver])].join('/')
   const prior=cache.get(key)
   if(prior){sprite.texture=prior;return}
   const {x:sx,y:sy,width:w,height:h}=original.frame
@@ -55,12 +55,6 @@ export function wardrobe(icons:Record<string,Texture>){
   for(let y=0;y<h;y++)for(const x of rows[y]){
    const i=4*(y*w+x),r=a[i],g=a[i+1]
    let id=held,s=shade[r]??1
-   if(!weapon&&ids.Lining){
-    // Preserve source coverage behind the seams of the independently drawn layers.
-    const under=palettes[ids.Lining][s<2?0:1]
-    a[i]=under>>16;a[i+1]=(under>>8)&255;a[i+2]=under&255
-    continue
-   }
    if(weapon){
     if(r<46&&g<48)continue
     s=r+g>405?5:r+g>320?4:r+g>230?3:r+g>160?2:1

@@ -6,9 +6,13 @@ import {elements} from './elements.ts'
 import type {ElementId} from './elements.ts'
 import { profiles, guards, type Weapon } from './arsenal.ts'
 import type { Equipment } from './combat'
-import type { Stats } from './rules'
+import type { Attributes,Stats } from './rules'
+import {missingRequirement} from './itemRequirements.ts'
 
-export const characterLevel=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)?Math.max(1,Math.min(40,Math.floor(n))):1
+import type {SealEffect} from './seals.ts'
+import {restoreTreasure,type Treasure} from './treasure.ts'
+import {playerLevel,validExp} from './progression.ts'
+export const characterLevel=playerLevel
 export const bagSize = 16
 export const slots = ['Head','Chest','Legs','Feet','Hands','Ring 1','Ring 2','Necklace','Seal','Main hand','Off-hand'] as const
 type Slot = typeof slots[number]
@@ -18,7 +22,7 @@ export type ItemDefinition = {
   baseKey?:string,setId?:number,art?:string,fixed?:ItemInstance['properties'],category?:Category,type?:ItemType,armor?:number,requiredLevel?:number,allowedProperties?:string[],quiverFor?:Weapon,
   rarityColor?:string, name:string, slot:Slot | 'Ring', weight:number, twoHanded?:boolean,
   resistances?:Partial<Record<ElementId,number>>,
-  group?:string, criticalChance?:number, criticalDamage?:number
+  group?:string, criticalChance?:number, criticalDamage?:number, seal?:SealEffect, fixedRarity?:'COMMON'
 }
 
 export const catalog: Record<string,ItemDefinition> = {}
@@ -51,7 +55,7 @@ export function addItem(inv:Inventory,definition:string,options:Options={}):Inve
   }catch(err){return (err as Error).message}
 }
 export type Inventory = {
-  discovered?:number[],level:number,
+  qualification?:Attributes,discovered?:number[],level:number,exp?:number,treasure?:Treasure,
   items:ItemInstance[], positions:(string|null)[], motion:Equipment['motion'], heavy:Equipment['heavy']
 }
 export function instance(inv:Inventory,index:number) {
@@ -73,7 +77,10 @@ export function transfer(inv:Inventory,from:number,to:number):Inventory|string {
 
   for(const [source,dest] of [[from,to],[to,from]]){
     const moving=instance(inv,source)
-    if(dest>=bagSize&&moving&&(moving.requiredLevel??1)>inv.level)return 'Requires level '+moving.requiredLevel
+    if(dest>=bagSize&&moving){
+      const reason=equipRequirement(inv,moving)
+      if(reason)return reason
+    }
   }
   const item=definition(inv,from), other=definition(inv,to)
   if (!item || !fits(item,to) || (other && !fits(other,from))) return 'Incompatible slot'
@@ -105,13 +112,21 @@ export function starter(old:Partial<Equipment>={}) {
   }
   return inv
 }
+export function newCharacter(){
+  const inv=starter()
+  const seal=createInstance('starter-wooden-seal','wooden_seal',catalog.wooden_seal)
+  inv.items.push(seal)
+  inv.positions[bagSize+slots.indexOf('Seal')]=seal.id
+  return inv
+}
 export function restore(data:unknown):Inventory {
-  if (!data || typeof data!=='object') return starter()
+  if (data==null) return newCharacter()
+  if (typeof data!=='object') return starter()
   const saved=data as Partial<Inventory>
   if (!Array.isArray(saved.items) || !Array.isArray(saved.positions)) return starter(data)
   const items:ItemInstance[]=[]
   const positions=Array(bagSize+slots.length).fill(null)
-  const inv={...(Array.isArray(saved.discovered)?{discovered:saved.discovered}:{}),level:characterLevel(saved.level),items,positions,...variants(saved)}
+  const inv={...(saved.treasure===undefined?{}:{treasure:restoreTreasure(saved.treasure)}),...(Array.isArray(saved.discovered)?{discovered:saved.discovered}:{}),level:characterLevel(saved.level),...(saved.exp===undefined?{}:{exp:validExp(characterLevel(saved.level),saved.exp)}),items,positions,...variants(saved)}
   const unused=new Set<string>()
   for (const item of saved.items) {
     if (!item || typeof item.id!=='string' || !item.id || unused.has(item.id) ||
@@ -142,7 +157,7 @@ export function equipment(inv:Inventory):Equipment {
   if(previous)return previous
   const held=instance(inv,mainSlot),secondary=instance(inv,offSlot)
   const main=usable(inv,held)?baseKey(held!.definition) as Weapon:undefined
-  const off=usable(inv,secondary)&&secondary&&Object.hasOwn(guards,baseKey(secondary.definition))?baseKey(secondary.definition) as Equipment['off']:undefined
+  const off=usable(inv,secondary)&&secondary&&compatibleOff(main,catalog[secondary.definition])&&Object.hasOwn(guards,baseKey(secondary.definition))?baseKey(secondary.definition) as Equipment['off']:undefined
   const kit:Equipment={enabled:!held||!!main,main:main??'fist',off:off??'none',...variants(inv)}
   if(held&&main&&main!=='melee_2h'&&!catalog[held.definition].setId)kit.standard={main:held.material}
   if(secondary&&usable(inv,secondary)&&!catalog[secondary.definition].setId){
@@ -154,7 +169,7 @@ export function equipment(inv:Inventory):Equipment {
     const it=instance(inv,n)
     if(!it||!usable(inv,it))continue
     const d=catalog[it.definition]
-    if(!d.setId&&!d.armor)continue
+    if(n===offSlot&&!compatibleOff(main,d)||!d.setId&&!d.armor)continue
     if(!d.setId&&d.armor)(kit.armor??={})[d.slot]=it.material
     ;(kit.layers??={})[d.quiverFor?'Quiver':d.slot]=it.definition
   }
@@ -163,6 +178,7 @@ export function equipment(inv:Inventory):Equipment {
 }
 export function bonuses(inv:Inventory, specialEffects=true) {
   const mods:Modifiers={},worn:ItemInstance[]=[]
+  let seal:SealEffect|undefined,sealId:string|undefined
   const resistances:Partial<Record<ElementId,number>>={}
   let criticalChance=0, criticalDamage=0
   for(let i=bagSize;i<inv.positions.length;i++){
@@ -170,6 +186,7 @@ export function bonuses(inv:Inventory, specialEffects=true) {
     if(!item||!gear||!usable(inv,gear))continue
     if(item.quiverFor&&(!usable(inv,instance(inv,mainSlot))||baseKey(instance(inv,mainSlot)!.definition)!==item.quiverFor))continue
     worn.push(gear)
+    if(item.seal){seal=item.seal;sealId=gear.id}
     for(const p of [...gear.properties??[],...(item.setId?gear.enchantments??[]:[])])if(item.setId||eligible(item,gear.rarity,p.id))mods[p.id]=(mods[p.id]??0)+p.value
     if(i===mainSlot)mods.baseScale=scaleBase(gear,1)
     if(i===offSlot)mods.guardScale=scaleBase(gear,1)
@@ -189,7 +206,7 @@ export function bonuses(inv:Inventory, specialEffects=true) {
     const n=(mods[key+'Res']??0)+(mods.S2>=10?20:0)+(mods.S5>=2?10:0)
     if(n)resistances[key]=(resistances[key]??0)+n
   }
-  return {criticalChance:criticalChance+(mods.criticalChance??0),criticalDamage:criticalDamage+(mods.criticalDamage??0),guard,weapon:kit.main,resistances,mods,pieces,worn}
+  return {criticalChance:criticalChance+(mods.criticalChance??0),criticalDamage:criticalDamage+(mods.criticalDamage??0),guard,weapon:kit.main,resistances,mods,pieces,worn,seal,sealId}
 }
 export function weights(inv:Inventory,stats:Stats,specialEffects=true) {
   let bag=0,equipped=0
@@ -210,8 +227,30 @@ export function comparisonSlots(inv:Inventory,index:number){
   return slots.map((_,n)=>n+bagSize).filter(n=>n!==index&&fits(item,n)&&(n!==offSlot||compatibleOff(instance(inv,mainSlot)?.definition,item)))
 }
 
+export function equipRequirement(inv:Inventory,item:ItemInstance){
+  if((item.requiredLevel??1)>inv.level)return 'Requires level '+item.requiredLevel
+  const missing=inv.qualification&&missingRequirement(baseKey(item.definition),item.material,inv.qualification)
+  if(missing)return 'Requires '+missing[1]+' '+missing[0]+'.'
+}
+export function qualifyInventory(inv:Inventory,natural:Attributes):Inventory{
+  const positions=inv.positions.slice()
+  const next={...inv,positions,qualification:{...natural}}
+  for(let i=bagSize;i<positions.length;i++){
+    const item=instance(next,i)
+    if(!item)continue
+    const incompatible=i===offSlot&&!compatibleOff(
+      usable(next,instance(next,mainSlot))?instance(next,mainSlot)?.definition:undefined,catalog[item.definition])
+    if(!equipRequirement(next,item)&&!incompatible)continue
+    const free=positions.slice(0,bagSize).indexOf(null)
+    if(free<0)continue
+    positions[free]=item.id
+    positions[i]=null
+  }
+  const unchanged=inv.qualification&&Object.entries(natural).every(([key,value])=>value===inv.qualification![key as keyof Attributes])
+  return unchanged&&positions.every((id,i)=>id===inv.positions[i])?inv:next
+}
 export function usable(inv:Inventory,item?:ItemInstance){
-  return !!item&&!broken(item)&&(item.requiredLevel??1)<=inv.level
+  return !!item&&!broken(item)&&!equipRequirement(inv,item)
 }
 export type WearEvent='weapon'|'shield'|'armor'
 export function consume(inv:Inventory,index:number,amount=1):Inventory{

@@ -28,8 +28,6 @@ const bodies=new Map<string,Promise<void>>()
 const frames=new Map<string,Map<string,(PoseFrame|undefined)[]>>()
 const gear:Record<string,Texture>={}
 const textures=new Map<string,Texture>()
-const setIcons=import.meta.glob<string>("../assets/inventory/item-set*.png",{eager:true,import:"default",query:"?url"})
-const offArt:Record<string,Texture>={}
 const authoredSets:Record<string,{palette:string}>=setAttachments
 const sheets=new Map<number,Texture>()
 const gearLoads=new Map<string,Promise<void>>()
@@ -57,8 +55,8 @@ function equipTexture(it:ItemInstance,key:string):Piece|undefined{
   const special=cell(set,key==='shield'||key==='orb'?key:'main')
   if(special)return special
  }
- const icon=offArt[it.definition]
- if(icon)return {texture:icon,pivot:[icon.width/2,icon.height/2],size:Math.max(standardRows[key].w,standardRows[key].h)/icon.width}
+ const authored=it.set&&gear['standard/'+it.definition]
+ if(authored)return {texture:authored,pivot:standardRows[key].grip}
  const row=material.indexOf(it.material)
  if(key==='melee_2h'&&gear.blades){
   return {texture:crop('blade/'+(set===15?6:row),gear.blades,[0,(set===15?6:row)*32,96,32]),pivot:greatSword.grip}
@@ -123,10 +121,7 @@ export function loadEnemyGear(inv:Inventory){
  }
  const off=instance(inv,offSlot)
  if(off&&off.set&&Number(off.set.id)>2){
-  const url=setIcons['../assets/inventory/item-'+off.definition+'.png']
-  if(url)jobs.push(once('off/'+off.definition,async()=>{
-   const t=await Assets.load<Texture>(url);t.source.scaleMode='nearest';offArt[off.definition]=t
-  }))
+  jobs.push(once('off/'+off.definition,()=>loadStrips(gear,[off.definition])))
  }
  return Promise.all(jobs).then(()=>{
   for(const item of [instance(inv,mainSlot),off])if(item)equipTexture(item,baseKey(item.definition))

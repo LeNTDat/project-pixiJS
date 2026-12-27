@@ -15,7 +15,7 @@ export function artwork(kit:Equipment,slot:string){
  if(!owners.includes(slot))return 0
  return id?(armorCells[id]?id:0):ids[kit.armor?.[slot]??'Iron']??0
 }
-export const itemArt=(it:ItemInstance)=>(owners.includes(it.definition)||Object.hasOwn(standard.rows,it.definition)||it.definition==='melee_2h'&&it.material!=='Iron')?it.material.toLowerCase()+'-'+it.definition:it.definition
+export const itemArt=(it:ItemInstance)=>(it.definition==='Seal'&&it.material!=='Iron'||owners.includes(it.definition)||Object.hasOwn(standard.rows,it.definition)||it.definition==='melee_2h'&&it.material!=='Iron')?it.material.toLowerCase()+'-'+it.definition:it.definition
 const urls=import.meta.glob<string>('../assets/armor/*.png',{eager:true,query:'?url',import:'default'})
 const pending=new Map<number,Promise<Texture>>()
 export function armorTexture(id:number){

@@ -1,8 +1,8 @@
+import {derivePlayer,resourceLevelBonus} from '../pixi/playerResources'
 import {resourceText,resourceRatio,resourceValue,resourceFontScale} from './resourceDisplay'
 import {useLayoutEffect,useRef} from 'react'
 import {useStoreData as store} from '../stores/storeData'
 import {bonuses} from '../pixi/inventory'
-import {derive} from '../pixi/rules'
 import {dummyStats} from '../pixi/encounter'
 import {HudEffects} from './HudEffects'
 import {resetResources} from './Settings/CombatSettings'
@@ -60,8 +60,9 @@ function Indicators(){
 export function PlayerHUD(){
   const player=store(s=>s.training.player)
   const inv=store(s=>s.inventory)
-  const max=store(s=>s.gameplay.stMax)+(bonuses(inv).mods.stamina??0)
-  const {maxHealth,maxMana}=derive(player,undefined,bonuses(inv))
+  const max=store(s=>s.gameplay.stMax)+(bonuses(inv).mods.stamina??0)+resourceLevelBonus(inv.level)
+  const {maxHealth,maxMana}=derivePlayer(player,inv.level,bonuses(inv))
+  const reward=store(s=>s.progressionNotice)
   const defeated=store(s=>!s.vitals.health)
   const down=store(s=>!s.vitals.dummyHealth)
   return <>
@@ -73,6 +74,7 @@ export function PlayerHUD(){
         <Gauge name="Stamina" max={max}/>
       </div>
       <Indicators/>
+      {reward&&<output className="exp-feedback" aria-live="polite">{reward.levels?'Level Up · Lv. '+reward.level+' · ':''}+{reward.xp} EXP</output>}
     </aside>
     {(defeated||down)&&<button className="respawn" onClick={resetResources}>{defeated?'Defeated':'Dummy down'} · Reset</button>}
   </>

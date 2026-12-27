@@ -4,6 +4,8 @@ import {PowerState} from './powers.ts'
 import {launch,fly} from './trajectory.ts'
 import {ballistics} from './balance.ts'
 import {Stamina} from './stamina.ts'
+import {SealAura,type SealEffect} from './seals.ts'
+import {derivePlayer,naturalStaminaRate,resourceLevelBonus} from './playerResources.ts'
 import {Effects,type Command} from './status.ts'
 import {profile,spells} from './elements.ts'
 import {effectiveAttributes} from './equipmentData.ts'
@@ -145,14 +147,20 @@ export class Encounter {
   private rng: () => number
   private notify: (result: Feedback) => void
   private previous?: Point
-  private bonus:NonNullable<Parameters<typeof derive>[2]>={criticalChance:0,criticalDamage:0}
+  private bonus:NonNullable<Parameters<typeof derive>[2]>&{seal?:SealEffect;sealId?:string}={criticalChance:0,criticalDamage:0}
   private impulses: {target:Owner,distance:number,age:number}[]=[]
   private displacement=0
-  setBonuses(bonus:typeof this.bonus) {
+  private playerLevel=1
+  private sealAura=new SealAura()
+  setBonuses(bonus:typeof this.bonus,level=this.playerLevel) {
+    this.playerLevel=level
     this.bonus=bonus
-    this.stamina.capacity(bonus.mods?.stamina??0)
+    this.stamina.capacity((bonus.mods?.stamina??0)+resourceLevelBonus(level))
+    this.stamina.naturalRegenScale=naturalStaminaRate(level)
+    this.stamina.auraRegenScale=1+(bonus.seal?.kind==='Recovery'?bonus.seal.staminaRegen:0)
+    this.sealAura.equip(bonus.sealId,bonus.seal)
     this.powers.sync(bonus.mods)
-    this.stats=withProfile(derive(this.config.player,undefined,bonus),this.config.profiles.player,bonus.resistances,bonus.mods)
+    this.stats=withProfile(derivePlayer(this.config.player,level,bonus),this.config.profiles.player,bonus.resistances,bonus.mods)
     this.vitals.health=Math.min(this.stats.maxHealth,this.vitals.health)
     this.vitals.mana=Math.min(this.stats.maxMana,this.vitals.mana)
   }
@@ -207,7 +215,7 @@ export class Encounter {
       this.clock = this.warning = 0
     }
     this.config = config
-    this.stats = withProfile(derive(config.player,undefined,this.bonus),config.profiles.player,this.bonus.resistances,this.bonus.mods)
+    this.stats = withProfile(derivePlayer(config.player,this.playerLevel,this.bonus),config.profiles.player,this.bonus.resistances,this.bonus.mods)
     this.target = dummyStats(config)
     this.vitals.health = clamp(this.vitals.health, 0, this.stats.maxHealth)
     this.vitals.mana = clamp(this.vitals.mana, 0, this.stats.maxMana)
@@ -384,7 +392,10 @@ export class Encounter {
     if(player){
       if(hit.result==='DODGE')gear.dodge()
       if(hit.result==='BLOCK'||hit.result==='GUARD')gear.block(hit.result==='BLOCK',hit.result==='BLOCK'?attack.raw:(hit.spent??0)/Math.max(.001,this.stamina.settings.stGuard*gear.guardCost),'vx' in attack)
-      if(hit.damage)hit.damage=gear.damage(hit.damage,hit.channels,!('vx' in attack),Math.max(0,attack.raw-hit.damage))
+      if(hit.damage){
+        hit.damage=gear.damage(hit.damage,hit.channels,!('vx' in attack),Math.max(0,attack.raw-hit.damage))
+        hit.damage=this.sealAura.absorb(hit.damage,this.vitals.health/this.stats.maxHealth,this.enemies.time)
+      }
       if(hit.push)hit.push*=gear.rigid?0:(1-gear.val(55,.5,.625))*(gear.m.S3>=4?.7:1)
     }
     if(hit.damage&&hit.channels){
@@ -449,7 +460,7 @@ export class Encounter {
       const fx=this.effects[side]
       // Count the full delay from the last damaging instant, even across a long frame.
       const dotTime=Math.min(ms,Math.max(fx.remaining('poison'),fx.fire?fx.remaining('ignite'):0))
-      const raw=fx.tick(ms),damage=side==='player'&&raw?this.powers.damage(raw):raw
+      const raw=fx.tick(ms),damage=side==='player'&&raw?this.sealAura.absorb(this.powers.damage(raw),this.vitals.health/this.stats.maxHealth,this.enemies.time):raw
       if(damage){
         this.vitals[key]=Math.max(0,this.vitals[key]-damage)
         if(side==='dummy'&&!this.vitals[key])this.powers.kill()

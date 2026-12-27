@@ -6,6 +6,12 @@ import knives from '../assets/knives/rig.json'
 import sword from '../assets/greatsword/rig.json'
 import {characterSize} from './characterSize'
 import {royalView} from './royalView'
+import {armorPose,type ArmorGait} from './armorLocomotion'
+import {carryFrame,carryTranslation} from './locomotionCarry'
+import {canSplitAction} from './locomotionTransition'
+import {coverageOf,coverageTextures,type BodyProjection} from './armorCoverage'
+import {bodyRow,projectBody} from './bodyProjection'
+import {artwork} from './armor'
 import {wardrobe} from './wearables'
 import { family } from './arsenal'
 import { attachment } from './attachment'
@@ -56,8 +62,8 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     fittingsView.reset()
     axeLight.visible=false
     air.visible=glove.visible=false
-    glove.rotation=0
-    for (const sprite of [near,far,weapon,off]) {
+    body.scale.set(1)
+    for (const sprite of [near,far,weapon,off,glove]) {
       sprite.rotation = 0
       sprite.scale.set(1)
       sprite.pivot.set(0)
@@ -99,9 +105,85 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
   root.addChild(trail, off, far, glove, legs, body, near, weapon,axeLight,air)
   const fittingsView=fittings(textures,root,weapon,off,glove)
   const royal=royalView(root,icons,body,near,far,weapon,off)
+  const covered=coverageTextures()
+  const sourceKeys=new WeakMap<Sprite,string>()
+  const ready=(kit:Equipment,slot:string)=>{
+    const id=artwork(kit,slot)
+    return !!id&&!!icons[id<=2?'royal':'armor'+id]
+  }
+  function cover(kit:Equipment,sprite:Sprite){
+    const region=coverageOf(sourceKeys.get(sprite)??'')
+    sprite.texture=covered.omit(sprite.texture,region,ready(kit,'Head'),ready(kit,'Feet'))
+    return region
+  }
+  function fitBody(kit:Equipment,warp?:(point:number[])=>number[]):BodyProjection{
+    const region=cover(kit,body)
+    const lower=legs.visible?cover(kit,legs):region
+    const project=(point:number[])=>{
+      const [x,y]=warp?warp(point):point
+      return [x+body.x,y*body.scale.y+body.y]
+    }
+    const projectLeg=legs.visible?(point:number[])=>[point[0]+legs.x,point[1]+legs.y]:project
+    return {head:region?.center,pelvis:lower?.pelvis,legs:lower?.steps,project,projectLeg}
+  }
+  const farLeg=new Sprite(),farFoot=new Sprite(),nearLeg=new Sprite()
+  const locomotionParts=[farLeg,farFoot,nearLeg]
+  type GaitSample={gait:ArmorGait,index:number,parts:readonly Texture[]}
+  function clearLocomotion(){
+    for(const sprite of locomotionParts)sprite.removeFromParent()
+  }
+  function actionLower(kit:Equipment,sample:GaitSample,projection:BodyProjection):BodyProjection{
+    const {gait,index,parts}=sample
+    const pose=armorPose(gait,index)
+    const boots=ready(kit,'Feet')
+    legs.visible=false
+    farLeg.texture=parts[1]
+    farFoot.texture=parts[3]
+    farFoot.visible=!boots
+    nearLeg.texture=covered.omit(parts[4],coverageOf(gait+'/'+index),true,boots)
+    for(const sprite of locomotionParts)root.addChildAt(sprite,root.getChildIndex(body))
+    return {...projection,pelvis:pose.hip,projectLeg:point=>point,
+      legs:(['far','near'] as const).map(side=>{
+        const limb=pose[side]
+        return {side,hip:pose.hip,knee:limb.knee,ankle:limb.foot,foot:limb.foot,sole:limb.sole}
+      })}
+  }
+  function drawLocomotion(kit:Equipment,gait:ArmorGait,index:number,parts:readonly Texture[],holding:boolean,backward:boolean){
+    clearLocomotion()
+    const pose=armorPose(gait,index)
+    const shoulder=royal.carryShoulder
+    const [dx,dy]=holding&&shoulder?carryTranslation(kit.main,shoulder,pose.shoulder):[0,0]
+    if(holding){
+      for(const sprite of [far,near,weapon,off,glove,trail,axeLight,air]){
+        if(sprite.visible)sprite.position.set(sprite.x+dx,sprite.y+dy)
+      }
+      fittingsView.moveCarry(kit,dx,dy,pose.lean)
+    }
+    if(!holding){
+      royal.legacy(kit)
+      resetArms()
+      weapon.visible=off.visible=trail.visible=false
+      far.texture=parts[0]
+      near.texture=parts[5]
+      far.position.set(0);near.position.set(0)
+      far.visible=near.visible=true
+    }
+    legs.visible=false
+    body.texture=parts[2]
+    body.position.set(0);body.scale.set(1);body.visible=true
+    for(const [sprite,row] of [[farLeg,1],[farFoot,3],[nearLeg,4]] as const)sprite.texture=parts[row]
+    const boots=ready(kit,'Feet')
+    farFoot.visible=!boots
+    nearLeg.texture=covered.omit(nearLeg.texture,coverageOf(gait+'/'+index),ready(kit,'Head'),boots)
+    root.addChildAt(farLeg,root.getChildIndex(body))
+    root.addChildAt(farFoot,root.getChildIndex(body)+1)
+    root.addChildAt(nearLeg,root.getChildIndex(farFoot)+1)
+    royal.drawLocomotion(kit,gait,index,pose,{farLeg,farFoot,core:body,nearLeg,nearArm:near},holding,backward,dx,dy)
+  }
   function show(sprite: Sprite, name: string, index: number, x = 0, y = 0) {
     if(import.meta.env.DEV&&!textures[name+'/'+index])throw Error('Missing '+name+'/'+index)
     sprite.texture = textures[name + '/' + index]
+    sourceKeys.set(sprite,name+'/'+index)
     sprite.position.set(x, y)
   }
   // The same pelvis offset applies to both hand attachments and event origins.
@@ -147,22 +229,14 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       canvas.width=canvas.height=100
       const ctx=canvas.getContext('2d')!,image=src.source.resource as CanvasImageSource
       for(let y=0;y<100;y++){
-        const t=Math.min(1,Math.max(0,(y-shoulder-5)/24))
-        const shift=Math.round(lean*(1-t*t*(3-2*t)))
-        const landing=Math.round(y+dip*(1-Math.min(1,Math.max(0,(y-shoulder-5)/53))))
-        const [hip=0,front=0,rear=0,width=1]=stance??[]
-        const lower=Math.max(0,Math.min(1,(y-66)/27))
-        const pelvis=hip*Math.max(0,Math.min(1,(y-43)/18))
-        if(stance&&y>=67){
-          const split=50+Math.round(2*lower)
-          const part=(x:number,w:number,foot:number)=>ctx.drawImage(image,src.frame.x+x,src.frame.y+y,w,1,
-            x+Math.round(pelvis*(1-lower)+foot*lower),landing,w,1)
-          part(0,split,rear);part(split,100-split,front)
+        const row=bodyRow(y,shoulder,lean,dip,stance)
+        const {t,x,landing,width,split,rear,front}=row
+        if(split){
+          ctx.drawImage(image,src.frame.x,src.frame.y+y,split,1,rear,landing,split,1)
+          ctx.drawImage(image,src.frame.x+split,src.frame.y+y,100-split,1,split+front,landing,100-split,1)
         }else{
-          const w=stance&&y>=25?Math.round(100*width):100
-          const x=shift+Math.round(pelvis)+(100-w)/2
-          if(!stance&&t>0&&t<1)ctx.drawImage(image,src.frame.x,src.frame.y+y,100,1,Math.round(x-2*Math.sin(Math.PI*t)),landing,w,1)
-          ctx.drawImage(image,src.frame.x,src.frame.y+y,100,1,Math.round(x),landing,w,1)
+          if(!stance&&t>0&&t<1)ctx.drawImage(image,src.frame.x,src.frame.y+y,100,1,Math.round(x-2*Math.sin(Math.PI*t)),landing,width,1)
+          ctx.drawImage(image,src.frame.x,src.frame.y+y,100,1,Math.round(x),landing,width,1)
         }
       }
       const result=Texture.from(canvas)
@@ -178,8 +252,11 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     legs.visible=false
     body.scale.set(1)
     show(body,'core_'+motion,step)
-    clothes.dress(body,'body',under)
-    bend(pose.lean,y)
+    const projection=royal.preparingCarry?undefined:fitBody(kit,point=>projectBody(point,y,pose.lean,0))
+    if(!royal.preparingCarry){
+      clothes.dress(body,'body',under)
+      bend(pose.lean,y)
+    }
     near.visible=far.visible=true
     near.texture=cell('knives',pose.slot*2+1,100)
     far.texture=cell('knives',pose.slot*2,100)
@@ -201,7 +278,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     if(trail.visible){trail.texture=cell('trails',pose.slot,100);trail.position.set(dx,dy)}
     clothes.dress(weapon,'weapon',under);clothes.dress(off,'off',under)
     fittingsView.apply(kit,pose,dx,dy)
-    royal.draw(kit,motion,step,pose,!!clip,false,undefined,false,index)
+    royal.draw(kit,motion,step,pose,!!clip,false,undefined,false,index,projection)
   }
   function great(kit:Equipment,action:'gs_slash'|'gs_thrust'|null,index:number,motion:Movement,step:number,backward:boolean){
     const pose=action?sword.clips[action].frames[index]:sword.carry
@@ -209,9 +286,12 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     body.scale.set(1)
     show(body,'core_'+motion,step)
     const under=royal.legacy(kit)
-    clothes.dress(body,'body',under)
     legs.visible=false
-    bend(pose.lean,y)
+    const projection=royal.preparingCarry?undefined:fitBody(kit,point=>projectBody(point,y,pose.lean,0))
+    if(!royal.preparingCarry){
+      clothes.dress(body,'body',under)
+      bend(pose.lean,y)
+    }
     off.visible=glove.visible=false
     near.visible=far.visible=true
     near.texture=cell('gsArms',pose.slot*2+1,100)
@@ -229,7 +309,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       trail.texture=cell('gsEffects',pose.slot,200)
       trail.position.set(dx-25,dy-60)
     }
-    royal.draw(kit,motion,step,pose,true,false,undefined,backward,index)
+    royal.draw(kit,motion,step,pose,true,false,undefined,backward,index,projection)
   }
   function highlightAxe(alpha:number,finisher:boolean){
     const original=weapon.texture
@@ -279,9 +359,13 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     legs.visible=false
     body.scale.set(1)
     show(body,'core_'+motion,step)
-    clothes.dress(body,'body',under)
     const heavy='depth' in p
-    bend(p.lean,shoulders[motion][step][1],heavy?p.dip:0,'stance' in p?p.stance:undefined)
+    const shoulder=shoulders[motion][step][1],dip=heavy?p.dip:0,stance='stance' in p?p.stance:undefined
+    const projection=royal.preparingCarry?undefined:fitBody(kit,point=>projectBody(point,shoulder,p.lean,dip,stance))
+    if(!royal.preparingCarry){
+      clothes.dress(body,'body',under)
+      bend(p.lean,shoulder,dip,stance)
+    }
     near.visible=far.visible=true
     near.texture=cell('manualArms',p.slot*2+1,100)
     far.texture=cell('manualArms',p.slot*2,100)
@@ -340,9 +424,11 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       trail.texture=cell('manualEffects',p.slot,200)
       trail.position.set(dx-50,heavy&&p.groundFx?-60:dy-60)
     }
-    royal.draw(kit,motion,step,p,true,false,undefined,false,index)
+    royal.draw(kit,motion,step,p,true,false,undefined,false,index,projection)
   }
   function drawRoll(equip: Equipment, frame: number) {
+    clearLocomotion()
+    royal.setLocomotionCarry(false)
     const original=equip
     equip=royal.legacy(original)
     off.anchor.set(.5)
@@ -351,10 +437,11 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     far.visible = near.visible = trail.visible = legs.visible = false
     body.scale.set(1)
     show(body, 'roll', frame)
+    const projection=fitBody(original)
     clothes.dress(body,'roll',equip)
     weapon.visible = equip.enabled
     off.visible = freeHand(equip.main) && equip.off !== 'none'
-    if (!equip.enabled && !off.visible){royal.draw(original,'idle',0,pose,true,false,pose.rotation);return}
+    if (!equip.enabled && !off.visible){royal.draw(original,'idle',0,pose,true,false,pose.rotation,false,frame,projection);return}
     if(equip.main==='melee_2h'){
       glove.visible=false
       blade(original)
@@ -363,7 +450,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       weapon.angle=angle+180
       weapon.position.set(x,Math.min(y,87-Math.ceil(44*Math.abs(Math.sin(weapon.rotation)))))
       root.setChildIndex(weapon,1)
-      royal.draw(original,'idle',0,pose,true,false,pose.rotation)
+      royal.draw(original,'idle',0,pose,true,false,pose.rotation,false,frame,projection)
       return
     }
     const clip = carry[family(equip.main)]
@@ -411,11 +498,16 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     }
     clothes.dress(weapon,'weapon',equip);clothes.dress(off,'off',equip)
     fittingsView.apply(original,pose,0,0,0,null,true)
-    royal.draw(original,'idle',0,pose,true,false,pose.rotation)
+    royal.draw(original,'idle',0,pose,true,false,pose.rotation,false,frame,projection)
   }
 
   function draw(equip: Equipment, action: Action | null, index: number,
-                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0, backward=false, launchAngle?:number) {
+                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0, backward=false, launchAngle?:number, locomotionIndex?:number, lowerSample?:GaitSample) {
+    clearLocomotion()
+    const gait=motion==='walk'||motion==='run'?motion:undefined
+    const locomotionCarry=locomotionIndex!==undefined&&!!gait
+    if(gait&&locomotionIndex!==undefined)step=carryFrame(gait,locomotionIndex,shoulders[gait].length)
+    royal.setLocomotionCarry(locomotionCarry)
     const original=equip
     equip=royal.legacy(original)
     off.anchor.set(.5)
@@ -431,7 +523,9 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     if(!action&&equip.enabled&&equip.main==='great_hammer'){
       const onGround=groundedMotion(motion)
       const walking=motion==='walk'||motion==='run'
-      manualPose(original,onGround?'mc_gh_drag':'mc_gh_air',onGround&&walking?step%4:0,motion,step)
+      const drag=manual.clips.mc_gh_drag.frames.length
+      const dragFrame=gait&&locomotionIndex!==undefined?carryFrame(gait,locomotionIndex,drag):step%drag
+      manualPose(original,onGround?'mc_gh_drag':'mc_gh_air',onGround&&walking?dragFrame:0,motion,step)
       return facing
     }
     if(action?.startsWith('knife_')||!action&&equip.enabled&&equip.main==='dual_dagger'){
@@ -528,12 +622,17 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     }
     const depth = pose.behind ? root.getChildIndex(far) + 1 : root.children.length - 1
     if (root.getChildIndex(weapon) !== depth) root.setChildIndex(weapon, depth)
-    clothes.dress(body,'body',equip);clothes.dress(legs,'legs',equip)
+    const projection=locomotionCarry?undefined:fitBody(original)
+    const lower=action&&legs.visible&&lowerSample&&projection&&canSplitAction(action,!!textures['upper_'+action+'/'+index])
+      ?actionLower(original,lowerSample,projection):projection
+    if(!locomotionCarry)clothes.dress(body,'body',equip)
+    clothes.dress(legs,'legs',equip)
     clothes.dress(near,'near',equip);clothes.dress(far,'far',equip)
     clothes.dress(weapon,'weapon',equip);clothes.dress(off,'off',equip)
-    fittingsView.apply(original,pose,dx,dy,aim,action)
-    royal.draw(original,motion,step,pose,!!action,!!block,undefined,backward,index)
+    fittingsView.apply(original,pose,dx,dy,aim,action,false,locomotionCarry)
+    royal.draw(original,motion,step,pose,!!action,!!block,undefined,backward,index,lower,
+      [clip+'/'+index,block?block+'/'+blockFrame:clip+'/'+index])
     return facing
   }
-  return { root, off, draw, drawRoll, offset, rotation, dispose:()=>{fittingsView.dispose();belowGround.forEach(texture=>texture.destroy(false));axeLights.forEach(texture=>texture.destroy(true));bends.forEach(t=>t.destroy(true));royal.dispose();clothes.dispose();parts.forEach(t=>t.destroy(false))} }
+  return { root, off, draw, drawRoll, drawLocomotion, offset, rotation, dispose:()=>{locomotionParts.forEach(sprite=>sprite.destroy());covered.dispose();fittingsView.dispose();belowGround.forEach(texture=>texture.destroy(false));axeLights.forEach(texture=>texture.destroy(true));bends.forEach(t=>t.destroy(true));royal.dispose();clothes.dispose();parts.forEach(t=>t.destroy(false))} }
 }

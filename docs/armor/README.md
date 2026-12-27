@@ -1,5 +1,15 @@
 # Armor review
 
+The Player Arena uses the Walk V2.1 and Run V2.3 Variant A poses for modular armor during locomotion. The editable sources are `assets/player-locomotion-v2.1/walk-v2.1.aseprite` and `assets/player-locomotion-v2.3/run-variant-a.aseprite` in Pixel_art_agent. The runtime layer strips retain the source canvas, layer pixels, and frame order. Read the exported pivots in `src/assets/characters/locomotion-v2/attachments.json` and the fitting data in `armor-fittings.json`. The fitting data refers to the existing armor sheets and records the knee split, safe shin crop and boot sole contour.
+
+Test equipment locomotion in Dashboard's Arena. Armed Walk and Run use the approved body layers with each weapon's existing carry rig. Both hands, weapon, off-hand, and bow string move together relative to the source shoulder. Ammunition containers follow the torso. The Great Hammer drag keeps its authored vertical anchor and samples the drag exposures from the approved gait phase. Idle, combat, jump, dodge and guard continue through the existing clips.
+
+`coverage.json` registers visible Head and Foot pixel runs from the editable source cels against the matching PNG frames. The renderer removes those underlying pixels when the corresponding modular piece is ready. Manual combat armor uses the same per-row body projection as its active source frame, keeping armor anchors out of the locomotion transform during attacks and recovery.
+
+`arm-fittings.json` derives separate shoulder, elbow, wrist and hand anchors from the existing ranged, magic and guard cels. Equipment applies each arm pose's own render transform to those points. The projected pelvis drives the belt, greave crops follow the length between joints, and fitted boots use the source ankle and pitch with a sole alignment correction.
+
+During grounded movement, a combat clip with a separable upper layer can use the approved gait below the pelvis. Moving guard uses its existing guard arms over the same body layers. The manual heavy-weapon, knife and Great Sword action poses keep their authored full-body presentation. Jump and dodge take priority over grounded gait. At the end of dodge the saved stride frame is sampled without advancing it twice. A pause, change of facing or input clear preserves the stride phase; death and Arena reset clear it.
+
 Open playback.html in Chrome or use /tools/armor.html on the Vite development server. Both use the real Pixi equipment renderer. The offline build embeds the textures, requires WebGL and does not read or write saves. The game loads wearable sheets per collection on demand. The review page loads all collections for instant switching.
 
 Choose a collection first, then replace any slot or set it to None. Auto chooses a representative weapon for each attack. Use compatible action and weapon combinations for gameplay comparisons. During action sets the lower-body gait for attacks and guards. In playback, overlapping gait frames advance one step per attack frame. Gameplay keeps its own independent movement and combat clocks. Travel changes cloth direction. Facing mirrors the scene. Arrow buttons pause and step.

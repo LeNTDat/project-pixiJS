@@ -25,3 +25,48 @@ export function strideFrame(phase:number,advanceMs:number,times:readonly number[
   return {phase:position,index:Math.max(0,times.length-1)}
 }
 
+type Gait = 'walk' | 'run'
+type Contact = {ms:number, support:string|null, contact:boolean, pushOff:boolean, airborne:boolean}
+type GaitSource = {frames:readonly Contact[], measuredStridePx:number, referenceSpeed:number}
+
+function gaitClip(source:GaitSource){
+  const times=source.frames.map(frame=>frame.ms)
+  const duration=times.reduce((sum,ms)=>sum+ms,0)
+  let elapsed=0
+  const contacts=source.frames.flatMap(frame=>{
+    const time=elapsed
+    elapsed+=frame.ms
+    return frame.contact?[time/duration]:[]
+  })
+  // Blend toward the measured stride while preserving the authored rhythm.
+  // At reference speed, allow up to 10% faster than the source.
+  const stride=Math.max(source.measuredStridePx,source.referenceSpeed*duration/1100)
+  return {times,duration,contacts,stride}
+}
+
+export function createLocomotionPlayback(sources:Record<Gait,GaitSource>){
+  const clips={walk:gaitClip(sources.walk),run:gaitClip(sources.run)}
+  let gait:Gait|undefined
+  let phase=0
+  return {
+    reset(){ gait=undefined;phase=0 },
+    step(next:Gait, signedDistance:number, elapsedMs:number){
+      const clip=clips[next]
+      if(gait&&gait!==next){
+        const previous=clips[gait].contacts
+        const position=phase<0?1+phase:phase
+        const foot=position<previous[1]?0:1
+        const progress=(position-previous[foot])/((previous[foot+1]??1)-previous[foot])
+        phase=clip.contacts[foot]+progress*((clip.contacts[foot+1]??1)-clip.contacts[foot])
+      }
+      gait=next
+      // Keep the same authored frame weights and cap high-speed modifiers.
+      const advance=signedDistance/clip.stride*clip.duration
+      const limit=Math.max(0,elapsedMs)*1.2
+      const result=strideFrame(phase,Math.max(-limit,Math.min(limit,advance)),clip.times)
+      phase=result.phase
+      return result
+    },
+  }
+}
+

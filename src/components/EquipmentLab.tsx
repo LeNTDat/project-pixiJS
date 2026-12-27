@@ -3,8 +3,8 @@ import {useEffect,useRef,useState} from 'react'
 import {builds,draft,grant,level,library,sample} from '../pixi/lab'
 import {sets,traits} from '../pixi/content'
 import {pool,requirement,type Trait} from '../pixi/legend'
-import {bagSize,catalog,instance,slots,type Inventory} from '../pixi/inventory'
-import {category,materials,rarities,type Material,type Rarity,type Grade} from '../pixi/equipmentData'
+import {bagSize,catalog,equipRequirement,instance,slots,type Inventory} from '../pixi/inventory'
+import {category,eligible,properties,enchantPool,materials,rarities,type Material,type Rarity,type Grade} from '../pixi/equipmentData'
 import {useStoreData} from '../stores/storeData'
 import {ItemStats} from './ItemStats'
 import {Worn} from './Relics'
@@ -50,6 +50,8 @@ export default function EquipmentLab({locked}:{locked:boolean}){
  function report(text:string,bad=false){setMessage(text);setError(bad)}
  function change(patch:Partial<Recipe>){
   const next={...recipe,...patch}
+  const fixedItem=catalog[next.key]
+  if(fixedItem.fixedRarity){next.rarity=fixedItem.fixedRarity;next.material='Iron';next.grade='C'}
   if(next.key!==recipe.key||next.rarity!=='LEGENDARY'){next.trait='random';next.state='ACTIVE'}
   try{setItem(generate(next));setRecipe(next);report('')}
   catch(e){report((e as Error).message,true)}
@@ -71,13 +73,23 @@ export default function EquipmentLab({locked}:{locked:boolean}){
   if(t==='Item Library'&&tab!==t&&(!entries.some(([id])=>id===recipe.key)||tier&&tier!==recipe.rarity))narrow('','','','')
   report('');setTab(t)
   if(t==='Trait Lab'&&(def.setId||recipe.rarity!=='LEGENDARY')){
-   change({key:def.setId?def.baseKey!:recipe.key,rarity:'LEGENDARY',trait:'random'})
+   change({key:def.fixedRarity?'melee_1h':def.setId?def.baseKey!:recipe.key,rarity:'LEGENDARY',trait:'random'})
   }
  }
  function apply(fn:(v:Inventory)=>Inventory,success:string,gear=true){
   if(gear&&locked)return report('Finish the current action first.',true)
   const s=useStoreData.getState()
-  try{const next=fn(s.inventory);s.setInventory(next);report(success);return true}
+  try{
+   const next=fn(s.inventory)
+   const target={...next,qualification:s.training.player}
+   for(let index=bagSize;index<next.positions.length;index++){
+    const item=instance(next,index)
+    if(!item||next.positions[index]===s.inventory.positions[index])continue
+    const error=equipRequirement(target,item)
+    if(error)throw Error(catalog[item.definition].name+' · '+error)
+   }
+   s.setInventory(next);report(success);return true
+  }
   catch(e){report((e as Error).message,true)}
  }
  function give(equip:boolean){
@@ -91,17 +103,22 @@ export default function EquipmentLab({locked}:{locked:boolean}){
   if(!dialog.current?.open)dialog.current?.showModal()
   notifyPortrait()
  }
- useEffect(()=>{
-  function open(){search('');filter('');filterSlot('');filterTier('');setTab('Item Library');show()}
-  window.addEventListener('open-equipment-library',open)
-  if(location.hash==='#library')open()
-  return ()=>window.removeEventListener('open-equipment-library',open)
- },[])
+ useEffect(()=>{if(location.hash==='#library')show()},[])
  useEffect(()=>{notifyPortrait()},[tab])
- const fixed=!!def.setId
+ const fixed=!!def.setId||!!def.fixedRarity
+ function chooseAffix(index:number,id:string){
+  const field=def.setId?'enchantments':'properties'
+  const rows=[...(item[field]??[])]
+  const previous=rows[index], spec=properties[id]
+  if(!previous||!spec||(!def.setId&&!eligible(def,item.rarity,id)))return
+  if(!def.setId&&rows.some((row,slot)=>slot!==index&&row.id===id))return
+  rows[index]={id,value:previous.standout?spec.standout[0]:spec.min,standout:previous.standout}
+  setItem({...item,[field]:rows})
+ }
  const trait=traits[recipe.trait]
  const preview=<section className="lab-inspection">
   <div className="lab-scroll" key={item.id}><ItemStats preview={item} index={-1} icon={icon(itemArt(item))} compare={false}/></div>
+  {(tab==='Item Generator'||tab==='Set Library')&&(item[def.setId?'enchantments':'properties']??[]).map((row,i,rows)=><label key={i}>Affix {i+1}<select aria-label={'Affix '+(i+1)} value={row.id} onChange={e=>chooseAffix(i,e.target.value)}>{(def.setId?enchantPool(def):Object.keys(properties).filter(id=>eligible(def,item.rarity,id)&&!rows.some((other,index)=>index!==i&&other.id===id))).map(id=><option key={id} value={id}>{properties[id].name}</option>)}</select></label>)}
   <div className="lab-actions">
    {def.slot==='Ring'&&<select aria-label="Ring destination" value={ring} onChange={e=>selectRing(e.target.value)}>
     <option value="">Auto</option>{slots.map((s,i)=>s.startsWith('Ring ')&&<option key={s} value={bagSize+i}>{s}</option>)}
@@ -111,7 +128,7 @@ export default function EquipmentLab({locked}:{locked:boolean}){
   </div>
  </section>
  const itemPicker=<label>Equipment<select value={recipe.key} onChange={e=>select(e.target.value)}>
-  {Object.entries(catalog).filter(([,d])=>tab!=='Trait Lab'||!d.setId).map(([k,d])=><option key={k} value={k}>{d.name}</option>)}
+  {Object.entries(catalog).filter(([,d])=>tab!=='Trait Lab'||!d.setId&&!d.fixedRarity).map(([k,d])=><option key={k} value={k}>{d.name}</option>)}
  </select></label>
  return <>
   <button className="lab-launch" onClick={show}>Equipment Lab <span>Isolated</span></button>
@@ -230,7 +247,7 @@ export default function EquipmentLab({locked}:{locked:boolean}){
      </section>
     </>}
    </div>
-   <footer><output data-error={error}>{message||'Changes stay in the lab inventory.'}</output><a href="/dashboard">Exit lab</a></footer>
+   <footer><output data-error={error}>{message||'Changes stay in the lab inventory.'}</output></footer>
   </dialog>
  </>
 }

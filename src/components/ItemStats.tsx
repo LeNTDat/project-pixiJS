@@ -5,6 +5,7 @@ import {profiles,guards,type Weapon} from '../pixi/arsenal'
 import {baseKey,catalog,instance,comparisonSlots,slots,bagSize,type ItemInstance} from '../pixi/inventory'
 import {totals,properties,broken,qualityOf,scaleBase,category} from '../pixi/equipmentData'
 import {useStoreData} from '../stores/storeData'
+import {attributeRequirements} from '../pixi/itemRequirements'
 import atlas from '../assets/status/gear-stats.png'
 
 const icons=['Weight','Projectile Speed','Knockback','Critical Rate','Critical Damage','Reload Duration']
@@ -14,6 +15,7 @@ const signed=(v:number)=>(v>0?'+':'')+fmt(v)
 export function ItemStats({index,compare,icon,preview}:{index:number,compare:boolean,icon:string,preview?:ItemInstance}){
   const inv=useStoreData(s=>s.inventory)
   const g=useStoreData(s=>s.gameplay)
+  const natural=useStoreData(s=>s.training.player)
   const item=preview??instance(inv,index)!,d=catalog[item.definition],q=qualityOf(item)
   function rows(it:ItemInstance){
     const k=baseKey(it.definition),def=catalog[it.definition]
@@ -74,7 +76,11 @@ export function ItemStats({index,compare,icon,preview}:{index:number,compare:boo
       <div>{item.rarity} · {item.material} · Grade {item.grade}</div>
     </header>
     <div>{category(d)} · {d.slot==='Main hand'?(d.twoHanded?'Two-handed':'One-handed'):d.slot} {d.quiverFor&&' · '+profiles[d.quiverFor].name}</div>
-    <div className="stat-line"><span style={{color:item.requiredLevel>inv.level?'#ff6868':undefined}}>Requires Lv. {item.requiredLevel}</span>
+    <h4>Requirements</h4>
+    <div className="gear-requirements"><span style={{color:item.requiredLevel>inv.level?'#ff6868':undefined}}>Requires Lv. {item.requiredLevel}</span>
+      {attributeRequirements(baseKey(item.definition),item.material).map(([key,value])=><span key={key} style={{color:natural[key]<value?'#ff6868':undefined}}>{key} {value}</span>)}
+    </div>
+    <div className="stat-line">
       <span style={{color:broken(item)?'#ff6868':undefined}}>{broken(item)&&'Broken · '}Durability {item.unbreakable?'—':item.durability+'/'+item.maxDurability}</span></div>
     <small>{!preview&&(compare?peers.map(p=>slots[p.slot-bagSize]+' · '+(p.it?catalog[p.it.definition].name:'Empty')).join(' / ')||'No compatible slot':'Hold Alt to compare')}</small>
     {section('base',rows(item))}

@@ -21,6 +21,8 @@ export class Stamina{
   value=this.settings.stMax
   runningCost=1
   regenScale=1
+  naturalRegenScale=1
+  auraRegenScale=1
   running=false
   delay=0
   rate=0
@@ -52,7 +54,7 @@ export class Stamina{
     }
     const recoverMs=Math.max(0,ms-this.delay)
     this.delay=Math.max(0,this.delay-ms)
-    this.rate=action||this.delay>0?0:(moving?g.stWalk:g.stIdle)*this.regenScale
+    this.rate=action||this.delay>0?0:(moving?g.stWalk:g.stIdle)*this.naturalRegenScale*this.regenScale*this.auraRegenScale
     if(recoverMs&&this.rate)this.value=Math.min(g.stMax,this.value+recoverMs*this.rate/1000)
   }
 }

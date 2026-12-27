@@ -1,5 +1,5 @@
 import {lazy,Suspense} from 'react'
-import {lab,enemyLab} from '../stores/storeData'
+import {arenaTools} from '../pixi/arenaMode'
 import {PowerHUD} from './Relics'
 import worldMap from '../assets/world-map.png'
 import { profiles } from '../pixi/arsenal'
@@ -16,8 +16,9 @@ import { mountCharacter } from '../pixi/character'
 import DisplaySettings from './Settings/DisplaySettings'
 import './MainScene.css'
 
-const Enemies=import.meta.env.DEV&&enemyLab?lazy(()=>import('./EnemyLibrary')):null
-const Lab=import.meta.env.DEV&&lab?lazy(()=>import('./EquipmentLab')):null
+const Enemies=arenaTools?lazy(()=>import('./EnemyLibrary')):null
+const Lab=arenaTools?lazy(()=>import('./EquipmentLab')):null
+const Setup=arenaTools?lazy(()=>import('./ArenaSetup')):null
 export default function MainScene() {
   const host = useRef<HTMLDivElement>(null)
   const [panel,setPanel] = useState<'KeyC'|'KeyI'|'KeyM'|null>(null)
@@ -61,7 +62,7 @@ export default function MainScene() {
 
   return (
     <main className="character-scene" onContextMenu={import.meta.env.PROD?e=>e.preventDefault():undefined}>
-      {!lab&&!enemyLab&&<button type="button" className="auto-spawn" disabled={!ready}
+      {!arenaTools&&<button type="button" className="auto-spawn" disabled={!ready}
         aria-pressed={autoSpawn} title="Random Slime or Goblin every 5 seconds (max 3)"
         onClick={event=>{
           useStoreData.setState({autoSpawn:!autoSpawn})
@@ -69,6 +70,7 @@ export default function MainScene() {
         }}>Auto Spawn: {autoSpawn?'ON':'OFF'}</button>}
       <DisplaySettings kit={kit} />
       {Enemies&&<Suspense><Enemies/></Suspense>}
+      {Setup&&<Suspense><Setup/></Suspense>}
       <PlayerHUD /><PowerHUD />{Lab&&<Suspense><Lab locked={locked}/></Suspense>}
       {panel==='KeyM'&&<div className="world-atlas" role="dialog" aria-label="World Map" onContextMenu={e=>e.preventDefault()}>
         <img src={worldMap} alt="World Map" draggable={false}/>

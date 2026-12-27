@@ -24,9 +24,11 @@ export type Display = {
 }
 
 import type {EnemyManager} from '../pixi/enemies'
-export const enemyLab=import.meta.env.DEV&&new URLSearchParams(location.search).has('enemy-lab')
-export const lab=import.meta.env.DEV&&new URLSearchParams(location.search).has('equipment-lab')
-const storageKey = enemyLab?'pixi.lab.enemy.display.v1':lab?'pixi.lab.display.v1':'pixi.display.v1'
+import {arenaBuild,arenaTools,equipmentLab,enemiesLab,isolatedArena} from '../pixi/arenaMode'
+export const enemyLab=enemiesLab
+export const lab=equipmentLab
+const arenaKey=(key:string)=>'pixi.lab.arena.'+key+'.v1'
+const storageKey = arenaBuild?arenaKey('display'):enemyLab?'pixi.lab.enemy.display.v1':lab?'pixi.lab.display.v1':'pixi.display.v1'
 export const defaults: Display = { resolution: '1920', scale: 1, pixelPerfect: true, fullscreen: false }
 function readDisplay(): Display {
     try {
@@ -40,7 +42,7 @@ function readDisplay(): Display {
     return defaults
 }
 
-const gameplayKey = enemyLab?'pixi.lab.enemy.gameplay.v1':lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
+const gameplayKey = arenaBuild?arenaKey('gameplay'):enemyLab?'pixi.lab.enemy.gameplay.v1':lab?'pixi.lab.gameplay.v1':'pixi.gameplay.v1'
 function validatedGameplay(input: unknown, base = gameplayDefaults): Gameplay {
     const result = { ...base }
     if (!input || typeof input !== 'object') return result
@@ -56,7 +58,7 @@ function readGameplay() {
     catch { return { ...gameplayDefaults } }
 }
 
-const trainingKey = enemyLab?'pixi.lab.enemy.training.v1':lab?'pixi.lab.training.v1':'pixi.training.v1'
+const trainingKey = arenaBuild?arenaKey('training'):enemyLab?'pixi.lab.enemy.training.v1':lab?'pixi.lab.training.v1':'pixi.training.v1'
 function readTraining(): Training {
     const config = structuredClone(trainingDefaults)
     try {
@@ -82,21 +84,25 @@ function readTraining(): Training {
     } catch { /* Keep safe defaults. */ }
     return config
 }
-import {discover} from '../pixi/inventory'
-const inventoryKey=enemyLab?'pixi.lab.enemy.inventory.v1':lab?'pixi.lab.inventory.v1':'pixi.inventory.v1'
-function readInventory() {
+import {discover,qualifyInventory} from '../pixi/inventory'
+const inventoryKey=arenaBuild?arenaKey('inventory'):enemyLab?'pixi.lab.enemy.inventory.v1':lab?'pixi.lab.inventory.v1':arenaTools?arenaKey('inventory'):'pixi.inventory.v1'
+function readInventory(natural:Training['player']) {
     try {
-        const saved=localStorage.getItem(inventoryKey) ?? (lab||enemyLab?null:localStorage.getItem('pixi.equipment.v1'))
-        const inventory=discover(restore(JSON.parse(saved || 'null')))
+        const saved=localStorage.getItem(inventoryKey) ?? (isolatedArena?null:localStorage.getItem('pixi.equipment.v1'))
+        const inventory=discover(qualifyInventory(restore(JSON.parse(saved || 'null')),natural))
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         return inventory
-    } catch { return starter() }
+    } catch { return qualifyInventory(starter(),natural) }
 }
 const training = readTraining()
 const initialState = {
-    inventory: readInventory(),
+    inventory: readInventory(training.player),
     enemies:null as EnemyManager|null,
     enemyTick:0,
+    resourceSetup: null as {health:number;mana:number;stamina:number}|null,
+    rewardRolls: [] as {source:string;id:string;result:string}[],
+    rewardFixture: null as ((input:import('../pixi/rewards').RewardInput,seed:number,base?:import('../pixi/equipmentData').Rarity)=>void)|null,
+    progressionNotice: null as {xp:number;level:number;levels:number}|null,
     autoSpawn:false,
     command: null as Command|null,
     combatTarget:null as string|null,
@@ -130,24 +136,27 @@ type Actions = {
 }
 
 
-export const useStoreData = create<State & Actions>()((set) => ({
+export const useStoreData = create<State & Actions>()((set,get) => ({
     ...initialState,
     exchange: next=>{
         if(!next)return false
-        next={...next,inventory:discover(next.inventory)}
+        next={...next,inventory:discover(qualifyInventory(next.inventory,get().training.player))}
         try {localStorage.setItem(inventoryKey,JSON.stringify(next.inventory))} catch {return false}
         set(next)
         return true
     },
     setInventory: inventory=>{
-        inventory=discover(inventory)
+        inventory=discover(qualifyInventory(inventory,get().training.player))
         try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
         set({inventory})
     },
     setTraining: patch => set(state => {
         const training = { ...state.training, ...patch }
         try { localStorage.setItem(trainingKey, JSON.stringify(training)) } catch { /* Session only. */ }
-        return { training }
+        if(!patch.player)return {training}
+        const inventory=discover(qualifyInventory(state.inventory,training.player))
+        try { localStorage.setItem(inventoryKey,JSON.stringify(inventory)) } catch { /* Session only. */ }
+        return {training,inventory}
     }),
     setGameplay: patch => set(state => {
         const gameplay = validatedGameplay(patch, state.gameplay)

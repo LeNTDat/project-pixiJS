@@ -11,7 +11,7 @@ import {sweptBlade} from '../src/pixi/rules.ts'
 import {Encounter,trainingDefaults} from '../src/pixi/encounter.ts'
 import rig from '../src/assets/standard/rig.json' with {type:'json'}
 test('all ordinary equipment instantiates at each allowed grade and uses the matching artwork',()=>{
- const keys=Object.keys(catalog).filter(k=>!catalog[k].setId)
+ const keys=Object.keys(catalog).filter(k=>!catalog[k].setId&&!catalog[k].fixedRarity)
  assert.equal(keys.length,32)
  for(const key of keys)for(const [name,m] of Object.entries(materials)){
   for(const grade of m.grades){

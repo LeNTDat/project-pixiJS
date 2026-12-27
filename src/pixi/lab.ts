@@ -1,5 +1,5 @@
 import {sets} from './content.ts'
-import {catalog,bagSize,slots,fullMessage,starter,transfer,addItem,fits,characterLevel,discover,type Inventory} from './inventory.ts'
+import {catalog,bagSize,slots,fullMessage,starter,transfer,addItem,fits,characterLevel,discover,qualifyInventory,type Inventory} from './inventory.ts'
 import {pool,requirement,type Trait} from './legend.ts'
 import {category,type ItemInstance,type Options} from './equipmentData.ts'
 export const builds={
@@ -35,7 +35,10 @@ export function fixture(inv:Inventory,key:string,o:Options,trait?:Trait|'random'
  if(broken)it.durability=0
  return next
 }
-export function level(inv:Inventory,n:number){return {...inv,level:characterLevel(n)}}
+export function level(inv:Inventory,n:number){
+ const next={...inv,level:characterLevel(n)}
+ return inv.qualification?qualifyInventory(next,inv.qualification):next
+}
 
 export function library(query='',filter='',slot='',rarity=''){
  const tokens=query.trim().toLowerCase().split(/\s+/)

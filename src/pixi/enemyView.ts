@@ -1,3 +1,4 @@
+import {arenaTools} from './arenaMode'
 import {drawResonance} from './resonanceView'
 import {bagSize,baseKey,instance,offSlot,slots,type Inventory} from './inventory'
 import {hasModularBody,loadEnemyGear,loadModularBody,modularEnemyView,modularFrame,visualPreview} from './enemyModularView'
@@ -185,7 +186,7 @@ export function enemyView(back:Container){
    sprite.scale.set(e.facing,1)
    sprite.alpha=e.hiddenUntil>m.time?.4:1
    sprite.tint=e.cast?0xffb8df:0xffffff
-   const preview=import.meta.env.DEV?visualPreview.get(e):undefined
+   const preview=arenaTools?visualPreview.get(e):undefined
    const inv=preview?.inv??e.equipment?.inv??(hasModularBody(e.key)?bareEnemy:undefined)
    const bodyKey=preview?.visual?.key??holster?.key??(guardHold?e.guardVisual.key:e.key)
    const action=preview?.action??(guardHold?"guard":e.action)
@@ -287,12 +288,12 @@ export function enemyView(back:Container){
     outline();warning.stroke({color:0x321d2d,width:3})
     outline();warning.stroke({color,width:1})
    }
-   if(import.meta.env.DEV&&m.skillTest.showGeometry&&m.selected===e.id&&skill&&skillClip){
+   if(arenaTools&&m.skillTest.showGeometry&&m.selected===e.id&&skill&&skillClip){
     const origin=skillClip.poses[skillFrame(skillClip,skill.elapsed)].projectileOrigin
     if(origin)debug.circle(e.x+(origin[0]-skillClip.anchor[0])*e.facing,origin[1]-skillClip.anchor[1],3).fill(0x72eaff)
     debug.moveTo(e.x,-2).lineTo(e.x+e.facing*skill.definition.geometry.rangePx,-2).stroke({color:0x72eaff,width:1})
    }
-   if(import.meta.env.DEV&&m.showState&&m.selected===e.id){
+   if(arenaTools&&m.showState&&m.selected===e.id){
     const range=e.config.species==='Dragon'?Math.max(520,m.detection):m.detection
     debug.moveTo(e.x-range,-3).lineTo(e.x+range,-3).stroke({color:0x49bfff,width:2})
     if(e.slot)debug.circle(m.playerX+e.slot,-6,5).stroke({color:0xffd678,width:2})

@@ -1,6 +1,6 @@
 # Armor
 
-[Wiki index](README.md)
+[Wiki index](README.md) · [Player equipment requirements](equipment-requirements.md)
 
 Six material variants share five ordinary template IDs. At Grade C those templates supply the armor values shown. Other grades multiply base armor. No fixed attributes or resistances are registered for ordinary armor. Displayed durability is Common maximum; rarity scaling is in [rarities](rarities.md).
 

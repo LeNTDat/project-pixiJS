@@ -1,6 +1,6 @@
 # Weapons
 
-[Wiki index](README.md)
+[Wiki index](README.md) · [Player equipment requirements](equipment-requirements.md)
 
 Base values are the registered profile before attributes, Grade, off-hand, Set bonuses and rolled modifiers. Range is the configured melee reach in logical px. Projectile profiles have reach 0 and use movement and lifetime instead of a fixed maximum range. Crit entries are item contributions in percentage points. The profile base is a physical channel for ordinary melee and ranged hits and the spell channel for magic; elemental conversions and additional channels depend on the combat context. Stamina below describes the Player baseline or authored combo; Enemy pressure and skill costs are separate. See [materials and grades](materials-grades.md).
 

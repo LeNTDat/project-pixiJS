@@ -1,3 +1,4 @@
+import {materialNames,restoreTreasure,wallet,materialSlots} from '../pixi/treasure'
 import {itemArt} from '../pixi/armor'
 import {active} from '../pixi/legend'
 import {qualityOf} from '../pixi/equipmentData'
@@ -17,6 +18,9 @@ const locationOf=(i:number)=>i<bagSize ? [272+i%4*48,81+Math.floor(i/4)*48] : co
 
 export default function InventoryPanel({close,locked}:{close:()=>void,locked:boolean}) {
   const inv=useStoreData(s=>s.inventory)
+  const [stash,setStash]=useState(false)
+  const [materialFocus,setMaterialFocus]=useState<number|null>(null)
+  const treasure=restoreTreasure(inv.treasure),coins=wallet(treasure.copper)
   const save=useStoreData(s=>s.setInventory)
   const player=useStoreData(s=>s.training.player)
   const gameplay=useStoreData(s=>s.gameplay)
@@ -93,7 +97,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     const tile=drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
     const icon=reserved?'lock':item?'item-'+itemArt(item):i>=bagSize?'placeholder-'+(i-bagSize+1):null
     return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={details(i)||hint}
-      style={{...xy(x,y),width:(i<bagSize?42:34)/5.04+'%',boxShadow:q?.color?'inset 0 0 0 2px '+q.color:undefined,backgroundImage:(q?.tint?'linear-gradient('+q.tint+','+q.tint+'),':'')+'url('+image(tile)+')'}}
+      style={{...(i<bagSize?{}:{...xy(x,y),width:34/5.04+'%'}),boxShadow:q?.color?'inset 0 0 0 2px '+q.color:undefined,backgroundImage:(q?.tint?'linear-gradient('+q.tint+','+q.tint+'),':'')+'url('+image(tile)+')'}}
       data-slot={i} draggable={false}
       onPointerDown={e=>{
         if(!item || e.button!==0 || !e.isPrimary)return
@@ -143,16 +147,39 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   })
   return <div className="status-overlay" onContextMenu={e=>e.preventDefault()} onMouseDown={e=>{if(!(e.target as HTMLElement).closest('.item-menu,.item-cell'))setMenu(null)}}>
     <section className="inventory-panel" role="dialog" aria-label="Inventory">
+
       <button className="bag-close" aria-label="Close inventory" onClick={close}/>
       <canvas width="100" height="100" aria-label="Equipped character"/>
-      <strong className="bag-count">{used} / {bagSize}</strong>
-      {entries.map(cell)}
+      <section className="backpack-panel" aria-label={stash?'Material stash':'Backpack'}>
+        <div className="backpack-toolbar">
+          <nav aria-label="Inventory tabs">{['BACKPACK','MATERIALS'].map((tab,i)=><button
+            key={tab} type="button" aria-pressed={stash===Boolean(i)} onClick={()=>{
+              setMenu(null);setFocus(null);setNotice('');setMaterialFocus(null);setStash(Boolean(i))
+            }}><img className="backpack-tab-label" alt={tab} src={image('tab-'+tab.toLowerCase())}/></button>)}</nav>
+          <strong>{stash?treasure.materials.length:used} / {stash?materialSlots:bagSize}</strong>
+        </div>
+        <div className="backpack-grid">{stash?Array.from({length:materialSlots},(_,i)=>{
+          const row=treasure.materials[i],name=row?materialNames[row.id]:'Empty'
+          return <button type="button" className="item-cell material-cell" key={i}
+            aria-label={row?name+' ×'+row.count:'Empty material slot '+(i+1)}
+            title={row?name+' · '+row.count+' / 99':name}
+            style={{backgroundImage:'url('+image(materialFocus===i?'hover':'slot')+')'}}
+            onClick={()=>setMaterialFocus(i)} onMouseEnter={()=>setMaterialFocus(i)}>
+            {row&&<><img src={image('item-'+row.id)} alt=""/><b>{row.count}</b></>}
+          </button>
+        }):entries.slice(0,bagSize).map(cell)}</div>
+        <div className="bag-info" role="status">
+          {stash?<><strong>{materialFocus!==null&&treasure.materials[materialFocus]?materialNames[treasure.materials[materialFocus].id]:'Materials'}</strong>
+            <div>{materialFocus!==null&&treasure.materials[materialFocus]?treasure.materials[materialFocus].count+' / 99 per stack':'Select a stack to inspect'}</div></>:
+            <><strong style={{color:notice?undefined:color}}>{notice || (info?info.name:'Select an item')}</strong>
+              <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+(info.weight*(active(selectedItem)==='CT05'?.75:1))+' WT':'Drag to move · Right-click for options'}</div></>}
+        </div>
+        <footer className="inventory-wallet" aria-label="Wallet">{Object.entries(coins).map(([id,total])=>
+          <span key={id}><img src={image('item-'+id)} alt={id}/>{total}</span>)}</footer>
+      </section>
+      {entries.slice(bagSize).map(cell)}
       <div className="bag-load" title={'Equipped '+load.equipped+' / Inventory '+load.bag+' / '+(load.ratio*100).toFixed(1)+'%'}>
         {load.total} / {load.capacity} WT · {load.category}
-      </div>
-      <div className="bag-info" role="status">
-        <strong style={{color:notice?undefined:color}}>{notice || (info?info.name:'Select an item')}</strong>
-        <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+(info.weight*(active(selectedItem)==='CT05'?.75:1))+' WT':'Drag to move · Right-click for options'}</div>
       </div>
       {menu!==null && info && <div className={mode==="details"?"item-menu inspect":"item-menu"} style={mode==="details"?undefined:xy(Math.min(341,point[0]+32),Math.min(165,point[1]))}>
         {mode==='details'?<ItemStats index={menu} compare={compare} icon={image('item-'+itemArt(selectedItem!))}/>:<strong style={{color}}>{info.name}</strong>}

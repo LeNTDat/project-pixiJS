@@ -10,6 +10,12 @@
 .inventory-panel .item-cell img {pointer-events:none}
 .inventory-panel button:hover,.inventory-panel button:focus-visible {outline:1px solid #f6c475}
 .bag-close {right:3%;top:3%;width:19%;height:10%}
+/* The I and X frames already belong to the plate. Only keyboard focus adds a mark. */
+.inventory-panel .bag-close:is(:hover,:focus-visible) {outline:none}
+.inventory-panel .bag-close:focus-visible::after {
+  content:""; position:absolute; left:30%; right:30%; bottom:14%;
+  border-bottom:max(2px,.3cqw) solid #ffdf89;
+}
 .bag-count {right:5.5%;top:17.7%;color:#81e0c2}
 .bag-load {left:14%;width:20.5%;text-align:center;top:89%;color:#81e0c2;font-size:1.67cqw}
 .bag-info {left:50%;top:84.5%;color:#bacbe0; font-size:1.78cqw}
@@ -49,3 +55,29 @@
 .power-info {color:#d3c0ff}
 .trait-info progress {width:100%;accent-color:#e9b667}
 .power-hud {position:absolute;left:14px;top:145px;z-index:2;display:flex;gap:8px;align-items:center;image-rendering:pixelated;font:bold 13px/1.35 monospace;color:#f8d784;background:#12152dea;border:1px solid #82649d;padding:5px;pointer-events:none}
+
+.backpack-panel { inset:16.7% 4.6% 4% 49.7%; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:.45cqw; }
+.backpack-toolbar,.backpack-toolbar nav,.inventory-wallet,.inventory-wallet span { display:flex;align-items:center }
+.backpack-toolbar {justify-content:space-between;gap:.5cqw;min-width:0;color:#81e0c2;background:#21273b;padding:0 1.1cqw}
+.backpack-toolbar nav {gap:.45cqw}
+.inventory-panel .backpack-toolbar button {
+  display:grid;place-items:center;padding:.25cqw .55cqw;
+  border-bottom:max(1px,.2cqw) solid transparent;
+}
+.backpack-tab-label {display:block;height:1.39cqw;width:auto;image-rendering:pixelated}
+.backpack-toolbar button[aria-pressed=false] .backpack-tab-label {
+  filter:grayscale(1);opacity:.65;
+}
+.inventory-panel .backpack-toolbar button:hover:not(:focus-visible) {outline:none}
+.backpack-toolbar button:hover .backpack-tab-label {opacity:1}
+.inventory-panel .backpack-toolbar button[aria-pressed=true] {border-bottom-color:#c49b62}
+.backpack-grid {display:grid;grid-template-columns:repeat(4,8.33cqw);justify-content:center;gap:1.19cqw}
+.backpack-grid .item-cell {width:100%;position:relative;min-width:0}
+.backpack-grid .material-cell img {width:79%}
+.material-cell b {position:absolute;bottom:.25cqw;right:.5cqw;text-shadow:1px 1px #151522}
+.backpack-panel .bag-info {position:static;background:#21273b;overflow:hidden;line-height:1.15;font-size:1.65cqw;min-width:0}
+.backpack-panel .bag-info > * {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inventory-wallet {justify-content:space-evenly;gap:.35cqw;color:#ffdca4;min-width:0;font-size:1.55cqw}
+.inventory-wallet span {gap:.25cqw;min-width:0}
+.inventory-wallet img {width:2.5cqw;image-rendering:pixelated}
+.gear-requirements {display:flex;flex-wrap:wrap;gap:.5rem}

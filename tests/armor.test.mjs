@@ -4,6 +4,9 @@ import {readFileSync,existsSync} from 'node:fs'
 import {catalog,starter,equipment,restore,transfer,slots,bagSize} from '../src/pixi/inventory.ts'
 import {materials} from '../src/pixi/equipmentData.ts'
 import {draft,grant} from '../src/pixi/lab.ts'
+import {armorPose,armorWave,bootFitting,limbFit,segmentAngle} from '../src/pixi/armorLocomotion.ts'
+import locomotion from '../src/assets/characters/locomotion-v2/animations.json' with {type:'json'}
+import royal from '../src/assets/sets/royal.json' with {type:'json'}
 
 const atlas=JSON.parse(readFileSync('src/assets/armor/cells.json'))
 const owners=['Head','Chest','Hands','Legs','Feet']
@@ -43,4 +46,52 @@ test('Set visuals override material in mixed suits',()=>{
  const k=equipment(v)
  assert.deepEqual(k.armor,{Head:'Mithril',Feet:'Mithril'})
  assert.equal(k.layers.Chest,'set14_Chest')
+})
+
+test('all registered armor uses existing named cells and valid articulated fittings',()=>{
+ const required={Head:['helm'],Chest:['torso','belt','shoulder','upper','farUpper','sleeve','farSleeve'],
+   Hands:['glove','farGlove'],Legs:['farLeg-idle0','nearLeg-idle0'],Feet:['farBoot-idle0','nearBoot-idle0']}
+ const ids=new Set(Object.values(catalog).filter(d=>d.setId&&owners.includes(d.slot)).map(d=>d.setId))
+ assert.deepEqual([...ids].sort((a,b)=>a-b),[1,2,3,4,5,11,12,13,14,15])
+ for(const id of [...ids,21,22,23,24,25,26]){
+  const cell=key=>id<=2?royal[id+'_'+key]:atlas[id]?.[key]
+  for(const slot of owners){
+   if(id<20&&!catalog['set'+id+'_'+slot])continue
+   for(const key of required[slot])assert.ok(cell(key),id+' '+key)
+  }
+  for(const side of ['far','near']){
+   const fit=limbFit(id,side)
+   if(cell(side+'Leg-idle0')){
+    const [, ,width,height]=cell(side+'Leg-idle0')
+    assert.ok(fit.split>2&&fit.split+2<height)
+    assert.ok(fit.shinRows>=8&&fit.split-2+fit.shinRows<=height)
+    for(const pivot of [fit.thigh,fit.shin])assert.ok(pivot[0]>=0&&pivot[0]<width)
+   }
+   if(cell(side+'Boot-idle0'))assert.ok(fit.contour.length>0)
+  }
+ }
+})
+
+test('approved armor anchors cover every gait frame and protect the ground plane',()=>{
+ for(const [gait,source] of Object.entries(locomotion.clips)){
+  source.frames.forEach((markers,i)=>{
+   const pose=armorPose(gait,i)
+   assert.ok(Math.abs(armorWave(gait,i))<=2)
+   for(const side of ['far','near']){
+    const limb=pose[side]
+    assert.ok(Number.isFinite(segmentAngle(pose.hip,limb.knee)))
+    assert.ok(Number.isFinite(segmentAngle(limb.knee,limb.foot)))
+    assert.ok(limb.sole<=locomotion.anchor[1])
+    if(markers.airborne)assert.ok(limb.sole<locomotion.anchor[1])
+    if(markers.support===(side==='near'?'left':'right'))assert.equal(limb.sole,locomotion.anchor[1])
+    for(const id of [1,2,3,4,5,11,13,21,22,23,24,25,26]){
+     const {contour}=limbFit(id,side)
+     const result=bootFitting(limb.foot,limb.sole,contour)
+     const bottom=Math.max(...contour.map(([x,y])=>result.y+x*Math.sin(result.angle)+y*Math.cos(result.angle)))
+     assert.ok(bottom<=limb.sole-1+1e-8&&bottom>limb.sole-2)
+    }
+   }
+  })
+  assert.equal(armorPose(gait,source.frames.length),undefined)
+ }
 })

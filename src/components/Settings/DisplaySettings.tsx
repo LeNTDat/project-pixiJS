@@ -28,7 +28,10 @@ export default function DisplaySettings({ kit }: { kit: Equipment }) {
     }
   }
 
-  return <details className="display-settings">
+  return <details className="display-settings" onToggle={event=>{
+    if(event.target===event.currentTarget&&event.currentTarget.open)
+      window.dispatchEvent(new Event('game-panel'))
+  }}>
     <summary>Settings</summary>
     <details open>
     <summary>Display settings</summary>

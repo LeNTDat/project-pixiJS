@@ -1,3 +1,5 @@
+import {derivePlayer,resourceLevelBonus} from '../pixi/playerResources'
+import {requiredExp,validExp} from '../pixi/progression'
 import {resourceText,resourceRatio,resourceFontScale} from './resourceDisplay'
 import {effectiveAttributes} from '../pixi/equipmentData'
 import {Worn} from './Relics'
@@ -8,7 +10,7 @@ import {profiles} from '../pixi/arsenal'
 import { describe } from '../pixi/itemDetails'
 import { instance,mainSlot,offSlot,bonuses, equipment, weights } from '../pixi/inventory'
 import { useStoreData } from '../stores/storeData'
-import { clamp,withProfile,derive, equippedPower } from '../pixi/rules'
+import { clamp,withProfile, equippedPower } from '../pixi/rules'
 import plate from '../assets/inventory/status-extended.png'
 import hp from '../assets/status/health-fill.png'
 import mp from '../assets/status/mana-fill.png'
@@ -26,7 +28,7 @@ export default function CharacterStatus({ close }: { close: () => void }) {
   const [tab,setTab]=useState('Overview')
   const meters=useStoreData(s=>s.meters.player)
   const profile=useStoreData(s=>s.training.profiles.player)
-  const stats=withProfile(derive(original,undefined,bonus),profile,bonus.resistances,bonus.mods)
+  const stats=withProfile(derivePlayer(original,inv.level,bonus),profile,bonus.resistances,bonus.mods)
   const [live,setLive]=useState<{armor:number,res:typeof stats.res,move:number,attack:number,mpRate:number,hpRate:number}>()
   useEffect(()=>{
     const update=(e:Event)=>setLive((e as CustomEvent).detail)
@@ -40,15 +42,19 @@ export default function CharacterStatus({ close }: { close: () => void }) {
   const speed=['bind','paralyze','frozen','overbalance'].some(active)?0:stats.movementMultiplier*(live?.move??1)*(active('slow')?.7:1)
   const energy=useStoreData(s=>s.energy)
   const regen=useStoreData(s=>s.regen)
+  const required=requiredExp(inv.level),exp=validExp(inv.level,inv.exp)
+  const notice=useStoreData(s=>s.progressionNotice)
   const overview={
-    EXP:<span className="exp-placeholder"><progress value={0} max={100}/>0 / 100</span>,
+    EXP:<span className="exp-placeholder">{required?<><progress value={exp} max={required}/>{exp} / {required}</>:'MAX'}</span>,
+    ...(notice?{'Last reward':notice.levels?'Level Up · Lv. '+notice.level:'+'+notice.xp+' EXP'}:{}),
+    ...(bonus.seal?.kind==='Recovery'?{'Seal aura':'Mana and Stamina recovery +10%'}:{}),
     'HP Regen':num(stats.hpRegenPerSecond*(live?.hpRate??1)*(active('burn')?.5:1)),
     'MP Regen':num(stats.manaRegenPerSecond*(live?.mpRate??1)),
     'Stamina Regen':regen,'Max Carry Weight':load.capacity+' ('+load.total+' carried)',
     'Walk Speed':num(speeds.walk*speed),'Run Speed':num(speeds.run*speed),
     'Dodge Duration':stats.dodgeInvulnerabilityMs/1000+' s','Affinity':profile.affinity
   }
-  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax+(bonus.mods.stamina??0), hp]] as const
+  const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax+(bonus.mods.stamina??0)+resourceLevelBonus(inv.level), hp]] as const
   return <div className="status-overlay" onContextMenu={e => e.preventDefault()}>
     <section role="dialog" aria-label="Character status" className="status-panel">
       <img src={plate} alt="Character status" />

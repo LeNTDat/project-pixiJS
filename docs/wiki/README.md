@@ -21,6 +21,12 @@ Reference for the current PixiJS RPG after Phase 3.5. Runtime tables use the shi
 - [Enemy AI Tiers](enemy-ai.md)
 - [Combat Statistics Glossary](combat-statistics.md)
 
+- [Player Resources and EXP](progression.md)
+- [Enemy Loot V1](loot.md)
+- [Arena Testing Tools](arena-testing.md)
+
+- [Player Equipment Requirements](equipment-requirements.md)
+
 ## Coverage
 
 | Registry | Count |
@@ -28,7 +34,7 @@ Reference for the current PixiJS RPG after Phase 3.5. Runtime tables use the shi
 | Weapon definitions | 26 |
 | Armor definitions | 40 |
 | Ring / Necklace definitions | 18 |
-| Seal definitions | 5 |
+| Seal definitions | 6 |
 | Off-hand definitions | 12 |
 | Equipment Sets | 15 |
 | Random affix IDs | 42 |
@@ -40,7 +46,7 @@ Reference for the current PixiJS RPG after Phase 3.5. Runtime tables use the shi
 | Slime skills | 10 |
 | Fire Dragon attacks | 6 |
 
-Catalog total: 101 mutually exclusive equipment definitions. Weapon profiles also include the unarmed Fist profile. The 12 classes are shared by Goblin and Orc. 35 of 36 humanoid skills are playable; Taunt is deliberately rejected in the current encounter. Dragon Wing Gust and Roar are documented separately from the six implemented attacks.
+Catalog total: 102 mutually exclusive equipment definitions. Weapon profiles also include the unarmed Fist profile. The 12 classes are shared by Goblin and Orc. 35 of 36 humanoid skills are playable; Taunt is deliberately rejected in the current encounter. Dragon Wing Gust and Roar are documented separately from the six implemented attacks.
 
 ## Data and artwork limitations
 

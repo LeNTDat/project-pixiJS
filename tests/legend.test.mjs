@@ -25,7 +25,7 @@ test('catalog, probability boundaries and compatible selection',()=>{
  assert.equal(drawTrait('bow',roll(.29,.65,0)).id,'UT01')
  assert.deepEqual(drawTrait('bow',roll(.29,.96,.9,.2)),{id:'LT28',state:'SEALED',progress:0})
  assert.equal(drawTrait('bow',roll(.29,.96,.1,.31)).state,'ACTIVE')
- for(const k of Object.keys(catalog).filter(k=>!catalog[k].setId)){
+ for(const k of Object.keys(catalog).filter(k=>!catalog[k].setId&&!catalog[k].fixedRarity)){
   const list=pool(k)
   for(const id of list.slice(15))assert.equal(traits[id].key,k)
   assert(!list.includes('LT11'))

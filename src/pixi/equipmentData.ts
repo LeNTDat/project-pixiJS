@@ -135,11 +135,12 @@ export function createInstance(id:string,key:string,d:ItemDefinition,o:Options={
       enchantVersion:1,enchantments:savedRolls??enchant(d,rng),properties:structuredClone(d.fixed!),maxDurability,durability:maxDurability,wear:1,autoRepair:true,unbreakable:false,
       creator:rarities.SET.creator,set:{id:String(set.id),size:set.pieces.length,thresholds:Object.keys(set.thresholds).map(Number)}}
   }
-  const material=o.material??'Iron',grade=o.grade??materials[material]?.grades.at(-1),rarity=o.rarity??'COMMON'
+  const material=d.fixedRarity?'Iron':o.material??'Iron',grade=d.fixedRarity?'C':o.grade??materials[material]?.grades.at(-1),rarity=o.rarity??d.fixedRarity??'COMMON'
+  if(d.fixedRarity&&rarity!==d.fixedRarity)throw Error('Fixed item rarity')
   if(!grade||!validGrade(material,grade))throw Error('Invalid material and grade')
   const quality=rarities[rarity]
   if(!quality||'reserved' in quality)throw Error('Rarity unavailable')
-  const m=materials[material],requiredLevel=o.requiredLevel??d.requiredLevel??m.min
+  const m=materials[material],requiredLevel=(d.fixedRarity?d.requiredLevel:o.requiredLevel??d.requiredLevel)??m.min
   if(!Number.isInteger(requiredLevel)||requiredLevel<m.min||requiredLevel>m.max)throw Error('Invalid required level')
   const maxDurability=m.durability*quality.life
   const properties=rollProperties(d,rarity,rng),trait=rarity==='LEGENDARY'?drawTrait(key,rng):undefined

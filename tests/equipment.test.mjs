@@ -34,7 +34,7 @@ test('level rejects equip and reverse swap atomically',()=>{
  assert.equal(equipment(equip({...v,level:40},'axe')).main,'axe')
 })
 test('rarity counts, standout, uniqueness and type filters',()=>{
- for(const k of Object.keys(catalog).filter(k=>!catalog[k].setId))for(const [rarity,lo,hi] of [['COMMON',0,0],['UNCOMMON',1,2],['RARE',3,4],['LEGENDARY',5,5]]){
+ for(const k of Object.keys(catalog).filter(k=>!catalog[k].setId&&!catalog[k].fixedRarity))for(const [rarity,lo,hi] of [['COMMON',0,0],['UNCOMMON',1,2],['RARE',3,4],['LEGENDARY',5,5]]){
   for(const n of [0,.999]){
    const p=create(k,{rarity},n).properties
    assert.equal(p.length,n?hi:lo)

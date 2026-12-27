@@ -1,9 +1,11 @@
 # Developer equipment tools
 
-- Keep Developer Item Library reachable from Gameplay Settings in development and from /dashboard?equipment-lab#library. Preserve Item Library, Item Generator, Trait Lab, Set Library and Character Preview together, including builds, partial sets, level, durability and combat probes.
+- Keep Developer Item Library and Developer Enemy Library reachable in Dashboard during development and in the explicit Arena Testing build. Preserve legacy Dashboard lab links. Preserve Item Library, Item Generator, Trait Lab, Set Library and Character Preview together, including builds, partial sets, level, durability and combat probes.
 - Enumerate the runtime catalog and reuse generation, inspection, trait, set and transfer rules. Check new categories, Legendary rolls and Set pieces. Adding or equipping must use the inspected roll and leave inventory unchanged on failure.
-- Keep all lab writes under pixi.lab.* and never import, migrate or overwrite player saves in the lab. Guard UI, lazy imports and diagnostic listeners with import.meta.env.DEV.
+- Keep all lab writes under pixi.lab.* and never import, migrate or overwrite player saves in the lab. Gate testing UI, lazy imports and diagnostic listeners on the explicit Arena mode or development. Keep the ordinary production build free of testing controls.
 - When changing equipment or developer tooling, run inventory and lab tests, exercise all tabs in a browser with a seeded player save, verify the save stays unchanged and check production output and the lab URL for exposed tools.
+
+Use the Wiki guides for [Arena build configuration](docs/wiki/arena-testing.md), [Player progression](docs/wiki/progression.md), and [approved reward rules](docs/wiki/loot.md). Preserve final-defeat attribution, item identity, ground lifetime and Arena save isolation.
 
 ## Enemy AI
 

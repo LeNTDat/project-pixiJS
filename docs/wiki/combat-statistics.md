@@ -18,7 +18,7 @@ The tables describe the implemented stats and selected action modifiers. Percent
 
 | Property ID | Display / meaning | Unit | Formula / use | Cap / limit | Sources | Random affix |
 | --- | --- | --- | --- | --- | --- | --- |
-| health | Maximum HP | HP | round((50 + 5×CON + flat HP) × applicable Set factors) | — | Gear, CON, Rank, Set and Modifiers | Yes |
+| health | Maximum HP | HP | round((50 + 5×CON + flat HP) × applicable Set factors) + 5×(Player Level−1) | — | Gear, CON, Rank, Set and Modifiers | Yes |
 | mana | Maximum Mana | MP | round((20 + 3×INT + flat MP + focus MP) × applicable Set factors) | — | Gear, INT, focus, Rank and Set | Yes |
 | stamina | Maximum Stamina | points | Player default 100 plus effective equipment contribution; Enemy scales species base with allocated growth and Rank | — | Configuration, gear, Rank and EM09 | Yes |
 | hpRegen | HP regeneration | HP/s | 0.2 + 0.05×CON + flat regen, then eligible multipliers | Limited by HP max | CON, affix, Set, Trait and Burn | Yes |
@@ -111,6 +111,8 @@ The six-element affinity cycle is **Fire → Earth → Electric → Wind → Ice
 ## Application order and caps
 
 Enemy reception uses its resistance clamp directly. Player and training-dummy resolution also evaluates elemental affinity. Guard efficiency multiplies grade-derived guard scale before the resolver bounds effectiveness. Bow draw, crossbow reload and Wand/Staff cast use the relevant clip divisor based on 1 + roll/100. Enemy and Player timing can differ. All primary attribute affixes add after the base stat is established.
+
+See [Player resource level scaling](progression.md) for Player-only changes to Mana and Stamina maxima and natural recovery.
 
 ## Sources
 

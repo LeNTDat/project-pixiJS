@@ -1,4 +1,3 @@
-import {lab,enemyLab} from '../../stores/storeData'
 import type { Equipment } from '../../pixi/combat'
 import CombatSettings from './CombatSettings'
 import { useState } from 'react'
@@ -57,18 +56,6 @@ export default function GameplaySettings({ kit }: { kit: Equipment }) {
   }
   return <details className="gameplay-settings">
     <summary>Gameplay Settings</summary>
-    {import.meta.env.DEV&&(lab?
-      <button type="button" onClick={e=>{
-        const menu=e.currentTarget.closest('details.display-settings')
-        if(menu instanceof HTMLDetailsElement)menu.open=false
-        window.dispatchEvent(new Event('open-equipment-library'))
-      }}>Developer Item Library</button>:
-      <a href="/dashboard?equipment-lab#library" style={{color:'#92e1ce'}}>Developer Item Library</a>)}
-    {import.meta.env.DEV&&(enemyLab?<button type="button" onClick={e=>{
-      const menu=e.currentTarget.closest('details.display-settings')
-      if(menu instanceof HTMLDetailsElement)menu.open=false
-      window.dispatchEvent(new Event('open-enemy-library'))
-    }}>Developer Enemy Library</button>:<a href="/dashboard?enemy-lab" style={{color:'#92e1ce'}}>Developer Enemy Library</a>)}
     <CombatSettings kit={kit} />
     <details><summary>Stamina</summary><div className="equipment">{fields(stamina)}</div></details>
     <div className="equipment">
