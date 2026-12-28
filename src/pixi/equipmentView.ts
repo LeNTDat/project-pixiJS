@@ -1,3 +1,4 @@
+import guardPoses from '../assets/guard/poses.json'
 import standard from '../assets/standard/rig.json'
 import manual from '../assets/manual-combo/rig.json'
 import {ballisticAim,launcher} from './ballisticAim'
@@ -206,7 +207,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
   }
 
   function cell(name:string,index:number,size:number,width=size,height=size){
-    const id=({manualArms:7000,manualEffects:9000,knives:5000,trails:6000,gsBlades:1000,gsArms:2000,gsEffects:3000} as Record<string,number>)[name]+index
+    const id=({guardArms:12000,manualArms:7000,manualEffects:9000,knives:5000,trails:6000,gsBlades:1000,gsArms:2000,gsEffects:3000} as Record<string,number>)[name]+index
     if(!parts.has(id)){
       const sheet=textures[name],columns=sheet.width/size
       parts.set(id,new Texture({source:sheet.source,frame:new Rectangle(index%columns*size,Math.floor(index/columns)*height,width,height)}))
@@ -350,9 +351,9 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     const lightIndex=root.getChildIndex(axeLight)
     root.setChildIndex(axeLight,lightIndex<weaponIndex?weaponIndex:weaponIndex+1)
   }
-  function manualPose(kit:Equipment,action:keyof typeof manual.clips,index:number,motion:Movement,step:number){
-    const p=manual.clips[action].frames[index]
-    const [dx,baseY]=offset(action,index,motion,step)
+  function manualPose(kit:Equipment,action:keyof typeof manual.clips,index:number,motion:Movement,step:number,brace?:typeof guardPoses.polearm[number]&{mount?:number[]}){
+    const p=brace?{...brace,ground:false,ms:0,weaponMount:brace.mount??brace.main,materialY:[] as number[]}:manual.clips[action].frames[index]
+    const [dx,baseY]=brace?[shoulders[motion][step][0]-50,brace.planted?0:shoulders[motion][step][1]-35]:offset(action,index,motion,step)
     const material=standard.names.indexOf(kit.standard?.main??'Iron')
     const dy=baseY+('materialY' in p?p.materialY?.[Math.max(0,material)]??0:0)
     const under=royal.legacy(kit)
@@ -367,8 +368,8 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       bend(p.lean,shoulder,dip,stance)
     }
     near.visible=far.visible=true
-    near.texture=cell('manualArms',p.slot*2+1,100)
-    far.texture=cell('manualArms',p.slot*2,100)
+    near.texture=cell(brace?'guardArms':'manualArms',p.slot*2+1,100)
+    far.texture=cell(brace?'guardArms':'manualArms',p.slot*2,100)
     near.position.set(dx,dy);far.position.set(dx,dy)
     const id=kit.main
     weapon.visible=id!=='fist'
@@ -399,6 +400,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       }
     }
     root.setChildIndex(weapon,heavy?p.back?root.getChildIndex(far):root.children.length-1:p.angle<-82&&id==='melee_2h'?1:root.children.length-1)
+    if((brace&&!brace.back&&id!=='polearm')||('wrapGrip' in p&&p.wrapGrip))root.setChildIndex(weapon,root.getChildIndex(near))
     glove.visible=id==='dual_dagger'||id==='cestus'
     if(glove.visible){
       show(glove,id==='dual_dagger'?'dagger':id,0,p.off[0]+dx,p.off[1]+dy)
@@ -502,7 +504,7 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
   }
 
   function draw(equip: Equipment, action: Action | null, index: number,
-                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0, backward=false, launchAngle?:number, locomotionIndex?:number, lowerSample?:GaitSample) {
+                motion: Movement, step: number, facing: number, block: Guard | null, blockFrame: number, target?: number[], shieldAngle = 0, backward=false, launchAngle?:number, locomotionIndex?:number, lowerSample?:GaitSample,brace?:typeof guardPoses.great_axe[number]) {
     clearLocomotion()
     const gait=motion==='walk'||motion==='run'?motion:undefined
     const locomotionCarry=locomotionIndex!==undefined&&!!gait
@@ -512,6 +514,15 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
     equip=royal.legacy(original)
     off.anchor.set(.5)
     resetArms()
+    if(brace&&!action&&equip.enabled){
+      manualPose(original,'mc_gs_down',0,motion,step,brace)
+      return facing
+    }
+    if(block&&!action&&equip.enabled&&equip.main==='polearm'){
+      const pose=block==='block_hold'?2:block==='block_start'?Math.min(1,blockFrame):blockFrame===-1?3:4
+      manualPose(original,'mc_gs_down',0,motion,step,guardPoses.polearm[pose])
+      return facing
+    }
     if(action?.startsWith('mc_')){
       manualPose(original,action as keyof typeof manual.clips,index,motion,step)
       return facing
@@ -634,5 +645,5 @@ export function createEquipmentView(textures: Record<string, Texture>,icons:Reco
       [clip+'/'+index,block?block+'/'+blockFrame:clip+'/'+index])
     return facing
   }
-  return { root, off, draw, drawRoll, drawLocomotion, offset, rotation, dispose:()=>{locomotionParts.forEach(sprite=>sprite.destroy());covered.dispose();fittingsView.dispose();belowGround.forEach(texture=>texture.destroy(false));axeLights.forEach(texture=>texture.destroy(true));bends.forEach(t=>t.destroy(true));royal.dispose();clothes.dispose();parts.forEach(t=>t.destroy(false))} }
+  return { root, off, weapon, draw, drawRoll, drawLocomotion, offset, rotation, dispose:()=>{locomotionParts.forEach(sprite=>sprite.destroy());covered.dispose();fittingsView.dispose();belowGround.forEach(texture=>texture.destroy(false));axeLights.forEach(texture=>texture.destroy(true));bends.forEach(t=>t.destroy(true));royal.dispose();clothes.dispose();parts.forEach(t=>t.destroy(false))} }
 }

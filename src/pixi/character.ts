@@ -1,3 +1,7 @@
+import {GuardMotion,shieldLevel} from './guardMotion'
+import {virtualShield} from './virtualShield'
+import {actionNotice} from './actionNotice'
+import {polearmBlade} from './rules'
 import {createLocomotionPlayback,frameTimes,strideFrame} from './locomotionFrames'
 import {groundedGait} from './locomotionTransition'
 import approved from '../assets/characters/locomotion-v2/animations.json'
@@ -28,10 +32,10 @@ import aimSheet from '../assets/characters/aim.png'
 import type { Point } from './rules'
 import { createEffects } from './effects'
 import smokeUrl from '../assets/characters/death_smoke.png'
-import { GuardWindow, Encounter, type Fighter } from './encounter'
+import { heavyGuard, GuardWindow, Encounter, type Fighter } from './encounter'
 import { createArenaView, loadShots } from './arenaView'
 import { shots, type Shot } from './rules'
-import { combos, heavyHop, roll } from './balance'
+import { comboTiming, combos, heavyHop, roll } from './balance'
 import actions from '../assets/characters/combat/actions.json'
 import {loadEnemy} from './enemyView'
 import { enemyLab,useStoreData } from '../stores/storeData'
@@ -170,9 +174,11 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const focus=new CombatFocus()
   const arena = new Encounter(store.getState().training, feedback => {
     if(feedback.target==='dummy'&&!feedback.message.startsWith('DOT'))focus.attack('dummy')
-    if(feedback.message!=='LOW MANA')scene.feedback(feedback.target, feedback.message)
+    if(feedback.message==='DOT · KO')scene.feedback(feedback.target, feedback.message)
     store.setState(s => ({ log: [feedback, ...s.log].slice(0, 30) }))
   })
+  arena.onFeedback=arena.enemies.onFeedback=scene.feedback
+  arena.powers.onHeal=amount=>scene.feedback('player','HEAL',amount,{heal:amount})
   arena.enemies.prepare=loadEnemy
   store.setState({enemies:arena.enemies})
   signal.addEventListener('abort',()=>{
@@ -180,8 +186,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if(store.getState().enemies===arena.enemies)store.setState({enemies:null,autoSpawn:false})
   },{once:true})
   const quote=new ResourceQuote()
-  const label=new Text({text:'',style:{fontFamily:'monospace',fontSize:11,fontWeight:'bold',stroke:{color:0x101523,width:2}}})
-  label.anchor.set(.5,1)
+  const {label,paint}=actionNotice()
   arena.onReject=kind=>quote.reject(kind)
   signal.addEventListener('abort',()=>quote.clear(),{once:true})
   const stamina=arena.stamina
@@ -264,7 +269,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
   }
   const resonance=resonanceView(view.root,powers)
-  app.stage.addChild(scene.back,effects.back,actor,gaitSprite,view.root,resonance.root,effects.front,effects.mask,effects.smoke,scene.front,label)
+  app.stage.addChild(scene.back,effects.back,resonance.aura,actor,gaitSprite,view.root,resonance.root,effects.front,effects.mask,effects.smoke,scene.front,label)
   effects.mask.visible = false
   let deathTime = 0
   host.appendChild(app.canvas)
@@ -272,6 +277,32 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   const guard = createGuard()
   const keys = new Set<string>()
   const timing = new GuardWindow()
+  const heavyTiming=new GuardWindow()
+  const heavyWeapon=(kit:Equipment)=>kit.enabled&&['melee_2h','great_hammer','great_axe','polearm'].includes(kit.main)
+  let heavyActive=false,impactAt=-Infinity,counterUntil=0
+  const motion=new GuardMotion()
+  const shield=virtualShield()
+  app.stage.addChildAt(shield.root,app.stage.getChildIndex(scene.front))
+  function stopHeavy(){
+    heavyActive=false
+    heavyTiming.release()
+    motion.clear()
+    shield.clear()
+    impactAt=-Infinity
+    counterUntil=0
+  }
+  function heavyImpact(perfect:boolean,offset:number){
+    heavyActive=false
+    heavyTiming.release()
+    impactAt=performance.now()
+    counterUntil=perfect?impactAt+comboTiming.resetMs:0
+    guard.clear()
+    guard.press()
+    guard.advance(startup)
+    guard.release()
+    motion.finish(impactAt,true)
+    shield.finish(impactAt,perfect,offset)
+  }
   const startup = actions.block_start.frames.reduce((sum,f)=>sum+f.ms,0)
   let guardAt = 0
   let jumpUntil = 0, rollUntil = 0, attackUntil = 0
@@ -334,7 +365,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       rollUntil = now + 100
       acceptActions(now)
     }
-    if (event.code === 'Space'&&!fx.rooted&&combat.clip!=='mc_gs_impale'&&combat.clip!=='mc_ga_chop') {
+    if (event.code === 'Space'&&!fx.rooted&&combat.clip!=='mc_gs_impale'&&combat.clip!=='mc_gs_return_impale'&&combat.clip!=='mc_ga_chop') {
       if (!airborne && !windup && rollFrame<0) windup = jump.anticipation
       else jumpUntil = now + 100
     }
@@ -343,6 +374,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   // Observe releases before the focused control can consume them.
   window.addEventListener('keyup', event => keys.delete(event.code), { signal, capture: true })
   function clearInput() {
+    stopHeavy()
     combat.release(true)
     if (guard.phase) { guard.clear(); busy(false) }
     keys.clear()
@@ -420,6 +452,17 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (!pose.impact || combat.currentStep?.shockwave) return
     const offset = view.offset(clip,index,state,actor.currentFrame,true)
     const id=equipment().main
+    if(id==='polearm'&&(clip==='pole_drive'||clip==='mc_pole_rise')){
+      const bladeAt=(frame:number)=>{
+        const p:Pose=attacks[clip].frames[frame]
+        const origin=view.offset(clip,frame,state,actor.currentFrame,true)
+        const tip=clip==='pole_drive'?attachment(id,p).tip:p.impact!
+        return polearmBlade(world(p.main,origin),world(tip,origin))
+      }
+      // Include travel into the first active frame, including a skipped render tick.
+      arena.swing(bladeAt(index),0,pose.event==='hit_start'&&index?bladeAt(index-1):undefined)
+      return
+    }
     if(clip.startsWith('mc_')){
       const ground=pose.ground
       const lift=ground?Math.max(0,offset[1]):0
@@ -550,6 +593,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if(!stamina.spend(stamina.settings.stRoll))return
       rollUntil = attackUntil = jumpUntil = 0
       combat.clearChain()
+      stopHeavy()
       powers.roll()
       rollDirection = directionInput() || facing
       play('idle')
@@ -571,7 +615,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       return
     }
     if (!fx.canAttack || attackUntil<=now || !kit.enabled || pendingKit!==attackKit() || guard.phase) return
-    if(kit.main==='great_axe'&&combat.nextComboStep(kit.main)===2){
+    const counter=counterUntil>now&&heavyWeapon(kit)
+    if((kit.main==='great_axe'||kit.main==='melee_2h')&&(counter||combat.nextComboStep(kit.main)===2)){
       if(airborne){attackUntil=0;return}
       jumpUntil=windup=0
     }
@@ -584,7 +629,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (kit.main==='bow' && !attackHeld) return
     if (kit.main in shots && !arena.canCast(kit.main as Shot)) return
     const plan=combos[kit.main as keyof typeof combos]
-    const index=combat.nextComboStep(kit.main)
+    const index=counter?plan.steps.length-1:combat.nextComboStep(kit.main)
     const base=cost(kit.main,stamina.settings)
     // Derive the slices from cumulative rounded costs so the chain keeps its original total.
     const split=plan?.steps.slice(0,index).reduce((sum,step)=>sum+step.resource,0)??0
@@ -594,7 +639,9 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     attackTarget = kit.main in shots && kit.main!=='bow' ? pendingTarget : undefined
     if (kit.main in shots) attackId = arena.begin()
     lastTime = now
-    if(combat.press(kit,store.getState().gameplay)){
+    if(combat.press(kit,store.getState().gameplay,counter)){
+      motion.clear()
+      counterUntil=0
       stamina.spend(required)
       busy(!combat.combo)
     }
@@ -606,12 +653,37 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if (!arena.vitals.health) return
     const now = performance.now()
     if (button===2 && !guardHeld) {
+      if(heavyWeapon(equipment())){
+        if(now<heavyTiming.ready){quote.reject('Block',now);return}
+        if(guard.phase||rollFrame>=0||powers.channeling||!fx.canAttack)return
+        if(stamina.value<=0){quote.reject('Stamina',now);return}
+        if(combat.canDefend)combat.cancel()
+        if(combat.clip)return
+        stopHeavy()
+        heavyTiming.activate(now,heavyGuard.perfectMs,heavyGuard.cooldownMs)
+        motion.begin(equipment().main,now)
+        shield.begin(now)
+        heavyActive=true
+        guardAt=now
+        guard.press()
+        combat.clearChain()
+        busy(true)
+      }
       guardHeld = true
       attackUntil = 0
     } else if (button===0 && !attackHeld) {
       attackHeld = true
+      if(counterUntil>now&&heavyWeapon(equipment())){
+        guard.clear()
+        busy(false)
+        pendingKit=attackKit()
+        attackUntil=now+120
+        acceptActions(now)
+        return
+      }
+      if(heavyActive)return
       if(powers.has(38)&&!combat.clip&&!guardHeld&&!powers.channeling){chargeStart=now;return}
-      if(!guardHeld&&equipment().enabled&&(!(combat.combo||combat.returning||combat.ready)||combat.canBuffer)&&attackUntil!==Infinity){
+      if((!guardHeld||heavyWeapon(equipment()))&&equipment().enabled&&(!(combat.combo||combat.returning||combat.ready)||combat.canBuffer)&&attackUntil!==Infinity){
         pendingKit=attackKit()
         pendingTarget=cursor
         attackUntil=combat.combo||combat.returning||combat.ready?Infinity:now+120
@@ -622,6 +694,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   function release(button: number) {
     if (button===2) {
       guardHeld = false
+      if(heavyActive)return
       guard.release()
       timing.release()
     } else if (button===0 && attackHeld) {
@@ -662,7 +735,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
   }
   function position() {
     syncPosition()
-    drawPose()
+    return drawPose()
   }
   let heldAim:{x:number,y:number,angle:number,time:number,changed:number}|undefined
   function physicalAngle(target?:number[]){
@@ -747,7 +820,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const holding=(equip.enabled&&equip.main!=='fist')||equip.off!=='none'
     const armored=owners.some(slot=>artwork(equip,slot))
     const gait=gaitTexture?groundedGait(state,arena.vitals.health>0,fx.disabled):undefined
-    const approvedGait=gait&&!combat.clip&&!combat.returning?gait:undefined
+    const brace=motion.sample(performance.now())
+    const approvedGait=gait&&!brace&&!combat.clip&&!combat.returning?gait:undefined
     const sample=gait?{gait,index:gaitIndex,parts:(gait==='walk'?walkLayers:runLayers)[gaitIndex]}:undefined
     actor.visible = !equipped
     view.root.visible = equipped
@@ -760,8 +834,8 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     }
     if (equipped&&(!approvedGait||holding)) {
       const target=localTarget()
-      const sign = view.draw(equip, combat.clip, combat.clip ? combat.frame : 0, state, actor.currentFrame, facing, guard.phase, guard.frame,
-        target,Math.atan2(guardAim.y,guardAim.x*facing),trailingBackward,physicalAngle(target),approvedGait?gaitIndex:undefined,sample)
+      const sign = view.draw(equip, combat.clip, combat.clip ? combat.frame : 0, state, actor.currentFrame, facing, guard.phase, guard.phase==='block_end'&&performance.now()-impactAt<65?-1:guard.frame,
+        target,Math.atan2(guardAim.y,guardAim.x*facing),trailingBackward,physicalAngle(target),approvedGait?gaitIndex:undefined,sample,brace)
       view.root.position.copyFrom(actor.position)
       view.root.scale.set(sign * scale, scale)
     }
@@ -773,6 +847,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       view.root.scale.set(facing*scale,scale)
     }
     actor.scale.set(scale*facing,scale)
+    return brace
   }
   const textures = [...Object.values(gear), ...Object.values(frames).flat().map(f => f.texture), ...[walk,run,walkLayers,runLayers].flat(2)]
   let filtering: boolean | undefined
@@ -988,7 +1063,12 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     if(!fx.canAttack){
       if(combat.clip){combat.reset();arena.stop()}else combat.clearChain()
       attackHeld=false;attackUntil=0
-      if(fx.disabled){guardHeld=false;guard.clear();timing.release()}
+      if(fx.disabled||heavyActive||counterUntil){
+        stopHeavy()
+        guardHeld=false
+        guard.clear()
+        timing.release()
+      }
       busy(!!guard.phase)
     }
     x += scale*arena.advancePush(ticker.deltaMS,(x-app.screen.width/2)/scale,app.screen.width/(2*scale),elevation<87)
@@ -1017,6 +1097,14 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       return position()
     }
     if (guard.phase) {
+      if(heavyActive&&(performance.now()>=guardAt+heavyGuard.durationMs||stamina.value<=0)){
+        const ended=performance.now()
+        motion.finish(ended,false)
+        shield.finish(ended)
+        heavyActive=false
+        heavyTiming.release()
+        guard.release()
+      }
       guard.advance(ticker.deltaMS)
       if (!guard.phase) busy(false)
     }
@@ -1060,7 +1148,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
         if(rollFrame<0&&!guard.phase)combat.settle()
       }
     }
-    drawPose()
+    return drawPose()
   }
   app.ticker.add(ticker => {
     if(document.hidden)return
@@ -1070,7 +1158,7 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
       if(next!==state.inventory)state.setInventory(next)
       repairClock=0
     }
-    advancePlayer(ticker)
+    const brace=advancePlayer(ticker)
     powers.committed=combat.combo
     powers.moving=moving||rollFrame>=0||airborne
     uiClock+=ticker.deltaMS
@@ -1086,10 +1174,10 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const defending = (guard.phase==='block_start' || guard.phase==='block_hold') && freeHand(kit.main)
     const player: Fighter = {
       x: (actor.x - app.screen.width / 2) / scale, y: (actor.y - groundY) / scale,
-      aim:guardAim, arc:kit.off==='big_shield'?guards.big_shield.arc:store.getState().gameplay.shieldArc,
+      aim:heavyActive?{x:facing,y:0}:guardAim, arc:kit.off==='big_shield'?guards.big_shield.arc:store.getState().gameplay.shieldArc,
       rollMs: rollFrame >= 0 ? rollTime : -1, facing,
       guard: guard.phase === 'block_hold' && freeHand(kit.main) ? kit.off : 'none',
-      defense: defending ? {item:kit.off,window:timing,now,holdAt:guardAt+startup} : undefined,
+      defense: heavyActive&&heavyWeapon(kit)?{item:'shield',window:heavyTiming,now,holdAt:guardAt,heavy:heavyImpact}:defending ? {item:kit.off,window:timing,now,holdAt:guardAt+startup} : undefined,
       height: rollFrame >= 0 ? 50 : 88,
     }
     // Send only the visible motion and its current animation phase, never input or buffered actions.
@@ -1110,6 +1198,14 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const beforeGuard=stamina.value
     arena.enemies.autoSpawn=store.getState().autoSpawn
     arena.step(ticker.deltaMS,player,app.screen.width/(2*scale),-groundY/scale)
+    if(shield.root.visible){
+      const weapon=view.weapon
+      // Project the rotating texture bounds onto the facing axis. No hitboxes.
+      const c=Math.cos(weapon.rotation),s=Math.sin(weapon.rotation)
+      const edge=weapon.x-50+c*((c>0?weapon.texture.width:0)-weapon.pivot.x)
+        -s*((s<0?weapon.texture.height:0)-weapon.pivot.y)
+      shield.draw(performance.now(),actor.x,actor.y,scale,facing,edge,brace&&shieldLevel(brace))
+    }
     resonance.draw(app.screen.width,groundY,scale)
     if(!arena.vitals.dummyHealth||!arena.enemies.dummy)focus.clear()
     if(arena.vitals.health)stamina.tick(ticker.deltaMS,moving,staminaAction||stamina.value<beforeGuard)
@@ -1141,11 +1237,13 @@ export async function mountCharacter(host: HTMLElement, signal: AbortSignal,
     const message=quote.sample()
     label.visible=!!message
     if(message){
-      label.text=message.text
-      label.style.fill=message.color
+      paint(message.text,message.color)
       label.alpha=message.alpha
-      label.scale.set(scale)
-      label.position.set(Math.round(actor.x),Math.max(14*scale,actor.y-(100+message.rise)*scale))
+      const zoom=Math.min(Math.max(scale,Math.ceil(app.screen.width/app.canvas.clientWidth)),Math.max(1,Math.floor(app.screen.width/132)))
+      label.scale.set(zoom)
+      const margin=Math.ceil(label.width/2)+2
+      const center=Math.max(margin,Math.min(app.screen.width-margin,actor.x))
+      label.position.set(Math.round(center),Math.round(Math.max(12*zoom,actor.y-(115+message.rise)*scale)))
     }
     scene.render(arena,player,app.screen.width,groundY,scale,ticker.deltaMS,store.getState().debug)
   })

@@ -54,7 +54,10 @@ export type GuardItem = keyof typeof guards | 'none'
 export type Owner = 'player' | 'dummy'
 export type Point = { x: number, y: number }
 export type Box = Point & { w: number, h: number }
-export type Blade = { hand: Point, tip: Point, radius: number }
+export type Blade = { hand: Point, tip: Point, radius: number, spearhead?:boolean }
+export function polearmBlade(hand:Point,tip:Point):Blade{
+  return {hand,tip,radius:2,spearhead:true}
+}
 export type ActionKey=keyof typeof knockback.base | Weapon
 export function power(key:ActionKey, a:Attributes) {
   if (key in profiles) {
@@ -83,14 +86,14 @@ export function dodging(time: number, stats: Stats) {
   return time >= 80 && time < Math.min(499, 80 + stats.dodgeInvulnerabilityMs)
 }
 export function resolve(attack: Attack, target: Owner, stats: Stats, dodge: boolean,
-  guard: GuardItem, front: boolean, rng = Math.random, timed = false,stamina=Infinity,ratio=.5,guardScale=1) {
+  guard: GuardItem, front: boolean, rng = Math.random, timed = false,stamina=Infinity,ratio=.5,guardScale=1,heavyGuard=false) {
   if (attack.owner === target || attack.hit.has(target)) return
   attack.hit.add(target)
   if (dodge) return { result: 'DODGE', damage: 0 }
   if (attack.accuracy !== undefined && rng() * 100 >= attack.accuracy) return { result: 'MISS', damage: 0 }
   if (guard === 'spellbook'||guard==='orb') front = true
   if (timed && front && guard !== 'none') return { result: 'BLOCK', damage: 0 }
-  const basis=front&&guard!=='none'?reductions[guard]:undefined
+  const basis=front&&guard!=='none'?(heavyGuard?{physical:.5,elemental:.2}:reductions[guard]):undefined
   const shield=basis&&{physical:Math.min(.95,basis.physical*guardScale),elemental:Math.min(.95,basis.elemental*guardScale)}
   const critical=!!attack.criticalChance && rng()*100<attack.criticalChance
   const factor=critical?(attack.criticalDamage??150)/100:1
@@ -149,6 +152,15 @@ export function sweptBlade(from: Blade, to: Blade, box: Box) {
     return signs.every(x => x > 0) || signs.every(x => x < 0) ||
       swept(a,b,box,to.radius) || swept(b,c,box,to.radius) || swept(c,a,box,to.radius)
   }
-  return triangle(from.hand, from.tip, to.tip) || triangle(from.hand, to.tip, to.hand)
+  if(triangle(from.hand,from.tip,to.tip)||triangle(from.hand,to.tip,to.hand))return true
+  if(!to.spearhead)return false
+  // Only the last 16 px of the 52 px polearm can graze low targets.
+  // Sweep the lower edge of that section without extending the forward tip.
+  const lower=(blade:Blade,back:number)=>({
+    x:blade.tip.x+(blade.hand.x-blade.tip.x)*back/52,
+    y:blade.tip.y+(blade.hand.y-blade.tip.y)*back/52+16,
+  })
+  const a=lower(from,16),b=lower(from,0),c=lower(to,0),d=lower(to,16)
+  return triangle(a,b,c)||triangle(a,c,d)||triangle(from.tip,b,c)||triangle(from.tip,c,to.tip)
 }
 

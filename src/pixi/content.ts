@@ -99,9 +99,9 @@ export const sets:SetSpec[]=[
 {"id":15,"name":"DRAGON'S WRATH","art":"Molten orange, black, dragon scales, horns and lava seams.","thresholds":{"2":"+15 STR and +15% Fire Resistance.","4":"+25% Fire Damage and +15% Physical Damage.","6":"Dragon's Breath. Every third combo emits a fire cone."},"pieces":[{"id":"set15_melee_2h","key":"melee_2h","name":"Dragon Greatsword"},{"id":"set15_Head","key":"Head","name":"Dragon Horns"},{"id":"set15_Chest","key":"Chest","name":"Dragon Scales"},{"id":"set15_Hands","key":"Hands","name":"Dragon Claws"},{"id":"set15_Legs","key":"Legs","name":"Dragon Greaves"},{"id":"set15_Seal","key":"Seal","name":"Dragon Crest"}]}
 ]
 export const powers=[
- {name:'The Undying King',passive:true,cd:300,description:'Lethal damage restores half HP and all stamina. Gain invulnerability for 3s and offensive bonuses for 15s.'},
- {name:'Genesis',passive:false,cd:120,description:'Spend half MP to channel six elemental pulses and a final blast at the cursor.'},
- {name:'Living Fortress',passive:false,cd:90,description:'Double armor, gain resistance and release stored damage after 12s. Cannot roll.'},
- {name:'Shadow Requiem',passive:false,cd:60,description:'Spend 30 stamina to summon two delayed shadows for 10s. +20% movement.'},
- {name:'Elemental Sanctuary',passive:true,cd:75,description:'Below 35% HP gain a mana shield, cleanse, resistance and regeneration for 10s.'}
+ {auraType:'hybrid' as const,name:'The Undying King',passive:true,cd:300,description:'Lethal damage restores half HP and all stamina. Gain invulnerability for 3s and offensive bonuses for 15s.'},
+ {auraType:'offensive' as const,name:'Genesis',passive:false,cd:120,description:'Spend half MP to channel six elemental pulses and a final blast at the cursor.'},
+ {auraType:'hybrid' as const,name:'Living Fortress',passive:false,cd:90,description:'Double armor, gain resistance and release stored damage after 12s. Cannot roll.'},
+ {auraType:'offensive' as const,name:'Shadow Requiem',passive:false,cd:60,description:'Spend 30 stamina to summon two delayed shadows for 10s. +20% movement.'},
+ {auraType:'defensive' as const,name:'Elemental Sanctuary',passive:true,cd:75,description:'Below 35% HP gain a mana shield, cleanse, resistance and regeneration for 10s.'}
 ]

@@ -1,3 +1,4 @@
+import guardArms from '../assets/guard/arms.png'
 import manualArms from '../assets/manual-combo/arms.png'
 import manualEffects from '../assets/manual-combo/effects.png'
 import manual from '../assets/manual-combo/rig.json'
@@ -33,6 +34,7 @@ export async function loadEquipment() {
   ;[gear.gsBlades,gear.gsArms,gear.gsEffects]=await Promise.all([loadTexture(blades,96,224),loadTexture(arms,800,800),loadTexture(effects,1200,1200)])
   gear.knives=await loadTexture(knives,800,900)
   gear.trails=await loadTexture(trails,500,700)
+  gear.guardArms=await loadTexture(guardArms,800,2000)
   gear.manualArms=await loadTexture(manualArms,800,manual.armHeight)
   gear.manualEffects=await loadTexture(manualEffects,1600,manual.effectHeight)
   gear.air=await loadTexture(air,26,16)

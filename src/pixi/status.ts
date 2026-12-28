@@ -51,6 +51,9 @@ export class Effects{
     for(const element of elements)if((channels[element]??0)>0)
       for(const key of mapping[element])this.build(key,channels.fire,false,bonus)
   }
+  dotChannels(ms:number){
+    return {poison:Math.min(ms,this.remaining('poison'))*tuning.poisonDps/1000,fire:Math.min(ms,this.remaining('ignite'))*this.fire*.01/1000}
+  }
   tick(ms:number){
     const damage=(Math.min(ms,this.remaining('poison'))*tuning.poisonDps+Math.min(ms,this.remaining('ignite'))*this.fire*.01)/1000
     for(const m of this.meters){

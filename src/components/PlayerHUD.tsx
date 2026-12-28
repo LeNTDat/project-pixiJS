@@ -57,16 +57,13 @@ function Indicators(){
   return <HudEffects run={running} meters={meters}/>
 }
 
-export function PlayerHUD(){
+export function PlayerResources(){
   const player=store(s=>s.training.player)
   const inv=store(s=>s.inventory)
   const max=store(s=>s.gameplay.stMax)+(bonuses(inv).mods.stamina??0)+resourceLevelBonus(inv.level)
   const {maxHealth,maxMana}=derivePlayer(player,inv.level,bonuses(inv))
   const reward=store(s=>s.progressionNotice)
-  const defeated=store(s=>!s.vitals.health)
-  const down=store(s=>!s.vitals.dummyHealth)
-  return <>
-    <TargetPanel/>
+  return (
     <aside className="resources" aria-label="Player resources">
       <div className="hud-frame" style={{'--track':Math.max(...Object.values(dimensions).map(d=>d[0]))+'px'} as React.CSSProperties}>
         <Gauge name="HP" max={maxHealth}/>
@@ -76,6 +73,13 @@ export function PlayerHUD(){
       <Indicators/>
       {reward&&<output className="exp-feedback" aria-live="polite">{reward.levels?'Level Up · Lv. '+reward.level+' · ':''}+{reward.xp} EXP</output>}
     </aside>
+  )
+}
+export function PlayerHUD(){
+  const defeated=store(s=>!s.vitals.health)
+  const down=store(s=>!s.vitals.dummyHealth)
+  return <>
+    <TargetPanel/>
     {(defeated||down)&&<button className="respawn" onClick={resetResources}>{defeated?'Defeated':'Dummy down'} · Reset</button>}
   </>
 }

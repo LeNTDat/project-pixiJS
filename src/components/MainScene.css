@@ -201,18 +201,42 @@
 .exp-feedback{display:block;color:#f9d38d;font:bold 12px monospace;text-shadow:1px 1px #24202a;white-space:nowrap}
 
 /* The Arena tools overlay must not occupy either of the two scene grid rows. */
-.arena-tools {
-  position: absolute;
-  z-index: 7;
-  left: 12px;
-  top: 126px;
-  width: max-content;
-  max-width: min(560px, calc(100% - 24px));
-  max-height: calc(100% - 174px);
-  box-sizing: border-box;
-  overflow: auto;
-  padding: 8px;
-  background: #172135;
-  color: #f0e3c8;
+.hud-stack {
+  position:absolute;left:14px;right:14px;top:14px;bottom:42px;z-index:2;
+  display:flex;align-items:flex-start;gap:12px;pointer-events:none;
 }
-.arena-tools > summary { cursor: pointer; }
+.hud-player {display:grid;gap:10px;justify-items:start;max-width:100%}
+.hud-stack .resources,.hud-stack .power-hud {position:static;max-width:100%}
+.arena-tools {
+  pointer-events:auto;max-height:100%;max-width:100%;min-width:0;
+  box-sizing:border-box;overflow:auto;background:#181d30;color:#fff0d2;
+  border:2px solid #916037;box-shadow:0 0 0 2px #0c0d19;
+}
+.arena-tools[open] {width:560px;padding:0 8px 8px}
+.arena-tools > summary {
+  cursor:pointer;position:sticky;top:0;z-index:1;padding:7px 10px;
+  background:#292f46;color:#ffda93;font:bold 13px/16px monospace;
+  box-shadow:inset 0 0 0 1px #edb76e;
+}
+.arena-tools[open] > summary {margin:0 -8px 8px}
+@media(min-width:940px){
+  .hud-stack:has(.arena-tools) {right:218px}
+}
+@media(max-width:939px){
+  .hud-stack {flex-direction:column}
+  .arena-tools {min-height:34px}
+}
+@media(max-width:480px){.hud-stack{top:68px}}
+@media(max-width:580px){.hud-stack:has(.arena-tools){top:110px}}
+
+@media(max-width:939px) and (max-height:450px){
+  .hud-stack:has(.arena-tools[open]){
+    pointer-events:auto;overflow-y:auto;padding:2px;
+    width:min(564px,calc(100% - 28px));box-sizing:border-box;
+  }
+  .arena-tools[open]{flex:none;max-height:none;overflow:visible}
+}
+
+.status-panel .status-hand img {position:static;width:4cqw;height:4cqw;object-fit:contain;vertical-align:middle;image-rendering:pixelated}
+.status-hand div {display:flex;justify-content:space-between;gap:1cqw}
+.status-hand strong {color:#ffcf80}

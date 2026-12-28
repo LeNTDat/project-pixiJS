@@ -1,4 +1,4 @@
-import {materialNames,restoreTreasure,wallet,materialSlots} from '../pixi/treasure'
+import {moveMaterial,materialNames,restoreTreasure,wallet,materialSlots} from '../pixi/treasure'
 import {itemArt} from '../pixi/armor'
 import {active} from '../pixi/legend'
 import {qualityOf} from '../pixi/equipmentData'
@@ -26,7 +26,7 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
   const gameplay=useStoreData(s=>s.gameplay)
   const details=(i:number)=>describe(baseKey(instance(inv,i)?.definition??''),player,gameplay,equipment(inv),instance(inv,i))
   const load=weights(inv,derive(player,undefined,bonuses(inv)))
-  const gesture=useRef<{pointer:number,x:number,y:number,moved:boolean}|null>(null)
+  const gesture=useRef<{pointer:number,x:number,y:number,moved:boolean,source:string}|null>(null)
   const ghost=useRef<HTMLImageElement>(null)
   const [drag,setDrag]=useState<number|null>(null)
   const [focus,setFocus]=useState<number|null>(null)
@@ -66,6 +66,59 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     document.addEventListener('visibilitychange',cancel)
     return ()=>{window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',cancel)}
   },[])
+  const containers={
+    equipment:{kind:'equipment',accepted:['equipment'],select:open,drop:move},
+    materials:{kind:'materials',accepted:['material'],select:setMaterialFocus,drop:(from:number,to:number)=>{
+      const next=moveMaterial(treasure,from,to)
+      if(next===treasure)return
+      save({...inv,treasure:next})
+      setMaterialFocus(to)
+    }}
+  }
+  function bindings(i:number,icon:string|null,{kind,accepted,select,drop}:typeof containers[keyof typeof containers],type:string):React.ButtonHTMLAttributes<HTMLButtonElement>&{'data-slot':number,'data-container':string}{
+    const identity=kind==='materials'?JSON.stringify(treasure.materials[i]):inv.positions[i]??''
+    return {
+      'data-slot':i,'data-container':kind,draggable:false,
+      onPointerDown:e=>{
+        if(gesture.current||!icon || e.button!==0 || !e.isPrimary)return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        gesture.current={source:identity,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+      },
+      onPointerMove:e=>{
+        const g=gesture.current
+        if(!g || g.pointer!==e.pointerId || !(e.buttons&1))return
+        if(!g.moved && Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return
+        g.moved=true
+        setDrag(i)
+        setMenu(null)
+        setNotice('')
+        if(ghost.current && icon){
+          ghost.current.src=image(icon)
+          ghost.current.style.left=e.clientX+'px'
+          ghost.current.style.top=e.clientY+'px'
+        }
+      },
+      onPointerUp:e=>{
+        const g=gesture.current
+        if(!g || g.pointer!==e.pointerId)return
+        gesture.current=null
+        setDrag(null)
+        if(g.source!==identity)return
+        if(!g.moved){select(i);return}
+        const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-slot]')
+        const target=document.elementFromPoint(e.clientX,e.clientY)
+        if(kind==='equipment'&&target?.classList.contains('status-overlay')){
+          const below=document.elementsFromPoint(e.clientX,e.clientY).find(n=>!n.closest('.status-overlay'))
+          const hud=document.querySelector('.resources')?.getBoundingClientRect()
+          if(hud&&e.clientX>=hud.left&&e.clientX<=hud.right&&e.clientY>=hud.top&&e.clientY<=hud.bottom)return
+          if(below?.matches('.character-stage canvas'))discard(i)
+        }
+        if(cell && cell!==e.currentTarget && cell.dataset.container===kind && accepted.includes(type))drop(i,Number(cell.dataset.slot))
+      },
+      onLostPointerCapture:()=>{gesture.current=null;setDrag(null)},
+      onPointerCancel:()=>{gesture.current=null;setDrag(null)},
+    }
+  }
   function move(from:number,to:number) {
     setMenu(null)
     setDrag(null)
@@ -93,49 +146,12 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
     const reserved=i===offSlot && reservedOff(inv)
     const hint=reserved?'Reserved by two-handed weapon':def?def.name+' / '+(def.weight*(active(item)==='CT05'?.75:1))+' wt':'Empty'
     const name=i<bagSize?'Inventory '+(i+1):slots[i-bagSize]
-    const invalid=drag!==null && ((locked && (drag>=bagSize||i>=bagSize)) || typeof transfer(inv,drag,i)==='string')
-    const tile=drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
+    const invalid=!stash&&drag!==null && ((locked && (drag>=bagSize||i>=bagSize)) || typeof transfer(inv,drag,i)==='string')
+    const tile=!stash&&drag!==null && i!==drag ? invalid?'invalid':'valid':selected===i?'hover':'slot'
     const icon=reserved?'lock':item?'item-'+itemArt(item):i>=bagSize?'placeholder-'+(i-bagSize+1):null
     return <button key={i} type="button" className="item-cell" aria-label={name+' / '+hint} title={details(i)||hint}
       style={{...(i<bagSize?{}:{...xy(x,y),width:34/5.04+'%'}),boxShadow:q?.color?'inset 0 0 0 2px '+q.color:undefined,backgroundImage:(q?.tint?'linear-gradient('+q.tint+','+q.tint+'),':'')+'url('+image(tile)+')'}}
-      data-slot={i} draggable={false}
-      onPointerDown={e=>{
-        if(!item || e.button!==0 || !e.isPrimary)return
-        e.currentTarget.setPointerCapture(e.pointerId)
-        gesture.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
-      }}
-      onPointerMove={e=>{
-        const g=gesture.current
-        if(!g || g.pointer!==e.pointerId || !(e.buttons&1))return
-        if(!g.moved && Math.hypot(e.clientX-g.x,e.clientY-g.y)<5)return
-        g.moved=true
-        setDrag(i)
-        setMenu(null)
-        setNotice('')
-        if(ghost.current && item){
-          ghost.current.src=image('item-'+itemArt(item))
-          ghost.current.style.left=e.clientX+'px'
-          ghost.current.style.top=e.clientY+'px'
-        }
-      }}
-      onPointerUp={e=>{
-        const g=gesture.current
-        if(!g || g.pointer!==e.pointerId)return
-        gesture.current=null
-        setDrag(null)
-        if(!g.moved){open(i);return}
-        const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-slot]')
-        const target=document.elementFromPoint(e.clientX,e.clientY)
-        if(target?.classList.contains('status-overlay')){
-          const below=document.elementsFromPoint(e.clientX,e.clientY).find(n=>!n.closest('.status-overlay'))
-          const hud=document.querySelector('.resources')?.getBoundingClientRect()
-          if(hud&&e.clientX>=hud.left&&e.clientX<=hud.right&&e.clientY>=hud.top&&e.clientY<=hud.bottom)return
-          if(below?.matches('.character-stage canvas'))discard(i)
-        }
-        if(cell && cell!==e.currentTarget)move(i,Number(cell.dataset.slot))
-      }}
-      onLostPointerCapture={()=>{gesture.current=null;setDrag(null)}}
-      onPointerCancel={()=>{gesture.current=null;setDrag(null)}}
+      {...bindings(i,item?icon:null,containers.equipment,'equipment')}
       onMouseEnter={()=>{if(drag===null && menu===null){setFocus(i);setNotice('')}}}
       onClick={e=>{if(e.detail===0)open(i)}} onContextMenu={e=>{e.preventDefault();open(i)}}>
       {icon && <img alt="" draggable={false} src={image(icon)} style={{width:item?'79%':'52%'}}/>}
@@ -154,9 +170,9 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
         <div className="backpack-toolbar">
           <nav aria-label="Inventory tabs">{['BACKPACK','MATERIALS'].map((tab,i)=><button
             key={tab} type="button" aria-pressed={stash===Boolean(i)} onClick={()=>{
-              setMenu(null);setFocus(null);setNotice('');setMaterialFocus(null);setStash(Boolean(i))
+              setMenu(null);setFocus(null);setNotice('');gesture.current=null;setDrag(null);setMaterialFocus(null);setStash(Boolean(i))
             }}><img className="backpack-tab-label" alt={tab} src={image('tab-'+tab.toLowerCase())}/></button>)}</nav>
-          <strong>{stash?treasure.materials.length:used} / {stash?materialSlots:bagSize}</strong>
+          <strong>{stash?treasure.materials.filter(Boolean).length:used} / {stash?materialSlots:bagSize}</strong>
         </div>
         <div className="backpack-grid">{stash?Array.from({length:materialSlots},(_,i)=>{
           const row=treasure.materials[i],name=row?materialNames[row.id]:'Empty'
@@ -164,13 +180,14 @@ export default function InventoryPanel({close,locked}:{close:()=>void,locked:boo
             aria-label={row?name+' ×'+row.count:'Empty material slot '+(i+1)}
             title={row?name+' · '+row.count+' / 99':name}
             style={{backgroundImage:'url('+image(materialFocus===i?'hover':'slot')+')'}}
-            onClick={()=>setMaterialFocus(i)} onMouseEnter={()=>setMaterialFocus(i)}>
+             {...bindings(i,row?'item-'+row.id:null,containers.materials,'material')}
+            onClick={e=>{if(e.detail===0)setMaterialFocus(i)}} onMouseEnter={()=>{if(drag===null)setMaterialFocus(i)}}>
             {row&&<><img src={image('item-'+row.id)} alt=""/><b>{row.count}</b></>}
           </button>
         }):entries.slice(0,bagSize).map(cell)}</div>
         <div className="bag-info" role="status">
-          {stash?<><strong>{materialFocus!==null&&treasure.materials[materialFocus]?materialNames[treasure.materials[materialFocus].id]:'Materials'}</strong>
-            <div>{materialFocus!==null&&treasure.materials[materialFocus]?treasure.materials[materialFocus].count+' / 99 per stack':'Select a stack to inspect'}</div></>:
+          {stash?<><strong>{materialFocus!==null&&treasure.materials[materialFocus]?materialNames[treasure.materials[materialFocus]!.id]:'Materials'}</strong>
+            <div>{materialFocus!==null&&treasure.materials[materialFocus]?treasure.materials[materialFocus]!.count+' / 99 per stack':'Select a stack to inspect'}</div></>:
             <><strong style={{color:notice?undefined:color}}>{notice || (info?info.name:'Select an item')}</strong>
               <div>{info && !notice ? (info.twoHanded?'Two-handed':info.slot)+' · '+(info.weight*(active(selectedItem)==='CT05'?.75:1))+' WT':'Drag to move · Right-click for options'}</div></>}
         </div>

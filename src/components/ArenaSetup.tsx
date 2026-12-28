@@ -41,7 +41,7 @@ export default function ArenaSetup(){
    ...(slime?{stored:{items:[item],copper:125}}:preset.endsWith('equipment')?{equipped:[item]}:{})},seed,rarity)
  }
  return <details className="arena-tools">
-  <summary>Arena Testing · Character Setup and Arena Controls</summary>
+  <summary>Arena Testing</summary>
   <form onSubmit={e=>{
    e.preventDefault()
    const data=new FormData(e.currentTarget)

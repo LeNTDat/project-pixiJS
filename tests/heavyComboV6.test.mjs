@@ -43,7 +43,7 @@ test('Hammer expires into a passive vertical drop and accepts no stale continuat
 })
 test('Sword only embeds full-length vertical poses and masks a monotonic extraction',()=>{
  const poses=clips.mc_gs_impale.frames
- assert.equal(poses.filter(p=>p.event==='hop').length,1)
+ assert.equal(poses.filter(p=>p.event==='hop').length,0)
  const embedded=poses.filter(p=>p.embedded)
  assert(embedded.every(p=>p.angle===90&&p.depth===1))
  const lift=clips.mc_gs_return_impale.frames

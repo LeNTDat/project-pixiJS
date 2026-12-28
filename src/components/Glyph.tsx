@@ -33,6 +33,6 @@ export function Glyph({id}:{id:Channel|Status}){
 }
 export function MeterView({meter:m,compact=false}:{meter:Meter,compact?:boolean}){
   const c=config[m.key]
-  return <div title={c.name+' · '+c.effect}><Glyph id={m.key}/> {!compact&&c.name} {m.left?(m.left/1000).toFixed(1)+'s':Math.ceil(m.value)+'%'}
+  return <div title={c.name+' · '+c.effect}><Glyph id={m.key}/> {!compact&&c.name} {m.left?compact?(m.left/1000).toFixed(1)+'s':Math.ceil(m.left)+' ms':Math.ceil(m.value)+'%'}
     {!compact&&<progress max={m.left?c.duration:100} value={m.left||m.value}/>}</div>
 }

@@ -640,6 +640,7 @@ export class EnemyManager{
   e.skills.resetCooldowns();e.naturalCooldown=e.healDelay=0
   e.mp=e.stats.maxMana;e.stamina=e.stats.maxStamina
  }
+ onFeedback?:(enemy:Enemy,message:string,damage?:number,channels?:Record<string,number>)=>void
  onStrike:(attack:Strike)=>void=()=>{}
  spawn(c:Spawn,x:number,dev=false){
   const e=new Enemy(this.next++,c,x,dev)
@@ -727,11 +728,11 @@ export class EnemyManager{
   const seen=this.seen.get(a)??new Set<number>()
   if(seen.has(e.id))return
   this.seen.set(a,seen);seen.add(e.id)
-  if(a.accuracy!==undefined&&this.rng()*100>=a.accuracy)return
-  if(dodging(e.dodgeTime,e.stats)){e.brain.outcome='Dodge';if(!a.secondary)e.power?.dodge();return}
+  if(a.accuracy!==undefined&&this.rng()*100>=a.accuracy){this.onFeedback?.(e,'MISS');return}
+  if(dodging(e.dodgeTime,e.stats)){this.onFeedback?.(e,'DODGE');e.brain.outcome='Dodge';if(!a.secondary)e.power?.dodge();return}
   const front=(origin-e.x)*e.facing>=0
   const guard=e.guarding&&front
-  if(guard&&e.perfectAttempt&&e.frame+1===e.clip.guardActivation&&e.elapsed<80){e.brain.outcome='Perfect Block';if(!a.secondary)e.power?.block(true,a.raw,'vx' in a);return}
+  if(guard&&e.perfectAttempt&&e.frame+1===e.clip.guardActivation&&e.elapsed<80){this.onFeedback?.(e,'PERFECT BLOCK');e.brain.outcome='Perfect Block';if(!a.secondary)e.power?.block(true,a.raw,'vx' in a);return}
   if(guard)e.brain.outcome='Block'
   const s=e.power?.defend(e.stats)??e.stats,crit=this.rng()*100<(a.criticalChance??0)?(a.criticalDamage??150)/100:1
   const cost=e.immunity||e.lock||a.secondary&&a.secondary!=='Returning Blade'&&a.secondary!=='Multishot'&&a.secondary!=='Arcane Echo'?0:pressure[w]
@@ -760,6 +761,8 @@ export class EnemyManager{
   if(damage>0)e.hiddenUntil=0
   const hpBefore=e.hp
   e.hp=Math.max(0,e.hp-Math.round(damage));e.lastHit=this.time;e.hpDelay=5000
+  const lost=hpBefore-e.hp
+  const report=(statuses:string[]=[])=>this.onFeedback?.(e,[guard?'BLOCK':'',crit>1?'CRITICAL':'',...statuses].filter(Boolean).join(' '),lost,channels)
   if(!a.secondary){
    if(guard&&e.stamina>remaining)e.wear("shield",a)
    if(damage>0&&hpBefore>e.hp)e.wear("armor",a)
@@ -771,9 +774,11 @@ export class EnemyManager{
   }
   if(damage>0&&!a.secondary&&!("vx" in a)&&e.alive&&e.config.modifiers?.includes("EM12"))
    this.onEquipmentEcho(e,{due:this.time,source:"Thorned",amount:Math.min(hpBefore,Math.round(damage))*.1,type:"physical",x:e.x,radius:120})
-  if(!e.hp){this.die(e,a.owner==='player');return}
-  if(e.power?.live("kneel")){e.cancelSkill();e.cancelSwitch("Resurrection");e.play("idle","Revive");return}
+  if(!e.hp){report();this.die(e,a.owner==='player');return}
+  if(e.power?.live("kneel")){report();e.cancelSkill();e.cancelSwitch("Resurrection");e.play("idle","Revive");return}
+  const active=e.effects.meters.filter(m=>m.left).map(m=>m.key)
   if(damage>0){e.effects.hit(channels,a.buildup);e.playerStatusSource=a.owner==='player'}
+  report(e.effects.meters.filter(m=>m.left&&!active.includes(m.key)).map(m=>m.key.toUpperCase()))
   e.stamina=Math.min(remaining,e.stats.maxStamina)
   if(cost)e.regenDelay=1000
   if(e.lock)return
@@ -961,7 +966,9 @@ export class EnemyManager{
    const ally=cast.ally
    if(ally?.alive&&Math.abs(ally.x-e.x)<=d.geometry.rangePx){
     if(d.id==='shaman.healing'&&ally.hp<ally.stats.maxHealth*.7){
+     const before=ally.hp
      ally.hp=Math.min(ally.stats.maxHealth,ally.hp+ally.stats.maxHealth*.1)
+     this.onFeedback?.(ally,'HEAL',ally.hp-before,{heal:ally.hp-before})
      e.magicLog.heals++
      e.power?.recordCast()
     }
@@ -1212,10 +1219,12 @@ export class EnemyManager{
    const e=this.list[i],s=e.stats
    if(!e.ready)continue
    if(!e.alive){this.animate(e,ms,p,false);continue}
+   const parts=this.onFeedback&&e.effects.dotChannels(ms)
    const dot=e.effects.tick(ms)
    if(dot){
     const damage=e.power?.damage(dot)??dot
     if(damage>0){
+     this.onFeedback?.(e,'DOT',Math.min(e.hp,damage),parts)
      e.hp=Math.max(0,e.hp-damage)
      e.hpDelay=5000
      e.power?.survive()
@@ -1284,7 +1293,9 @@ export class EnemyManager{
      e.cast=Math.max(0,e.cast-ms)
      const ally=e.healing
      if(!e.cast&&ally?.alive&&!ally.removed&&ally.hp<.7*ally.stats.maxHealth&&Math.abs(ally.x-e.x)<=180){
-      ally.hp=Math.min(ally.stats.maxHealth,ally.hp+.1*ally.stats.maxHealth)
+      const before=ally.hp
+     ally.hp=Math.min(ally.stats.maxHealth,ally.hp+.1*ally.stats.maxHealth)
+     this.onFeedback?.(ally,'HEAL',ally.hp-before,{heal:ally.hp-before})
       this.skillImpacts.push({x:ally.x,y:-ally.tall*.5,started:this.time,healing:true,owner:e.id})
      }
      if(!e.cast)e.healing=undefined

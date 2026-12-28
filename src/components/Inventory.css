@@ -62,7 +62,7 @@
 .backpack-toolbar nav {gap:.45cqw}
 .inventory-panel .backpack-toolbar button {
   display:grid;place-items:center;padding:.25cqw .55cqw;
-  border-bottom:max(1px,.2cqw) solid transparent;
+  position:relative;inset:auto;width:auto;height:2.4cqw;border:0;
 }
 .backpack-tab-label {display:block;height:1.39cqw;width:auto;image-rendering:pixelated}
 .backpack-toolbar button[aria-pressed=false] .backpack-tab-label {
@@ -70,7 +70,7 @@
 }
 .inventory-panel .backpack-toolbar button:hover:not(:focus-visible) {outline:none}
 .backpack-toolbar button:hover .backpack-tab-label {opacity:1}
-.inventory-panel .backpack-toolbar button[aria-pressed=true] {border-bottom-color:#c49b62}
+.inventory-panel .backpack-toolbar button[aria-pressed=true]::after {content:'';position:absolute;inset:auto 0 0;height:max(2px,.2cqw);background:#edbd69}
 .backpack-grid {display:grid;grid-template-columns:repeat(4,8.33cqw);justify-content:center;gap:1.19cqw}
 .backpack-grid .item-cell {width:100%;position:relative;min-width:0}
 .backpack-grid .material-cell img {width:79%}

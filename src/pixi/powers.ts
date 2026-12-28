@@ -103,15 +103,19 @@ export class PowerState{
  get mpRate(){return (this.moving?1:1+this.n('CT03')*.15)*(this.mode===5?2:1)}
  get flow(){return 1-(this.live('rhythm')?this.val(11,.1,.125)*this.counts.rhythm:0)}
  get baseMagic(){return this.s.magicalDamageBonus+15*(this.m.baseScale??1)}
+ onHeal?:(amount:number)=>void
  heal(hp=0,mp=0,st=0){
   if(!this.v.health)return
+  const before=this.v.health
   this.v.health=Math.min(this.s.maxHealth,this.v.health+hp)
+  if(this.v.health>before)this.onHeal?.(this.v.health-before)
   this.v.mana=Math.min(this.s.maxMana,this.v.mana+mp)
   this.st.value=Math.min(this.st.settings.stMax,this.st.value+st)
  }
  activate(point:Point){
   const id=this.power,k='R'+id
-  if(!id||!this.v.health||powers[id-1].passive||this.cooldown[k]>this.time)return false
+  if(!id||!this.v.health||powers[id-1].passive)return false
+  if(this.cooldown[k]>this.time){this.a.onReject('Skill');return false}
   if(id===2){
    if(this.v.mana<this.s.maxMana/2){this.a.onReject('Mana');return false}
    this.v.mana-=this.s.maxMana/2;this.center={...point};this.magic=this.baseMagic

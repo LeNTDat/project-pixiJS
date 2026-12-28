@@ -1,6 +1,8 @@
+import {combatText} from './combatText'
+import type {Enemy} from './enemies'
 import {enemyView} from './enemyView'
 import {standardCell} from './standard'
-import { Assets, Container, Graphics, Sprite, Text, Rectangle, Texture } from 'pixi.js'
+import { Assets, Container, Graphics, Sprite, Rectangle, Texture } from 'pixi.js'
 import { body, targetBox, type Encounter, type Fighter, type Projectile } from './encounter'
 import { dodging, shots, type Box, type Owner } from './rules'
 
@@ -32,7 +34,8 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
   const debug = new Graphics()
   const flying = new Container()
   const sprites = new Map<Projectile, Sprite>()
-  const labels = new Map<Owner, { text: Text, time: number }>()
+  type Target=Owner|Enemy
+  const labels=combatText<Target>(front)
   back.addChild(dummy, marks)
   const enemies=enemyView(back)
   front.addChild(flying, debug)
@@ -44,20 +47,6 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
   dummy.rect(-10,-84,20,4).rect(-13,-62,26,4).rect(-13,-34,26,3).fill(0xf1ba72)
   dummy.rect(-11,-78,22,4).rect(-10,-55,20,20).fill(0x943d3c)
   dummy.rect(-7,-52,14,14).fill(0xffdd9d).rect(-4,-49,8,8).fill(0xc5453a)
-  function feedback(owner: Owner, message: string) {
-    let label = labels.get(owner)
-    if (!label) {
-      const text = new Text({ text: '', style: { fontFamily: 'monospace', fontSize: 11,
-        fontWeight: 'bold', stroke: { color: 0x101523, width: 2 }, fill: 0xffffff } })
-      text.anchor.set(.5,1)
-      front.addChild(text)
-      label = { text, time: 0 }
-      labels.set(owner,label)
-    }
-    label.text.style.fill = message.startsWith('CRIT') ? 0xffcb59 : 0xffffff
-    label.text.text = message
-    label.time = 850
-  }
   function render(arena: Encounter, player: Fighter, width: number, ground: number, scale: number,
     ms: number, flags: { hits: boolean, bodies: boolean, guard: boolean, projectiles: boolean }) {
     for (const layer of [back,front]) {
@@ -122,14 +111,11 @@ export function createArenaView(textures: Record<string, Texture>,gear:Record<st
       else sprite.position.set(Math.round(p.x), Math.round(p.y))
       if (flags.projectiles) debug.circle(p.x,p.y,spec.radius).stroke({color:0xffcd57,width:1})
     }
-    for (const [owner,label] of labels) {
-      label.time -= ms
-      label.text.visible = label.time > 0 && (owner==='player'||arena.enemies.dummy)
-      label.text.alpha = Math.min(1,Math.max(0,label.time/220))
-      const y = owner === 'player' ? player.y-player.height-4 : -100
-      label.text.position.set(owner === 'player' ? player.x : x,Math.max(-ground/scale+15,y-(850-label.time)/50))
-    }
+    const removed=(o:Target)=>typeof o==='object'?!arena.enemies.list.includes(o):o==='dummy'&&!arena.enemies.dummy
+    labels.update(ms,width/scale,ground/scale,removed,owner=>({
+      x:typeof owner==='object'?owner.x:owner==='player'?player.x:x,
+      y:typeof owner==='object'?-owner.tall-10:owner==='player'?player.y-player.height-8:-104
+    }))
   }
-  return { back, front, render, feedback, clear: () => labels.forEach(label => { label.time=0 }) }
+  return {back,front,render,feedback:labels.feedback,clear:labels.clear}
 }
-

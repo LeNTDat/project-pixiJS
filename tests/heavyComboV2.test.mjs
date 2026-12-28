@@ -4,7 +4,7 @@ import {clips,createCombat} from '../src/pixi/combat.ts'
 import {combos} from '../src/pixi/balance.ts'
 
 const expected={
- melee_2h:{ms:[950,800,1200],ground:[1,3],leap:[3]},
+ melee_2h:{ms:[950,800,1200],ground:[1,3],leap:[]},
  great_axe:{ms:[940,990,1150],ground:[1,2,3],leap:[]}
 }
 function socket(p){return [p.main,p.off,p.angle,p.depth]}

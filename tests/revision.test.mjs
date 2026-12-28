@@ -66,9 +66,9 @@ test('quotes fade, throttle independently and clear',()=>{
  q.reject('Mana',0);q.reject('Mana',999)
  assert.equal(q.start,0)
  q.reject('Stamina',999)
- assert.equal(q.sample(1000).text,'Out of Stamina!')
+ assert.equal(q.sample(1000).text,'Not enough stamina')
  q.reject('Mana',1000)
- assert.equal(q.sample(1000).text,'Out of Mana!')
+ assert.equal(q.sample(1000).text,'Not enough mana')
  assert(q.sample(2400).alpha<1)
  assert(!q.sample(2500))
  q.reject('Stamina',3000);q.clear();assert(!q.sample(3001))
@@ -85,7 +85,7 @@ test('final resource check honors blood pact and cooldown before rejection',()=>
  assert(!a.powers.activate({x:0,y:0}))
  a.powers.cooldown.R4=10000
  assert(!a.powers.activate({x:0,y:0}))
- assert.deepEqual(messages,['Mana','Stamina'])
+ assert.deepEqual(messages,['Mana','Stamina','Skill'])
 })
 test('greatsword windows, action wear, offhand lock and final strike',()=>{
  const a=arena(),events=[],wear=[]

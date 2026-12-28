@@ -28,6 +28,7 @@ export function dummyStats(config: Training) {
     physicalDefense: config.physical ?? stats.physicalDefense,
     ...config.profiles.dummy }
 }
+export const heavyGuard={perfectMs:150,durationMs:900,cooldownMs:3000} as const
 export class GuardWindow {
   start = -Infinity
   end = -Infinity
@@ -42,7 +43,7 @@ export class GuardWindow {
   reset() { this.release(); this.ready = 0 }
   active(time: number) { return time >= this.start && time < this.end }
 }
-export type Fighter = Point & { swing?:VisibleSwing,incapacitated?:boolean, aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number }, height: number }
+export type Fighter = Point & { swing?:VisibleSwing,incapacitated?:boolean, aim?: Point, arc?: number, facing: number, rollMs: number, guard: GuardItem, defense?: { item: GuardItem, window: GuardWindow, now: number, holdAt: number, heavy?: (perfect:boolean,offset:number)=>void, consumed?:boolean }, height: number }
 export type Projectile = Attack & Point & { source?:Enemy, material?:string, returnScale?:number, kind: Shot, vx: number, vy: number, gravity?:number, lifetime: number }
 export type Feedback = { id: number, target: Owner, message: string }
 export const initialVitals = (config: Training) => ({
@@ -145,6 +146,7 @@ export class Encounter {
   private attack = 0
   private clock = 0
   private rng: () => number
+  onFeedback?:(owner:Owner,message:string,damage:number,channels?:Record<string,number>)=>void
   private notify: (result: Feedback) => void
   private previous?: Point
   private bonus:NonNullable<Parameters<typeof derive>[2]>&{seal?:SealEffect;sealId?:string}={criticalChance:0,criticalDamage:0}
@@ -248,7 +250,7 @@ export class Encounter {
     this.shots.length = 0
   }
 
-  onReject:(kind:'Mana'|'Stamina')=>void=()=>{}
+  onReject:(kind:import('./resourceQuote').Rejection)=>void=()=>{}
   onWear:(event:WearEvent)=>void=()=>{}
   private comboId?:number
   private connected=false
@@ -334,11 +336,12 @@ export class Encounter {
   }
 
   private otherBlade:Blade|null=null
-  swing(next: Blade,lane=0) {
+  swing(next: Blade,lane=0,entry?:Blade) {
     if (!this.strike || !this.vitals.health) return
     const strike=lane&&this.parallelStrike?this.parallelStrike:this.strike
-    this.enemies.swing(strike,(lane?this.otherBlade:this.blade)??next,next,this.hand)
-    if (this.enemies.dummy && sweptBlade((lane?this.otherBlade:this.blade) ?? next, next, targetBox(this.dummyX))) this.contact(strike, 'dummy',undefined,0,next.hand)
+    const from=(lane?this.otherBlade:this.blade)??entry??next
+    this.enemies.swing(strike,from,next,this.hand)
+    if (this.enemies.dummy && sweptBlade(from, next, targetBox(this.dummyX))) this.contact(strike, 'dummy',undefined,0,next.hand)
     if(lane)this.otherBlade=next
     else this.blade = next
   }
@@ -359,7 +362,10 @@ export class Encounter {
     const defense = player?.defense
     const time = (defense?.now ?? 0) - ago
     const timed = defense?.window.active(time)
-    const item = defense ? (timed || time >= defense.holdAt ? defense.item : 'none') : player?.guard
+    const unavailable=defense?.heavy&&(time<defense.window.start||
+      time>=defense.window.start+heavyGuard.durationMs||this.stamina.value<=0)
+    const item=defense?.consumed||unavailable?'none':!defense?player?.guard:
+      timed||time>=defense.holdAt?defense.item:'none'
     const fx=this.effects[target]
     const gear=this.powers
     if(attack.hit.has(target)||attack.owner===target)return
@@ -382,8 +388,13 @@ export class Encounter {
     }
     const attempt=(source?.effects??this.effects[attack.owner]).active('blind')?{...profile,accuracy:(profile.accuracy??100)-40}:profile
     const hit = resolve(attempt, target, defenseStats, !!player && dodging(player.rollMs, stats),
-      item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard*gear.guardCost,player?this.bonus.mods?.guardScale:1)
+      item ?? 'none', !!front, this.rng, timed,this.stamina.value,this.stamina.settings.stGuard*gear.guardCost,defense?.heavy?1:player?this.bonus.mods?.guardScale:1,!!defense?.heavy)
     if (!hit) return
+    if(defense?.heavy&&(hit.result==='BLOCK'||hit.result==='GUARD')){
+      defense.consumed=true
+      const height='y' in attack?Number(attack.y):origin?.y
+      defense.heavy(hit.result==='BLOCK',height===undefined?0:height-(player?.y??0)+44)
+    }
     if(source)source.brain.outcome=hit.damage?'Hit':hit.result
     if(hit.spent)this.stamina.spend(hit.spent)
     if(player&&attack.staminaDamage&&hit.damage)
@@ -398,6 +409,7 @@ export class Encounter {
       }
       if(hit.push)hit.push*=gear.rigid?0:(1-gear.val(55,.5,.625))*(gear.m.S3>=4?.7:1)
     }
+    const activated:string[]=[]
     if(hit.damage&&hit.channels){
       const previous=fx.meters.filter(m=>m.left).map(m=>m.key)
       const variant=source?.config.profile
@@ -407,8 +419,10 @@ export class Encounter {
         if(variant==='Cyan')fx.build('slow')
       }
       if(attack.type==='physical'&&!attack.secondary)source?.absorb(Math.min(hit.damage,this.vitals[key]))
-      for(const m of fx.meters)if(m.left&&!previous.includes(m.key))
+      for(const m of fx.meters)if(m.left&&!previous.includes(m.key)){
+        activated.push(m.key.toUpperCase())
         this.notify({target,id:attack.id,message:m.key.toUpperCase()})
+      }
     }
     if(player&&hit.damage){
       this.hpDelay=5000
@@ -433,7 +447,7 @@ export class Encounter {
       this.connected=true
       this.onWear('weapon')
     }
-    if(player&&hit.result==='GUARD'&&hit.spent)this.onWear('shield')
+    if(player&&!defense?.heavy&&hit.result==='GUARD'&&hit.spent)this.onWear('shield')
     if(player&&hit.damage)this.onWear('armor')
     if(hit.push && this.vitals[key]){
       const x=player?.x??this.dummyX
@@ -441,6 +455,9 @@ export class Encounter {
       if(sign)this.impulses.push({target,distance:sign*hit.push,age:0})
     }
     const message = (hit.critical?'CRIT ':'')+hit.result + (hit.damage ? ' −' + hit.damage : '') + (!this.vitals[key] ? ' · KO' : '')
+    const result=hit.result==='BLOCK'?'PERFECT BLOCK':hit.result==='GUARD'?'BLOCK':hit.result==='HIT'?'':hit.result
+    const caption=[hit.critical?'CRITICAL':'',result,...activated].filter(Boolean).join(' ')
+    this.onFeedback?.(target,caption,Math.min(beforeHP,hit.damage),hit.channels)
     this.notify({ target, id: attack.id, message })
     if (!this.vitals[key]) {
       fx.clear()
@@ -460,8 +477,10 @@ export class Encounter {
       const fx=this.effects[side]
       // Count the full delay from the last damaging instant, even across a long frame.
       const dotTime=Math.min(ms,Math.max(fx.remaining('poison'),fx.fire?fx.remaining('ignite'):0))
+      const parts=this.onFeedback&&fx.dotChannels(ms)
       const raw=fx.tick(ms),damage=side==='player'&&raw?this.sealAura.absorb(this.powers.damage(raw),this.vitals.health/this.stats.maxHealth,this.enemies.time):raw
       if(damage){
+        this.onFeedback?.(side,'DOT',Math.min(this.vitals[key],damage),parts)
         this.vitals[key]=Math.max(0,this.vitals[key]-damage)
         if(side==='dummy'&&!this.vitals[key])this.powers.kill()
         if(side==='player'){this.hpDelay=5000+dotTime;this.powers.survive()}

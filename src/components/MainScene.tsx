@@ -7,7 +7,7 @@ import InventoryPanel from './Inventory'
 import { useStoreData } from '../stores/storeData'
 import { equipment } from '../pixi/inventory'
 import CharacterStatus from './CharacterStatus'
-import { PlayerHUD } from './PlayerHUD'
+import { PlayerHUD, PlayerResources } from './PlayerHUD'
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
@@ -70,8 +70,12 @@ export default function MainScene() {
         }}>Auto Spawn: {autoSpawn?'ON':'OFF'}</button>}
       <DisplaySettings kit={kit} />
       {Enemies&&<Suspense><Enemies/></Suspense>}
-      {Setup&&<Suspense><Setup/></Suspense>}
-      <PlayerHUD /><PowerHUD />{Lab&&<Suspense><Lab locked={locked}/></Suspense>}
+      <PlayerHUD />
+      <section className="hud-stack">
+        <div className="hud-player"><PlayerResources /><PowerHUD /></div>
+        {Setup&&<Suspense><Setup/></Suspense>}
+      </section>
+      {Lab&&<Suspense><Lab locked={locked}/></Suspense>}
       {panel==='KeyM'&&<div className="world-atlas" role="dialog" aria-label="World Map" onContextMenu={e=>e.preventDefault()}>
         <img src={worldMap} alt="World Map" draggable={false}/>
       </div>}

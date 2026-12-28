@@ -254,7 +254,7 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
     get frame() { return frame },
     get elapsedMs(){return elapsed},
     get boundaries(){return ends as readonly number[]},
-    press({ main, motion }: Equipment, gameplay = gameplayDefaults) {
+    press({ main, motion }: Equipment, gameplay = gameplayDefaults, finisher=false) {
       if ((active&&!holding) || (holding&&(main!==weapon||clock()>=deadline)) || (main === 'crossbow' && !loaded)) return
       holding=false
       active=null
@@ -263,12 +263,13 @@ export function createCombat(emit: (event: CombatEvent) => void, onPose?: (clip:
       // Keep the same immutable settings for draw/release and fire/reload.
       queuedReturn=undefined
       settings = gameplay
-      const index=main===weapon&&clock()<deadline?nextStep:0
+      const index=finisher&&Object.hasOwn(combos,main)?combos[main as keyof typeof combos].steps.length-1:
+        main===weapon&&clock()<deadline?nextStep:0
       weapon=main
       const profile = Object.hasOwn(combos,main)?main as keyof typeof combos:undefined
       if (profile) {
         sequence=combos[profile]
-        if(!index)comboId++
+        if(!index||finisher)comboId++
         stepIndex=index;segment=0
         nextStep=deadline=0
         startStep()

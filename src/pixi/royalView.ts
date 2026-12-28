@@ -168,7 +168,9 @@ export function royalView(root:Container,icons:Record<string,Texture>,body:Sprit
     if(upper)upper.scale.x=Math.max(.65,Math.hypot(elbow[0]-x,elbow[1]-y)/14)
     if(sleeve)sleeve.scale.x=Math.max(.55,Math.hypot(hand[0]-elbow[0],hand[1]-elbow[1])/13)
    }
-   put(k+'Hand',hands,back?'farGlove':'glove',hand,f,pose.joints&&!back?undefined:plane)
+   // The support hand wraps around the front of the shaft once it clears the body.
+   const wrapsGrip=back&&(('phase' in pose&&'back' in pose&&!pose.back)||('wrapGrip' in pose&&pose.wrapGrip))
+   put(k+'Hand',hands,back?'farGlove':'glove',hand,f,pose.joints&&(!back||wrapsGrip)?undefined:plane)
   }
   limb(true,block?[off.x,off.y]:offHand)
   for(const back of [true,false]){
@@ -224,6 +226,15 @@ export function royalView(root:Container,icons:Record<string,Texture>,body:Sprit
   }else put('helmet',head,'helm',headCenter,0,near)
   limb(false,mainHand)
   put('pauldron',chest,'shoulder',at(neck,-3,5),0,front)
+  if('wrapGrip' in pose&&pose.wrapGrip){
+   // Impale only. The boots and torso have now been inserted before the
+   // bare near arm. Bring the blade forward, then dress the gripping arm.
+   root.addChild(weapon,near)
+   for(const key of ['farHand','nearUpper','nearSleeve','pauldron','nearHand']){
+    const layer=layers.get(key)
+    if(layer?.parent===root)root.addChild(layer)
+   }
+  }
  }
  function drawLocomotion(kit:Equipment,gait:ArmorGait,index:number,pose:ArmorPose,
   planes:{farLeg:Sprite,farFoot:Sprite,core:Sprite,nearLeg:Sprite,nearArm:Sprite},holding:boolean,backward:boolean,dx:number,dy:number){

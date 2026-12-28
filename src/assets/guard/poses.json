@@ -1,0 +1,4421 @@
+{
+  "great_hammer": [
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        42,
+        67
+      ],
+      "main": [
+        42,
+        67
+      ],
+      "off": [
+        58,
+        62
+      ],
+      "angle": 170,
+      "lean": -2,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          43,
+          53
+        ],
+        [
+          48,
+          53
+        ]
+      ],
+      "shoulder": [
+        48,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 0,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 170,
+      "side": "near",
+      "impact": [
+        -25,
+        79
+      ],
+      "edge": 9
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        42,
+        67
+      ],
+      "main": [
+        42,
+        67
+      ],
+      "off": [
+        57,
+        61
+      ],
+      "angle": 170,
+      "lean": -3,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          39,
+          53
+        ],
+        [
+          45,
+          54
+        ]
+      ],
+      "shoulder": [
+        47,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 1,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 170,
+      "side": "near",
+      "impact": [
+        -25,
+        79
+      ],
+      "edge": 9
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        43,
+        64
+      ],
+      "main": [
+        43,
+        64
+      ],
+      "off": [
+        55,
+        60
+      ],
+      "angle": 167,
+      "lean": -4,
+      "dip": 4,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          34,
+          53
+        ],
+        [
+          42,
+          55
+        ]
+      ],
+      "shoulder": [
+        46,
+        43
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 2,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 167,
+      "side": "near",
+      "impact": [
+        -23,
+        79
+      ],
+      "edge": 9
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        46,
+        57
+      ],
+      "main": [
+        46,
+        57
+      ],
+      "off": [
+        57,
+        53
+      ],
+      "angle": 161,
+      "lean": -3,
+      "dip": 5,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          33,
+          51
+        ],
+        [
+          43,
+          56
+        ]
+      ],
+      "shoulder": [
+        47,
+        44
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 3,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 161,
+      "side": "near",
+      "impact": [
+        -18,
+        79
+      ],
+      "edge": 12
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        49,
+        49
+      ],
+      "main": [
+        48,
+        49
+      ],
+      "off": [
+        59,
+        44
+      ],
+      "angle": 154,
+      "lean": -2,
+      "dip": 5,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          34,
+          52
+        ],
+        [
+          55,
+          57
+        ]
+      ],
+      "shoulder": [
+        48,
+        44
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 4,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 154,
+      "side": "near",
+      "impact": [
+        -12,
+        79
+      ],
+      "edge": 14
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        53,
+        39
+      ],
+      "main": [
+        51,
+        41
+      ],
+      "off": [
+        60,
+        34
+      ],
+      "angle": 144,
+      "lean": 0,
+      "dip": 4,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          57,
+          54
+        ],
+        [
+          67,
+          46
+        ]
+      ],
+      "shoulder": [
+        50,
+        43
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 5,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 144,
+      "side": "near",
+      "impact": [
+        -2,
+        79
+      ],
+      "edge": 17
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        58,
+        29
+      ],
+      "main": [
+        55,
+        33
+      ],
+      "off": [
+        63,
+        24
+      ],
+      "angle": 131,
+      "lean": 2,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          44
+        ],
+        [
+          68,
+          37
+        ]
+      ],
+      "shoulder": [
+        52,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 6,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 131,
+      "side": "near",
+      "impact": [
+        13,
+        80
+      ],
+      "edge": 20
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        64,
+        22
+      ],
+      "main": [
+        61,
+        28
+      ],
+      "off": [
+        66,
+        18
+      ],
+      "angle": 116,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          42
+        ],
+        [
+          66,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 7,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 116,
+      "side": "near",
+      "impact": [
+        34,
+        83
+      ],
+      "edge": 24
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        69,
+        18
+      ],
+      "main": [
+        67,
+        27
+      ],
+      "off": [
+        70,
+        15
+      ],
+      "angle": 102,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          40
+        ],
+        [
+          63,
+          27
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 8,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 102,
+      "side": "near",
+      "impact": [
+        55,
+        85
+      ],
+      "edge": 26
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        73,
+        19
+      ],
+      "main": [
+        72,
+        29
+      ],
+      "off": [
+        73,
+        17
+      ],
+      "angle": 94,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          39
+        ],
+        [
+          65,
+          28
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 9,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 94,
+      "side": "near",
+      "impact": [
+        68,
+        87
+      ],
+      "edge": 36
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        76,
+        22
+      ],
+      "main": [
+        76,
+        33
+      ],
+      "off": [
+        76,
+        21
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          39
+        ],
+        [
+          66,
+          31
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 10,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        76,
+        90
+      ],
+      "edge": 42
+    },
+    {
+      "phase": "Entry",
+      "ms": 33,
+      "mount": [
+        78,
+        25
+      ],
+      "main": [
+        78,
+        36
+      ],
+      "off": [
+        78,
+        24
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          38
+        ],
+        [
+          67,
+          33
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 11,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        78,
+        93
+      ],
+      "edge": 44
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        79,
+        26
+      ],
+      "main": [
+        79,
+        37
+      ],
+      "off": [
+        79,
+        25
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          39
+        ],
+        [
+          67,
+          33
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 12,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 45
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        79,
+        26
+      ],
+      "main": [
+        79,
+        36
+      ],
+      "off": [
+        79,
+        24
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          38
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 13,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 45
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        78,
+        26
+      ],
+      "main": [
+        78,
+        37
+      ],
+      "off": [
+        78,
+        25
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          39
+        ],
+        [
+          67,
+          34
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 14,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        78,
+        94
+      ],
+      "edge": 44
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        77,
+        26
+      ],
+      "main": [
+        77,
+        37
+      ],
+      "off": [
+        77,
+        25
+      ],
+      "angle": 90,
+      "lean": 1,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          40
+        ],
+        [
+          66,
+          33
+        ]
+      ],
+      "shoulder": [
+        51,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 15,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        77,
+        94
+      ],
+      "edge": 43
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        79,
+        26
+      ],
+      "main": [
+        79,
+        37
+      ],
+      "off": [
+        79,
+        25
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          39
+        ],
+        [
+          67,
+          33
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 16,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 45
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        78,
+        24
+      ],
+      "main": [
+        78,
+        34
+      ],
+      "off": [
+        78,
+        22
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          37
+        ],
+        [
+          67,
+          31
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 17,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        78,
+        92
+      ],
+      "edge": 44
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        74,
+        20
+      ],
+      "main": [
+        73,
+        29
+      ],
+      "off": [
+        74,
+        17
+      ],
+      "angle": 94,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          38
+        ],
+        [
+          65,
+          28
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 18,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 94,
+      "side": "near",
+      "impact": [
+        69,
+        88
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        69,
+        19
+      ],
+      "main": [
+        67,
+        27
+      ],
+      "off": [
+        70,
+        15
+      ],
+      "angle": 104,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          39
+        ],
+        [
+          63,
+          27
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 19,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 104,
+      "side": "near",
+      "impact": [
+        53,
+        85
+      ],
+      "edge": 26
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        62,
+        23
+      ],
+      "main": [
+        59,
+        29
+      ],
+      "off": [
+        64,
+        19
+      ],
+      "angle": 117,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          41
+        ],
+        [
+          66,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 20,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 117,
+      "side": "near",
+      "impact": [
+        31,
+        84
+      ],
+      "edge": 22
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        56,
+        31
+      ],
+      "main": [
+        53,
+        35
+      ],
+      "off": [
+        61,
+        26
+      ],
+      "angle": 132,
+      "lean": 0,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          61,
+          46
+        ],
+        [
+          67,
+          39
+        ]
+      ],
+      "shoulder": [
+        50,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 21,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 132,
+      "side": "near",
+      "impact": [
+        10,
+        82
+      ],
+      "edge": 18
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        51,
+        42
+      ],
+      "main": [
+        49,
+        43
+      ],
+      "off": [
+        59,
+        37
+      ],
+      "angle": 148,
+      "lean": -2,
+      "dip": 4,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          48,
+          57
+        ],
+        [
+          63,
+          50
+        ]
+      ],
+      "shoulder": [
+        48,
+        43
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 22,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 148,
+      "side": "near",
+      "impact": [
+        -7,
+        78
+      ],
+      "edge": 16
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        46,
+        54
+      ],
+      "main": [
+        46,
+        54
+      ],
+      "off": [
+        57,
+        50
+      ],
+      "angle": 160,
+      "lean": -3,
+      "dip": 4,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          33,
+          50
+        ],
+        [
+          44,
+          56
+        ]
+      ],
+      "shoulder": [
+        47,
+        43
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 23,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 160,
+      "side": "near",
+      "impact": [
+        -18,
+        77
+      ],
+      "edge": 12
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        43,
+        62
+      ],
+      "main": [
+        43,
+        62
+      ],
+      "off": [
+        55,
+        60
+      ],
+      "angle": 167,
+      "lean": -3,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          34,
+          51
+        ],
+        [
+          42,
+          54
+        ]
+      ],
+      "shoulder": [
+        47,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 24,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 167,
+      "side": "near",
+      "impact": [
+        -23,
+        77
+      ],
+      "edge": 9
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        42,
+        66
+      ],
+      "main": [
+        42,
+        66
+      ],
+      "off": [
+        57,
+        61
+      ],
+      "angle": 170,
+      "lean": -2,
+      "dip": 1,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          39,
+          52
+        ],
+        [
+          46,
+          53
+        ]
+      ],
+      "shoulder": [
+        48,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 25,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 170,
+      "side": "near",
+      "impact": [
+        -25,
+        78
+      ],
+      "edge": 9
+    },
+    {
+      "phase": "Recovery",
+      "ms": 33,
+      "mount": [
+        42,
+        67
+      ],
+      "main": [
+        42,
+        67
+      ],
+      "off": [
+        58,
+        62
+      ],
+      "angle": 170,
+      "lean": -2,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          43,
+          53
+        ],
+        [
+          48,
+          53
+        ]
+      ],
+      "shoulder": [
+        48,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 26,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 170,
+      "side": "near",
+      "impact": [
+        -25,
+        79
+      ],
+      "edge": 9
+    }
+  ],
+  "melee_2h": [
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        66,
+        45
+      ],
+      "main": [
+        66,
+        45
+      ],
+      "off": [
+        55,
+        65
+      ],
+      "angle": -155,
+      "lean": 0,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          54,
+          52
+        ],
+        [
+          49,
+          52
+        ]
+      ],
+      "shoulder": [
+        50,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 27,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -155,
+      "side": "near",
+      "impact": [
+        -1,
+        14
+      ],
+      "edge": 28
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        66,
+        42
+      ],
+      "main": [
+        66,
+        42
+      ],
+      "off": [
+        58,
+        56
+      ],
+      "angle": -148,
+      "lean": 1,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          56,
+          52
+        ],
+        [
+          45,
+          51
+        ]
+      ],
+      "shoulder": [
+        51,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 28,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -148,
+      "side": "near",
+      "impact": [
+        3,
+        3
+      ],
+      "edge": 28
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        64,
+        38
+      ],
+      "main": [
+        64,
+        38
+      ],
+      "off": [
+        65,
+        48
+      ],
+      "angle": -130,
+      "lean": 2,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          60,
+          51
+        ],
+        [
+          53,
+          55
+        ]
+      ],
+      "shoulder": [
+        52,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 29,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -130,
+      "side": "near",
+      "impact": [
+        16,
+        -19
+      ],
+      "edge": 24
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        63,
+        34
+      ],
+      "main": [
+        63,
+        34
+      ],
+      "off": [
+        64,
+        44
+      ],
+      "angle": -98,
+      "lean": 3,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          48
+        ],
+        [
+          55,
+          55
+        ]
+      ],
+      "shoulder": [
+        53,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 30,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -98,
+      "side": "near",
+      "impact": [
+        53,
+        -39
+      ],
+      "edge": 26
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        64,
+        32
+      ],
+      "main": [
+        64,
+        32
+      ],
+      "off": [
+        59,
+        40
+      ],
+      "angle": -58,
+      "lean": 4,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          46
+        ],
+        [
+          58,
+          54
+        ]
+      ],
+      "shoulder": [
+        54,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 31,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -58,
+      "side": "near",
+      "impact": [
+        103,
+        -31
+      ],
+      "edge": 54
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        68,
+        31
+      ],
+      "main": [
+        68,
+        31
+      ],
+      "off": [
+        58,
+        34
+      ],
+      "angle": -15,
+      "lean": 5,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          66,
+          45
+        ],
+        [
+          72,
+          37
+        ]
+      ],
+      "shoulder": [
+        55,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 32,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -15,
+      "side": "near",
+      "impact": [
+        139,
+        12
+      ],
+      "edge": 90
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        70,
+        28
+      ],
+      "main": [
+        71,
+        28
+      ],
+      "off": [
+        63,
+        25
+      ],
+      "angle": 25,
+      "lean": 4,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          40
+        ],
+        [
+          70,
+          36
+        ]
+      ],
+      "shoulder": [
+        54,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 33,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 25,
+      "side": "near",
+      "impact": [
+        137,
+        59
+      ],
+      "edge": 87
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        72,
+        23
+      ],
+      "main": [
+        74,
+        26
+      ],
+      "off": [
+        69,
+        18
+      ],
+      "angle": 58,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          36
+        ],
+        [
+          67,
+          31
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 34,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 58,
+      "side": "near",
+      "impact": [
+        111,
+        86
+      ],
+      "edge": 61
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        73,
+        19
+      ],
+      "main": [
+        74,
+        25
+      ],
+      "off": [
+        73,
+        17
+      ],
+      "angle": 80,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          34
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 35,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 80,
+      "side": "near",
+      "impact": [
+        86,
+        92
+      ],
+      "edge": 39
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        74,
+        19
+      ],
+      "main": [
+        74,
+        25
+      ],
+      "off": [
+        74,
+        17
+      ],
+      "angle": 90,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          34
+        ],
+        [
+          65,
+          28
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 36,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        74,
+        93
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        74,
+        20
+      ],
+      "main": [
+        74,
+        26
+      ],
+      "off": [
+        74,
+        18
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          34
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 37,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        74,
+        94
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        74,
+        20
+      ],
+      "main": [
+        74,
+        25
+      ],
+      "off": [
+        74,
+        17
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          62,
+          33
+        ],
+        [
+          65,
+          28
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 38,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        74,
+        94
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        73,
+        20
+      ],
+      "main": [
+        73,
+        26
+      ],
+      "off": [
+        73,
+        18
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          35
+        ],
+        [
+          64,
+          29
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 39,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        73,
+        94
+      ],
+      "edge": 36
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        72,
+        20
+      ],
+      "main": [
+        72,
+        26
+      ],
+      "off": [
+        72,
+        18
+      ],
+      "angle": 90,
+      "lean": 1,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          62,
+          35
+        ],
+        [
+          63,
+          29
+        ]
+      ],
+      "shoulder": [
+        51,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 40,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        72,
+        94
+      ],
+      "edge": 35
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        74,
+        20
+      ],
+      "main": [
+        74,
+        26
+      ],
+      "off": [
+        74,
+        18
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          34
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 41,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        74,
+        94
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        73,
+        18
+      ],
+      "main": [
+        73,
+        24
+      ],
+      "off": [
+        73,
+        16
+      ],
+      "angle": 87,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          33
+        ],
+        [
+          65,
+          28
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 42,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 87,
+      "side": "near",
+      "impact": [
+        77,
+        92
+      ],
+      "edge": 37
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        72,
+        23
+      ],
+      "main": [
+        74,
+        27
+      ],
+      "off": [
+        70,
+        19
+      ],
+      "angle": 62,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          36
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 43,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 62,
+      "side": "near",
+      "impact": [
+        107,
+        88
+      ],
+      "edge": 57
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        70,
+        30
+      ],
+      "main": [
+        71,
+        30
+      ],
+      "off": [
+        63,
+        27
+      ],
+      "angle": 22,
+      "lean": 4,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          41
+        ],
+        [
+          68,
+          37
+        ]
+      ],
+      "shoulder": [
+        54,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 44,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 22,
+      "side": "near",
+      "impact": [
+        139,
+        58
+      ],
+      "edge": 88
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        66,
+        34
+      ],
+      "main": [
+        66,
+        34
+      ],
+      "off": [
+        58,
+        38
+      ],
+      "angle": -28,
+      "lean": 4,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          47
+        ],
+        [
+          69,
+          43
+        ]
+      ],
+      "shoulder": [
+        54,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 45,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -28,
+      "side": "near",
+      "impact": [
+        131,
+        -1
+      ],
+      "edge": 82
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        63,
+        35
+      ],
+      "main": [
+        63,
+        35
+      ],
+      "off": [
+        62,
+        45
+      ],
+      "angle": -82,
+      "lean": 3,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          62,
+          49
+        ],
+        [
+          51,
+          54
+        ]
+      ],
+      "shoulder": [
+        53,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 46,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -82,
+      "side": "near",
+      "impact": [
+        73,
+        -38
+      ],
+      "edge": 28
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        63,
+        38
+      ],
+      "main": [
+        63,
+        38
+      ],
+      "off": [
+        65,
+        48
+      ],
+      "angle": -124,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          58,
+          51
+        ],
+        [
+          52,
+          54
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 47,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -124,
+      "side": "near",
+      "impact": [
+        22,
+        -23
+      ],
+      "edge": 22
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        65,
+        42
+      ],
+      "main": [
+        65,
+        42
+      ],
+      "off": [
+        58,
+        56
+      ],
+      "angle": -147,
+      "lean": 1,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          56,
+          52
+        ],
+        [
+          45,
+          51
+        ]
+      ],
+      "shoulder": [
+        51,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 48,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -147,
+      "side": "near",
+      "impact": [
+        3,
+        2
+      ],
+      "edge": 26
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        66,
+        45
+      ],
+      "main": [
+        66,
+        45
+      ],
+      "off": [
+        55,
+        65
+      ],
+      "angle": -155,
+      "lean": 0,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          54,
+          52
+        ],
+        [
+          49,
+          52
+        ]
+      ],
+      "shoulder": [
+        50,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 49,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -155,
+      "side": "near",
+      "impact": [
+        -1,
+        14
+      ],
+      "edge": 28
+    }
+  ],
+  "great_axe": [
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        66,
+        45
+      ],
+      "main": [
+        66,
+        45
+      ],
+      "off": [
+        55,
+        63
+      ],
+      "angle": -151,
+      "lean": 0,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          54,
+          52
+        ],
+        [
+          47,
+          52
+        ]
+      ],
+      "shoulder": [
+        50,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 50,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -151,
+      "side": "near",
+      "impact": [
+        6,
+        12
+      ],
+      "edge": 31
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        65,
+        43
+      ],
+      "main": [
+        65,
+        43
+      ],
+      "off": [
+        59,
+        56
+      ],
+      "angle": -144,
+      "lean": 1,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          56,
+          53
+        ],
+        [
+          46,
+          52
+        ]
+      ],
+      "shoulder": [
+        51,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 51,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -144,
+      "side": "near",
+      "impact": [
+        9,
+        2
+      ],
+      "edge": 30
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        63,
+        39
+      ],
+      "main": [
+        63,
+        39
+      ],
+      "off": [
+        67,
+        48
+      ],
+      "angle": -127,
+      "lean": 2,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          59,
+          52
+        ],
+        [
+          56,
+          56
+        ]
+      ],
+      "shoulder": [
+        52,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 52,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -127,
+      "side": "near",
+      "impact": [
+        21,
+        -16
+      ],
+      "edge": 26
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        63,
+        35
+      ],
+      "main": [
+        63,
+        35
+      ],
+      "off": [
+        65,
+        47
+      ],
+      "angle": -101,
+      "lean": 3,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          49
+        ],
+        [
+          54,
+          56
+        ]
+      ],
+      "shoulder": [
+        53,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 53,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -101,
+      "side": "near",
+      "impact": [
+        50,
+        -33
+      ],
+      "edge": 29
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        65,
+        31
+      ],
+      "main": [
+        65,
+        30
+      ],
+      "off": [
+        61,
+        41
+      ],
+      "angle": -67,
+      "lean": 4,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          66,
+          44
+        ],
+        [
+          59,
+          55
+        ]
+      ],
+      "shoulder": [
+        54,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 54,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -67,
+      "side": "near",
+      "impact": [
+        92,
+        -33
+      ],
+      "edge": 56
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        68,
+        28
+      ],
+      "main": [
+        71,
+        27
+      ],
+      "off": [
+        60,
+        32
+      ],
+      "angle": -25,
+      "lean": 5,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          67,
+          40
+        ],
+        [
+          72,
+          39
+        ]
+      ],
+      "shoulder": [
+        55,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 55,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -25,
+      "side": "near",
+      "impact": [
+        131,
+        -1
+      ],
+      "edge": 86
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        70,
+        26
+      ],
+      "main": [
+        75,
+        27
+      ],
+      "off": [
+        63,
+        24
+      ],
+      "angle": 17,
+      "lean": 4,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          66,
+          37
+        ],
+        [
+          69,
+          35
+        ]
+      ],
+      "shoulder": [
+        54,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 56,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 17,
+      "side": "near",
+      "impact": [
+        136,
+        46
+      ],
+      "edge": 82
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        73,
+        23
+      ],
+      "main": [
+        77,
+        29
+      ],
+      "off": [
+        70,
+        19
+      ],
+      "angle": 53,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          35
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 57,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 53,
+      "side": "near",
+      "impact": [
+        115,
+        78
+      ],
+      "edge": 64
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        76,
+        21
+      ],
+      "main": [
+        78,
+        31
+      ],
+      "off": [
+        76,
+        19
+      ],
+      "angle": 79,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          36
+        ],
+        [
+          66,
+          29
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 58,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 79,
+      "side": "near",
+      "impact": [
+        89,
+        89
+      ],
+      "edge": 43
+    },
+    {
+      "phase": "Entry",
+      "ms": 32,
+      "mount": [
+        78,
+        23
+      ],
+      "main": [
+        78,
+        34
+      ],
+      "off": [
+        78,
+        22
+      ],
+      "angle": 90,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          38
+        ],
+        [
+          68,
+          31
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 59,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        78,
+        92
+      ],
+      "edge": 34
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        79,
+        25
+      ],
+      "main": [
+        79,
+        36
+      ],
+      "off": [
+        79,
+        24
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          38
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 60,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 35
+    },
+    {
+      "phase": "Ready",
+      "ms": 240,
+      "mount": [
+        79,
+        25
+      ],
+      "main": [
+        79,
+        35
+      ],
+      "off": [
+        79,
+        23
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          38
+        ],
+        [
+          67,
+          31
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 61,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 35
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        78,
+        25
+      ],
+      "main": [
+        78,
+        36
+      ],
+      "off": [
+        78,
+        24
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          39
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 62,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        78,
+        94
+      ],
+      "edge": 34
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        77,
+        25
+      ],
+      "main": [
+        77,
+        36
+      ],
+      "off": [
+        77,
+        24
+      ],
+      "angle": 90,
+      "lean": 1,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -7,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          39
+        ],
+        [
+          66,
+          33
+        ]
+      ],
+      "shoulder": [
+        51,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 63,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        77,
+        94
+      ],
+      "edge": 33
+    },
+    {
+      "phase": "Impact",
+      "ms": 36,
+      "mount": [
+        79,
+        25
+      ],
+      "main": [
+        79,
+        36
+      ],
+      "off": [
+        79,
+        24
+      ],
+      "angle": 90,
+      "lean": 2,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          38
+        ],
+        [
+          67,
+          32
+        ]
+      ],
+      "shoulder": [
+        52,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 64,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": true,
+      "farAngle": 90,
+      "side": "near",
+      "impact": [
+        79,
+        94
+      ],
+      "edge": 35
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        77,
+        22
+      ],
+      "main": [
+        78,
+        33
+      ],
+      "off": [
+        77,
+        21
+      ],
+      "angle": 87,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          37
+        ],
+        [
+          67,
+          31
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 65,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 87,
+      "side": "near",
+      "impact": [
+        81,
+        91
+      ],
+      "edge": 36
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        74,
+        23
+      ],
+      "main": [
+        77,
+        29
+      ],
+      "off": [
+        72,
+        19
+      ],
+      "angle": 63,
+      "lean": 3,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          64,
+          35
+        ],
+        [
+          67,
+          31
+        ]
+      ],
+      "shoulder": [
+        53,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 66,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 63,
+      "side": "near",
+      "impact": [
+        105,
+        84
+      ],
+      "edge": 56
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        70,
+        26
+      ],
+      "main": [
+        74,
+        27
+      ],
+      "off": [
+        63,
+        23
+      ],
+      "angle": 21,
+      "lean": 4,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          37
+        ],
+        [
+          68,
+          34
+        ]
+      ],
+      "shoulder": [
+        54,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 67,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": 21,
+      "side": "near",
+      "impact": [
+        134,
+        51
+      ],
+      "edge": 80
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        66,
+        31
+      ],
+      "main": [
+        67,
+        31
+      ],
+      "off": [
+        56,
+        36
+      ],
+      "angle": -27,
+      "lean": 4,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -4,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          65,
+          44
+        ],
+        [
+          68,
+          36
+        ]
+      ],
+      "shoulder": [
+        54,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 68,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -27,
+      "side": "near",
+      "impact": [
+        127,
+        0
+      ],
+      "edge": 84
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        63,
+        35
+      ],
+      "main": [
+        63,
+        35
+      ],
+      "off": [
+        61,
+        47
+      ],
+      "angle": -80,
+      "lean": 3,
+      "dip": 3,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          63,
+          49
+        ],
+        [
+          49,
+          54
+        ]
+      ],
+      "shoulder": [
+        53,
+        42
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 69,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -80,
+      "side": "near",
+      "impact": [
+        75,
+        -33
+      ],
+      "edge": 43
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        62,
+        39
+      ],
+      "main": [
+        62,
+        39
+      ],
+      "off": [
+        66,
+        48
+      ],
+      "angle": -120,
+      "lean": 2,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -2,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          58,
+          52
+        ],
+        [
+          54,
+          55
+        ]
+      ],
+      "shoulder": [
+        52,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 70,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -120,
+      "side": "near",
+      "impact": [
+        28,
+        -21
+      ],
+      "edge": 23
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        65,
+        43
+      ],
+      "main": [
+        65,
+        43
+      ],
+      "off": [
+        59,
+        56
+      ],
+      "angle": -144,
+      "lean": 1,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          55,
+          53
+        ],
+        [
+          46,
+          51
+        ]
+      ],
+      "shoulder": [
+        51,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 71,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -144,
+      "side": "near",
+      "impact": [
+        9,
+        2
+      ],
+      "edge": 30
+    },
+    {
+      "phase": "Recovery",
+      "ms": 32,
+      "mount": [
+        66,
+        45
+      ],
+      "main": [
+        66,
+        45
+      ],
+      "off": [
+        55,
+        63
+      ],
+      "angle": -151,
+      "lean": 0,
+      "dip": 0,
+      "stance": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          54,
+          52
+        ],
+        [
+          47,
+          52
+        ]
+      ],
+      "shoulder": [
+        50,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 72,
+      "depth": 1,
+      "back": true,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -151,
+      "side": "near",
+      "impact": [
+        6,
+        12
+      ],
+      "edge": 31
+    }
+  ],
+  "polearm": [
+    {
+      "main": [
+        68,
+        48
+      ],
+      "off": [
+        58,
+        51
+      ],
+      "angle": -18,
+      "lean": 1,
+      "dip": 0,
+      "stance": [
+        0,
+        1,
+        -1,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          55,
+          52
+        ],
+        [
+          44,
+          49
+        ]
+      ],
+      "shoulder": [
+        51,
+        39
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 73,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -18,
+      "side": "near",
+      "impact": [
+        144.0845213036123,
+        23.278640450004207
+      ]
+    },
+    {
+      "main": [
+        69,
+        46
+      ],
+      "off": [
+        61,
+        54
+      ],
+      "angle": -44,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          57,
+          52
+        ],
+        [
+          47,
+          52
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 74,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -44,
+      "side": "near",
+      "impact": [
+        126.5471840270921,
+        -9.57266963671978
+      ]
+    },
+    {
+      "main": [
+        71,
+        43
+      ],
+      "off": [
+        68,
+        53
+      ],
+      "angle": -72,
+      "lean": 3,
+      "dip": 2,
+      "stance": [
+        0,
+        1,
+        -5,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          60,
+          52
+        ],
+        [
+          54,
+          55
+        ]
+      ],
+      "shoulder": [
+        53,
+        41
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 75,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -72,
+      "side": "near",
+      "impact": [
+        95.7213595499958,
+        -33.08452130361228
+      ]
+    },
+    {
+      "main": [
+        68,
+        46
+      ],
+      "off": [
+        66,
+        57
+      ],
+      "angle": -79,
+      "lean": 1,
+      "dip": 4,
+      "stance": [
+        0,
+        1,
+        -6,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          57,
+          55
+        ],
+        [
+          52,
+          57
+        ]
+      ],
+      "shoulder": [
+        51,
+        43
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 76,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -79,
+      "side": "near",
+      "impact": [
+        83.2647196301236,
+        -32.530174675813115
+      ]
+    },
+    {
+      "main": [
+        68,
+        47
+      ],
+      "off": [
+        60,
+        54
+      ],
+      "angle": -40,
+      "lean": 2,
+      "dip": 1,
+      "stance": [
+        0,
+        1,
+        -3,
+        1,
+        0
+      ],
+      "joints": [
+        [
+          55,
+          53
+        ],
+        [
+          46,
+          51
+        ]
+      ],
+      "shoulder": [
+        52,
+        40
+      ],
+      "hip": [
+        50,
+        65
+      ],
+      "slot": 77,
+      "depth": 1,
+      "back": false,
+      "fx": false,
+      "groundFx": false,
+      "planted": false,
+      "farAngle": -40,
+      "side": "near",
+      "impact": [
+        129.28355544951825,
+        -4.42300877492314
+      ]
+    }
+  ]
+}

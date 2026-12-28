@@ -1,14 +1,16 @@
 import {derivePlayer,resourceLevelBonus} from '../pixi/playerResources'
 import {requiredExp,validExp} from '../pixi/progression'
 import {resourceText,resourceRatio,resourceFontScale} from './resourceDisplay'
-import {effectiveAttributes} from '../pixi/equipmentData'
+import {itemArt} from '../pixi/armor'
+import {active as trait} from '../pixi/legend'
+import {properties,scaleBase,effectiveAttributes} from '../pixi/equipmentData'
 import {Worn} from './Relics'
 import {useEffect,useState} from 'react'
 import {Glyph,MeterView} from './Glyph'
 import {elements,spells} from '../pixi/elements'
-import {profiles} from '../pixi/arsenal'
-import { describe } from '../pixi/itemDetails'
-import { instance,mainSlot,offSlot,bonuses, equipment, weights } from '../pixi/inventory'
+import {profiles,guards,weighted} from '../pixi/arsenal'
+import { attacksPerSecond } from '../pixi/itemDetails'
+import { definition,instance,mainSlot,offSlot,bonuses, equipment, weights } from '../pixi/inventory'
 import { useStoreData } from '../stores/storeData'
 import { clamp,withProfile, equippedPower } from '../pixi/rules'
 import plate from '../assets/inventory/status-extended.png'
@@ -16,6 +18,12 @@ import hp from '../assets/status/health-fill.png'
 import mp from '../assets/status/mana-fill.png'
 import track from '../assets/status/bar-track.png'
 
+const icons=import.meta.glob<string>('../assets/inventory/item-*.png',{eager:true,import:'default',query:'?url'})
+const num=(n:number)=>Math.round(n)
+const pct=(n:number)=>n&&Math.abs(n)<1?num(100*n)+' bp':num(n)+'%'
+const rate=(n:number)=>n&&Math.abs(n)<1?num(n*60)+'/min':num(n)+'/s'
+const amount=(n:number)=>n&&Math.abs(n)<1?num(1000*n)+' mHP':num(n)
+const weightText=(n:number)=>Number.isInteger(n)?n+' WT':num(n*1000)+' mWT'
 export default function CharacterStatus({ close }: { close: () => void }) {
   const original = useStoreData(s => s.training.player)
   const { health, mana } = useStoreData(s => s.vitals)
@@ -24,7 +32,6 @@ export default function CharacterStatus({ close }: { close: () => void }) {
   const bonus=bonuses(inv)
   const player=effectiveAttributes(original,bonus.mods)
   const kit=equipment(inv)
-  const num = (n: number) => +n.toFixed(2)
   const [tab,setTab]=useState('Overview')
   const meters=useStoreData(s=>s.meters.player)
   const profile=useStoreData(s=>s.training.profiles.player)
@@ -48,11 +55,47 @@ export default function CharacterStatus({ close }: { close: () => void }) {
     EXP:<span className="exp-placeholder">{required?<><progress value={exp} max={required}/>{exp} / {required}</>:'MAX'}</span>,
     ...(notice?{'Last reward':notice.levels?'Level Up · Lv. '+notice.level:'+'+notice.xp+' EXP'}:{}),
     ...(bonus.seal?.kind==='Recovery'?{'Seal aura':'Mana and Stamina recovery +10%'}:{}),
-    'HP Regen':num(stats.hpRegenPerSecond*(live?.hpRate??1)*(active('burn')?.5:1)),
-    'MP Regen':num(stats.manaRegenPerSecond*(live?.mpRate??1)),
-    'Stamina Regen':regen,'Max Carry Weight':load.capacity+' ('+load.total+' carried)',
+    'HP Regen':rate(stats.hpRegenPerSecond*(live?.hpRate??1)*(active('burn')?.5:1)),
+    'MP Regen':rate(stats.manaRegenPerSecond*(live?.mpRate??1)),
+    'Stamina Regen':rate(regen),'Max Carry Weight':weightText(load.capacity)+' ('+weightText(load.total)+' carried)',
     'Walk Speed':num(speeds.walk*speed),'Run Speed':num(speeds.run*speed),
-    'Dodge Duration':stats.dodgeInvulnerabilityMs/1000+' s','Affinity':profile.affinity
+    'Dodge Duration':Math.round(stats.dodgeInvulnerabilityMs)+' ms','Affinity':profile.affinity
+  }
+  const tempo=(live?.attack??1)*(active('trembling')?.75:1)
+  function hand(slot:number){
+    const item=instance(inv,slot),def=definition(inv,slot)
+    if(!item||!def)return <div>Empty</div>
+    const main=slot===mainSlot
+    const rows:Record<string,string|number>={}
+    const weight=def.weight*(trait(item)==='CT05'?.75:1)
+    rows.Weight=weightText(weight)
+    if(main&&kit.enabled){
+      rows.Type=weapon.name
+      rows['Base damage']=num(scaleBase(item,weapon.base))
+      rows['Attribute bonus']=num(weighted(kit.main,player))
+      weapon.scaling.forEach((v,i)=>{if(v)rows[['STR','DEX','AGI','INT'][i]+' scaling']=pct(v*100)})
+      rows.Range=weapon.reach
+      rows['Mean hit interval']=num(1000/(attacksPerSecond(kit.main,speeds)*tempo))+' ms'
+      rows['Critical rate']=pct(weapon.criticalChance)
+      rows['Critical damage']=pct(weapon.criticalDamage)
+      rows.Knockback=num(equippedPower(kit,player))
+    }else if(!main&&kit.off!=='none'){
+      const guard=guards[kit.off]
+      rows.Type=guard.name
+      rows['Physical guard']=pct(Math.min(95,scaleBase(item,guard.physical*100)))
+      rows['Elemental guard']=pct(Math.min(95,scaleBase(item,guard.elemental*100)))
+      rows['Guard arc']=(kit.off==='shield'?speeds.shieldArc:guard.arc)+'°'
+      rows['Perfect block']=num(speeds.timedBlockMs)+' ms'
+      if(guard.magic)rows.Magic=guard.magic
+      if(guard.mana)rows.Mana=guard.mana
+      if(guard.resist)rows['Knockback RES']=guard.resist
+    }else rows.Status='Unavailable'
+    return <section className="status-hand">
+      <strong><img alt="" src={icons['../assets/inventory/item-'+itemArt(item)+'.png']}/> {def.name}</strong>
+      {Object.entries(rows).map(([label,v])=><div key={label}>{label}<b>{v}</b></div>)}
+      {[...item.properties,...item.enchantments??[]].map(({id,value},i)=>
+        <div key={i}>{properties[id].name}<b>{properties[id].kind==='percent'?pct(value):num(value)}</b></div>)}
+    </section>
   }
   const bars = [[health, stats.maxHealth, hp], [mana, stats.maxMana, mp], [energy, speeds.stMax+(bonus.mods.stamina??0)+resourceLevelBonus(inv.level), hp]] as const
   return <div className="status-overlay" onContextMenu={e => e.preventDefault()}>
@@ -71,7 +114,7 @@ export default function CharacterStatus({ close }: { close: () => void }) {
           filter:i===2?'hue-rotate(130deg) brightness(1.45)':undefined,clipPath:'inset(0 '+(100-resourceRatio(current,max)*100)+'% 0 0)'}} />}
       </div>)}
       {[player.CON,player.STR,player.AGI,player.DEX,player.INT].map((v,i) =>
-        <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{v}</span>)}
+        <span key={i} style={{top:(217+i*21)/5.04+'cqw',right:'57.5cqw'}}>{num(v)}</span>)}
       <section className="stat-book">
         <nav>{['Overview','Combat','Resistance','Active Effects','Equipment'].map(v=>
           <button key={v} aria-pressed={tab===v} onClick={()=>setTab(v)}>{v}</button>)}</nav>
@@ -79,27 +122,25 @@ export default function CharacterStatus({ close }: { close: () => void }) {
         {tab==='Equipment'&&<>
           <dl className="equipped-details">
             <dt>Main hand</dt>
-            <dd>{kit.enabled?describe(kit.main,player,speeds,kit,instance(inv,mainSlot)):'Weapon unavailable'}</dd>
-            {kit.off!=='none'&&<>
-              <dt>Off-hand</dt>
-              <dd>{describe(kit.off,player,speeds,kit,instance(inv,offSlot))}</dd>
-            </>}
+            <dd>{hand(mainSlot)}</dd>
+            <dt>Off-hand</dt>
+            <dd>{hand(offSlot)}</dd>
           </dl>
           <Worn inv={inv}/>
         </>}
         {tab==='Combat'&&<>
-          <div>Attack speed multiplier<b>{num((live?.attack??1)*(active('trembling')?.75:1))}×</b></div>
-          <div>Accuracy<b>{stats.rangedAccuracy-(active('blind')?40:0)}%</b></div>
-          {(['physical',...elements] as const).map(k=><div key={k}><Glyph id={k}/> {k}<b>{num((stats.extra[k]??0)+((spells[kit.main]??'physical')===k?base:0))}</b></div>)}
-          <div>Melee / ranged / spell bonus<b>{num(stats.meleeDamageBonus)} / {num(stats.rangedDamageBonus)} / {num(stats.magicalDamageBonus)}</b></div>
+          <div>Attack speed<b>{pct(100*tempo)}</b></div>
+          <div>Accuracy<b>{Math.round(stats.rangedAccuracy-(active('blind')?40:0))}%</b></div>
+          {(['physical',...elements] as const).map(k=><div key={k}><Glyph id={k}/> {k}<b>{amount((stats.extra[k]??0)+((spells[kit.main]??'physical')===k?base:0))}</b></div>)}
+          <div>Melee / ranged / spell bonus<b>{amount(stats.meleeDamageBonus)} / {amount(stats.rangedDamageBonus)} / {amount(stats.magicalDamageBonus)}</b></div>
         </>}
         {tab==='Resistance'&&<>
           <div>Armor<b>{num(live?.armor??stats.physicalDefense)}</b></div>
-          {elements.map(k=><div key={k}><Glyph id={k}/> {k}<b>{clamp((live?.res??stats.res)[k]-(k==='electric'&&active('wet')?20:0),-50,80)}%</b></div>)}
+          {elements.map(k=><div key={k}><Glyph id={k}/> {k}<b>{pct(clamp((live?.res??stats.res)[k]-(k==='electric'&&active('wet')?20:0),-50,80))}</b></div>)}
         </>}
         {tab==='Active Effects'&&(meters.length?meters.map(m=><MeterView key={m.key} meter={m}/>):'No active effects')}
       </section>
-      {[num(stats.criticalChance)+'%',stats.criticalDamage+'%',equippedPower(kit,player)+(bonus.mods.knockback??0),stats.knockbackResistance].map((v,i)=>
+      {[pct(stats.criticalChance),Math.round(stats.criticalDamage)+'%',num(equippedPower(kit,player)+(bonus.mods.knockback??0)),num(stats.knockbackResistance)].map((v,i)=>
         <span key={i} style={{top:'68.5cqw',left:(23+i*120)/5.04+'cqw',color:'#81e0c2'}}>{v}</span>)}
     </section>
   </div>
